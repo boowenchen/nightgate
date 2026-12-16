@@ -1,13 +1,16 @@
 import { tmpdir } from "node:os";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rmSync, mkdirSync, existsSync } from "node:fs";
+import { rmSync, mkdirSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { classifyIssueRisk } from "../src/config/policy.mjs";
 import { NightGateMemoryStore } from "../src/memory/store.mjs";
-import { evaluateAndRecordPromotion, verifyLedgerFile } from "../src/gate/sonar-gatekeeper.mjs";
-import { generateMorningReport } from "../src/report/morning-report.mjs";
+import { evaluateAndRecordPromotion, verifyLedgerFile, runTestSoak, verifyPatchWithGate } from "../src/gate/sonar-gatekeeper.mjs";
+import { generateMorningReport, escapeHtml } from "../src/report/morning-report.mjs";
 import { runOrResumeIssueWorkflow } from "../src/workflow/shift-workflow.mjs";
+import { resolveSafeBinary, safeExecFileSync, resolveSafePath, validateRunDir } from "../src/utils/safe-exec.mjs";
+import { createTirionWorkerProfile, parseTirionEvidence, runTirionMechanic } from "../src/workers/tirion-mechanic.mjs";
+import { authHeaders, checkVortexStatus, fetchOpenIssues, fetchSecurityHotspots, fetchQualityGateStatus, waitForBranchQualityGate } from "../src/connectors/sonarqube.mjs";
 
 test("Policy risk classification", () => {
   const blockedRes = classifyIssueRisk({ filePath: "src/auth/jwt-middleware.ts", type: "CODE_SMELL" });
@@ -83,10 +86,39 @@ test("evaluateAndRecordPromotion and verifyLedgerFile", (t) => {
   assert.equal(ledgerCheck.entries.length, 2);
 });
 
+test("verifyLedgerFile edge cases & verifyPatchWithGate & runTestSoak", async (t) => {
+  assert.equal(verifyLedgerFile(null).valid, false);
+  assert.equal(verifyLedgerFile("non-existent-file.jsonl").valid, false);
+
+  const tmpDir = join(tmpdir(), "test-soak-" + Date.now());
+  t.after(() => rmSync(tmpDir, { recursive: true, force: true }));
+  mkdirSync(tmpDir, { recursive: true });
+
+  const soakRes = runTestSoak({ worktreeDir: tmpDir, runs: 0 });
+  assert.equal(typeof soakRes.ok, "boolean");
+
+  const patchGateRes = await verifyPatchWithGate({
+    runDir: tmpDir,
+    worktreeDir: tmpDir,
+    issueKey: "TEST-1",
+    branchName: "main",
+    policyCheck: { ok: true, reason: "Passed" },
+    soakRuns: 0,
+    mockGateResult: { ok: true, gateStatus: "OK" },
+  });
+  assert.equal(patchGateRes.promoted, true);
+});
+
 test("generateMorningReport generation", (t) => {
   const tmpDir = join(tmpdir(), "test-report-" + Date.now());
   t.after(() => rmSync(tmpDir, { recursive: true, force: true }));
   mkdirSync(tmpDir, { recursive: true });
+
+  mkdirSync(join(tmpDir, "tirion"), { recursive: true });
+  writeFileSync(
+    join(tmpDir, "tirion", "session1.jsonl"),
+    JSON.stringify({ type: "usage", usage: { input_tokens: 10, output_tokens: 20 } }) + "\n"
+  );
 
   evaluateAndRecordPromotion({
     runDir: tmpDir,
@@ -97,9 +129,23 @@ test("generateMorningReport generation", (t) => {
     policyCheck: { ok: false, reason: "Protected path" },
   });
 
-  const report = generateMorningReport({ runDir: tmpDir });
+  evaluateAndRecordPromotion({
+    runDir: tmpDir,
+    issueKey: "BUG-21",
+    branchName: "nightgate/BUG-21",
+    soakResult: { ok: true, passed: 3, total: 3, results: [] },
+    sonarGateResult: { ok: true, gateStatus: "OK" },
+    policyCheck: { ok: true, reason: "Passed" },
+  });
 
-  assert.ok(report.mdContent || report.mdPath);
+  const report = generateMorningReport({
+    runDir: tmpDir,
+    shiftMeta: { startedAt: "2026-01-01T00:00:00Z", endedAt: "2026-01-01T07:00:00Z" },
+  });
+
+  assert.ok(report.mdContent);
+  assert.equal(escapeHtml("<script>"), "&lt;script&gt;");
+  assert.equal(escapeHtml(null), "");
 });
 
 test("shift-workflow checkpoint persistence and resume in judge-sandbox mode", async (t) => {
@@ -129,4 +175,90 @@ test("shift-workflow checkpoint persistence and resume in judge-sandbox mode", a
   });
 
   assert.equal(run1.resumed, false);
+});
+
+test("workers tirion-mechanic profile and evidence parser", () => {
+  const profile = createTirionWorkerProfile({ worktreeDir: "/tmp/wt", resultFile: "/tmp/res.json" });
+  assert.equal(profile.id, "tirion-mechanic");
+
+  const jsonl = [
+    JSON.stringify({ session_id: "sess-1", model: "gpt-4o" }),
+    JSON.stringify({ type: "stream_header", data: {} }),
+    JSON.stringify({ type: "tool_call_started", data: { call_id: "c1", name: "safeExec", arguments: {} } }),
+    JSON.stringify({ type: "vortex_finding", data: { id: "vf1" } }),
+    JSON.stringify({ type: "vortex_warning", data: { id: "vw1" } }),
+    JSON.stringify({ type: "completed", usage: { input_tokens: 100, output_tokens: 50, cached_input_tokens: 20, estimated_usd_micros: 500 } }),
+    JSON.stringify({ type: "run_outcome", status: "SUCCESS" }),
+    "invalid json line",
+  ].join("\n");
+
+  const ev = parseTirionEvidence(jsonl);
+  assert.equal(ev.sessionId, "sess-1");
+  assert.equal(ev.model, "gpt-4o");
+  assert.equal(ev.inputTokens, 100);
+  assert.equal(ev.outputTokens, 50);
+  assert.equal(ev.toolCalls.length, 1);
+  assert.equal(ev.vortexFindings.length, 1);
+  assert.equal(ev.vortexWarnings.length, 1);
+  assert.equal(ev.outcomeStatus, "SUCCESS");
+});
+
+test("safe-exec utils", () => {
+  assert.equal(typeof resolveSafeBinary("node"), "string");
+  assert.throws(() => resolveSafeBinary("invalid_bin_name_123"), /not in the allowed binary list/);
+
+  assert.equal(safeExecFileSync("node", ["-v"]).toString().startsWith("v"), true);
+
+  assert.throws(() => resolveSafePath("/tmp", "../etc/passwd"), /Path traversal/);
+  assert.equal(resolveSafePath("/tmp", "foo"), join("/tmp", "foo"));
+
+  assert.throws(() => validateRunDir("../outside"), /not inside allowed base/);
+  assert.throws(() => validateRunDir(null), /Invalid runDir/);
+});
+
+test("sonarqube connector unit tests", async () => {
+  const headers = authHeaders("my-token");
+  assert.equal(headers.Authorization.startsWith("Basic "), true);
+
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (url.includes("/api/issues/search")) {
+      return { ok: true, json: async () => ({ issues: [{ key: "ISSUE-1", component: "proj:src/file.mjs", rule: "S1", severity: "MAJOR", type: "CODE_SMELL", message: "msg" }] }) };
+    }
+    if (url.includes("/api/hotspots/search")) {
+      return { ok: true, json: async () => ({ hotspots: [{ key: "HOT-1", component: "proj:src/file.mjs", message: "hotspot msg" }] }) };
+    }
+    if (url.includes("/api/qualitygates/project_status")) {
+      return { ok: true, json: async () => ({ projectStatus: { status: "OK", conditions: [] } }) };
+    }
+    if (url.includes("/api/ce/activity") || url.includes("/api/ce/component")) {
+      return {
+        ok: true,
+        json: async () => ({
+          current: null,
+          tasks: [{ branch: "main", status: "SUCCESS", submittedAt: new Date().toISOString() }],
+        }),
+      };
+    }
+    return { ok: false, status: 500 };
+  };
+
+  try {
+    const issues = await fetchOpenIssues({ projectKey: "pk", token: "tok" });
+    assert.equal(issues.length, 1);
+
+    const hotspots = await fetchSecurityHotspots({ projectKey: "pk", token: "tok" });
+    assert.equal(hotspots.length, 1);
+
+    const qg = await fetchQualityGateStatus({ projectKey: "pk", token: "tok" });
+    assert.equal(qg.status, "OK");
+
+    const waitGate = await waitForBranchQualityGate({ projectKey: "pk", token: "tok", branch: "main", pollIntervalMs: 1, timeoutMs: 1000 });
+    assert.equal(waitGate.ok, true);
+
+    const vortexStatus = checkVortexStatus({ cwd: process.cwd() });
+    assert.equal(typeof vortexStatus, "object");
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 });

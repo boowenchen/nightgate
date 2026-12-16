@@ -9,6 +9,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "test:coverage": "node -e \"import('node:fs').then(fs=>fs.mkdirSync('coverage',{recursive:true}))\" && node --test --experimental-test-coverage --test-coverage-exclude='test/**' --test-coverage-exclude='scripts/**' --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout test/*.test.mjs",
     "test:pull-the-plug": "node scripts/pull-the-plug-test.mjs",
     "shift:start": "node src/shift-runner.mjs",
     "shift:resume": "node src/shift-runner.mjs --resume",

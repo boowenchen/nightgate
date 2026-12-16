@@ -309,7 +309,21 @@ ${
 
 // CLI execution if run directly
 if (process.argv[1] && process.argv[1].endsWith("morning-report.mjs")) {
-  const targetDir = validateRunDir(process.argv[2] || join(process.cwd(), "runs", "latest"));
+  const rawShiftId = process.argv[2] || "latest";
+  if (!/^[a-zA-Z0-9_-]{1,80}$/.test(rawShiftId)) {
+    throw new Error("Invalid shift ID");
+  }
+
+  const runsRoot = join(process.cwd(), "runs");
+  if (!existsSync(runsRoot)) {
+    mkdirSync(runsRoot, { recursive: true });
+  }
+
+  const entries = readdirSync(runsRoot);
+  const matchedEntry = entries.find((e) => e === rawShiftId);
+  const targetSubDir = matchedEntry || rawShiftId;
+
+  const targetDir = validateRunDir(join(runsRoot, targetSubDir));
   generateMorningReport({ runDir: targetDir });
   console.log(`Generated morning report artifacts in ${targetDir}`);
 }
