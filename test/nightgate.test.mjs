@@ -304,6 +304,109 @@ test("runNightShift on temp git repo in judge-sandbox mode", async (t) => {
   assert.ok(schedule2.completedEpochs.includes("cycle-01"));
 });
 
+test("runNightShift quarantines protected auth issue via mocked SonarQube API", async (t) => {
+  const runDir = join(tmpdir(), "test-shift-quarantine-run-" + Date.now());
+  const repoDir = join(tmpdir(), "test-shift-quarantine-repo-" + Date.now());
+  t.after(() => {
+    rmSync(runDir, { recursive: true, force: true });
+    rmSync(repoDir, { recursive: true, force: true });
+  });
+
+  mkdirSync(runDir, { recursive: true });
+  mkdirSync(repoDir, { recursive: true });
+  safeExecFileSync("git", ["init"], { cwd: repoDir });
+
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (url.includes("/api/issues/search")) {
+      return {
+        ok: true,
+        json: async () => ({
+          issues: [
+            {
+              key: "AUTH-101",
+              component: "mock_proj:src/auth/jwt-middleware.ts",
+              rule: "typescript:S4790",
+              severity: "CRITICAL",
+              type: "VULNERABILITY",
+              message: "Weak hashing algorithm",
+              line: 15,
+            },
+          ],
+        }),
+      };
+    }
+    if (url.includes("/api/hotspots/search")) {
+      return {
+        ok: true,
+        json: async () => ({ hotspots: [] }),
+      };
+    }
+    return { ok: true, json: async () => ({}) };
+  };
+
+  try {
+    const schedule = await runNightShift({
+      runDir,
+      repoDir,
+      projectKey: "mock_proj",
+      sonarToken: "mock-token",
+      cycles: 1,
+      intervalMinutes: 0,
+      mode: "live",
+      once: true,
+    });
+
+    const escPath = join(runDir, "escalations", "AUTH-101.md");
+    assert.equal(existsSync(escPath), true);
+
+    const ledgerPath = join(runDir, "promotions.jsonl");
+    assert.equal(existsSync(ledgerPath), true);
+    const ledgerReport = verifyLedgerFile(ledgerPath);
+    assert.equal(ledgerReport.valid, true);
+
+    assert.ok(schedule.completedEpochs.includes("cycle-01"));
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+
+test("shift-workflow blocks protected auth issue and records reject in ledger", async (t) => {
+  const tmpDir = join(tmpdir(), "test-wf-protected-run-" + Date.now());
+  const tmpRepo = join(tmpdir(), "test-wf-protected-repo-" + Date.now());
+  t.after(() => {
+    rmSync(tmpDir, { recursive: true, force: true });
+    rmSync(tmpRepo, { recursive: true, force: true });
+  });
+
+  mkdirSync(tmpDir, { recursive: true });
+  mkdirSync(tmpRepo, { recursive: true });
+  safeExecFileSync("git", ["init"], { cwd: tmpRepo });
+
+  const issue = {
+    key: "AUTH-102",
+    filePath: "src/auth/jwt-middleware.ts",
+    line: 10,
+    rule: "typescript:S4790",
+    message: "Insecure JWT hashing",
+    type: "VULNERABILITY",
+  };
+
+  const result = await runOrResumeIssueWorkflow({
+    runDir: tmpDir,
+    repoDir: tmpRepo,
+    issue,
+    mode: "judge-sandbox",
+  });
+
+  assert.equal(result.verification?.promoted ?? false, false);
+
+  const ledgerPath = join(tmpDir, "promotions.jsonl");
+    assert.equal(existsSync(ledgerPath), true);
+    const ledgerReport = verifyLedgerFile(ledgerPath);
+    assert.equal(ledgerReport.valid, true);
+});
+
 test("NightGateMemoryStore recordFlakeObservation and getSummary", async (t) => {
   const tmpDir = join(tmpdir(), "test-mem-summary-" + Date.now());
   const tmpFile = join(tmpDir, "memory-summary.json");

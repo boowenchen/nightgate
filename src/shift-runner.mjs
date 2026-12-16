@@ -10,7 +10,7 @@ import { safeExecFileSync } from "./utils/safe-exec.mjs";
 import { DEFAULT_POLICY, classifyIssueRisk } from "./config/policy.mjs";
 import { NightGateMemoryStore } from "./memory/store.mjs";
 import { checkVortexStatus, fetchOpenIssues, fetchSecurityHotspots } from "./connectors/sonarqube.mjs";
-import { runTestSoak, verifyLedgerFile } from "./gate/sonar-gatekeeper.mjs";
+import { runTestSoak, verifyLedgerFile, evaluateAndRecordPromotion } from "./gate/sonar-gatekeeper.mjs";
 import { runOrResumeIssueWorkflow, appendJsonLine } from "./workflow/shift-workflow.mjs";
 import { generateMorningReport } from "./report/morning-report.mjs";
 
