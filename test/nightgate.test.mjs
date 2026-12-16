@@ -8,6 +8,7 @@ import { NightGateMemoryStore } from "../src/memory/store.mjs";
 import { evaluateAndRecordPromotion, verifyLedgerFile, runTestSoak, verifyPatchWithGate } from "../src/gate/sonar-gatekeeper.mjs";
 import { generateMorningReport, escapeHtml } from "../src/report/morning-report.mjs";
 import { runOrResumeIssueWorkflow } from "../src/workflow/shift-workflow.mjs";
+import { runNightShift } from "../src/shift-runner.mjs";
 import { resolveSafeBinary, safeExecFileSync, resolveSafePath, validateRunDir } from "../src/utils/safe-exec.mjs";
 import { createTirionWorkerProfile, parseTirionEvidence, runTirionMechanic } from "../src/workers/tirion-mechanic.mjs";
 import { authHeaders, checkVortexStatus, fetchOpenIssues, fetchSecurityHotspots, fetchQualityGateStatus, waitForBranchQualityGate } from "../src/connectors/sonarqube.mjs";
@@ -261,4 +262,123 @@ test("sonarqube connector unit tests", async () => {
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test("runNightShift on temp git repo in judge-sandbox mode", async (t) => {
+  const tmpRunDir = join(tmpdir(), "test-shift-run-" + Date.now());
+  const tmpRepoDir = join(tmpdir(), "test-shift-repo-" + Date.now());
+  t.after(() => {
+    rmSync(tmpRunDir, { recursive: true, force: true });
+    rmSync(tmpRepoDir, { recursive: true, force: true });
+  });
+
+  mkdirSync(tmpRunDir, { recursive: true });
+  mkdirSync(tmpRepoDir, { recursive: true });
+
+  // Initialize a temp git repo in tmpRepoDir
+  safeExecFileSync("git", ["init"], { cwd: tmpRepoDir });
+
+  // 1. First run of 1-cycle shift with sonarToken set to exercise live/hotspot code paths
+  const schedule1 = await runNightShift({
+    runDir: tmpRunDir,
+    repoDir: tmpRepoDir,
+    cycles: 1,
+    mode: "judge-sandbox",
+    sonarToken: "test-token",
+    once: true,
+  });
+
+  assert.ok(schedule1.completedEpochs.includes("cycle-01"));
+  assert.equal(existsSync(join(tmpRunDir, "MORNING_REPORT.md")), true);
+
+  // 2. Second run of 1-cycle shift (should skip cycle-01)
+  const schedule2 = await runNightShift({
+    runDir: tmpRunDir,
+    repoDir: tmpRepoDir,
+    cycles: 1,
+    mode: "judge-sandbox",
+    sonarToken: "test-token",
+    once: true,
+  });
+
+  assert.ok(schedule2.completedEpochs.includes("cycle-01"));
+});
+
+test("NightGateMemoryStore recordFlakeObservation and getSummary", async (t) => {
+  const tmpDir = join(tmpdir(), "test-mem-summary-" + Date.now());
+  const tmpFile = join(tmpDir, "memory-summary.json");
+  t.after(() => rmSync(tmpDir, { recursive: true, force: true }));
+  mkdirSync(tmpDir, { recursive: true });
+
+  const store = new NightGateMemoryStore(tmpFile);
+
+  await store.recordFlakeObservation({
+    testFile: "test/flaky.test.mjs",
+    passedRuns: 2,
+    totalRuns: 3,
+    cycleId: "cycle-01",
+  });
+
+  await store.recordIssueOutcome({
+    issueKey: "BUG-101",
+    status: "PROMOTED",
+    attempts: 1,
+    reason: "Fixed and passed quality gate",
+  });
+
+  await store.recordIssueOutcome({
+    issueKey: "BUG-102",
+    status: "BLOCKED_FOR_HUMAN",
+    attempts: 1,
+    reason: "Protected file",
+  });
+
+  await store.recordIssueOutcome({
+    issueKey: "BUG-103",
+    status: "REJECTED",
+    attempts: 2,
+    reason: "Test failure",
+  });
+
+  const summary = await store.getSummary();
+  assert.equal(summary.totalRecords, 4);
+  assert.equal(summary.promotedCount, 1);
+  assert.equal(summary.blockedCount, 1);
+  assert.equal(summary.rejectedCount, 1);
+  assert.equal(summary.flakeObservations, 1);
+});
+
+test("resolveSafeBinary fallback and invalid binary error", () => {
+  const resolvedFallback = resolveSafeBinary("tirion", { allowFallback: true });
+  assert.equal(typeof resolvedFallback, "string");
+
+  assert.throws(
+    () => resolveSafeBinary("not-allowed"),
+    /Binary 'not-allowed' is not in the allowed binary list/
+  );
+});
+
+test("classifyIssueRisk SECURITY_HOTSPOT and high-risk rules", () => {
+  const hotspotRisk = classifyIssueRisk({
+    type: "SECURITY_HOTSPOT",
+    filePath: "src/utils/helper.js",
+  });
+  assert.equal(hotspotRisk.risk, "high");
+  assert.equal(hotspotRisk.action, "BLOCKED_FOR_HUMAN");
+  assert.equal(
+    hotspotRisk.reason,
+    "Security hotspots require human review and cannot be auto-fixed"
+  );
+
+  const highRiskRuleRes = classifyIssueRisk({
+    filePath: "src/utils/helper.js",
+    type: "CODE_SMELL",
+    rule: "typescript:S2068",
+  });
+  assert.equal(highRiskRuleRes.risk, "high");
+  assert.equal(highRiskRuleRes.action, "BLOCKED_FOR_HUMAN");
+  assert.equal(
+    highRiskRuleRes.reason,
+    "Rule 'typescript:S2068' matches high-risk security rule 'S2068'"
+  );
 });
