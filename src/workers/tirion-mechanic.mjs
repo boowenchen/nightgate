@@ -5,6 +5,7 @@
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { resolveSafeBinary } from "../utils/safe-exec.mjs";
 import {
   CommandSubagentRunner,
   SubagentSupervisor,
@@ -31,7 +32,7 @@ export function createTirionWorkerProfile({
   return createShellSubagentProfile({
     id: "tirion-mechanic",
     name: "Tirion Coding Worker",
-    command: "tirion",
+    command: resolveSafeBinary("tirion"),
     args: [
       "--prompt",
       "-",
@@ -115,16 +116,16 @@ export function parseTirionEvidence(jsonlText, resultJsonPath = null) {
       vortexWarnings.push(ev.data);
     }
 
-    if (ev.type === "usage" || ev.type === "token_usage") {
-      const u = ev.data || ev.usage || {};
+    if (ev.type === "usage" || ev.type === "token_usage" || ev.type === "completed") {
+      const u = ev.data || ev.usage || ev.data?.cost || {};
       inputTokens += Number(u.input_tokens || u.prompt_tokens || 0);
       outputTokens += Number(u.output_tokens || u.completion_tokens || 0);
       cachedInputTokens += Number(u.cached_input_tokens || u.cached_tokens || 0);
       estimatedUsdMicros += Number(u.estimated_usd_micros || u.usd_micros || 0);
     }
 
-    if (ev.type === "outcome" || ev.type === "result" || ev.outcome) {
-      outcomeStatus = ev.status || ev.outcome || ev.data?.status || outcomeStatus;
+    if (ev.type === "outcome" || ev.type === "result" || ev.type === "run_outcome" || ev.outcome) {
+      outcomeStatus = ev.status || ev.outcome || ev.data?.status || ev.data?.outcome?.status || outcomeStatus;
     }
   }
 
@@ -233,9 +234,9 @@ export async function runTirionMechanic({
       sessionResult = startRes;
     }
 
-    const rawStdout = sessionResult?.output ?? sessionResult?.stdout ?? "";
-    const stderr = sessionResult?.stderr ?? "";
-    const exitCode = sessionResult?.exitCode ?? 0;
+    const rawStdout = sessionResult?.result?.stdout ?? sessionResult?.output ?? sessionResult?.stdout ?? "";
+    const stderr = sessionResult?.result?.stderr ?? sessionResult?.stderr ?? "";
+    const exitCode = sessionResult?.result?.exitCode ?? sessionResult?.exitCode ?? 0;
 
     await writeFile(jsonlPath, rawStdout, "utf8");
     const evidence = parseTirionEvidence(rawStdout, resultFile);

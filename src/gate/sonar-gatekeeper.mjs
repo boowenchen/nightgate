@@ -3,10 +3,11 @@
  * Production ESM module. SonarQube compliant.
  */
 
-import { execFileSync } from "node:child_process";
+import { safeExecFileSync } from "../utils/safe-exec.mjs";
 import { mkdir, readFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve, dirname, basename } from "node:path";
+import { validateRunDir, resolveSafePath } from "../utils/safe-exec.mjs";
 import {
   createGroundTruthContract,
   createGroundTruthReceipt,
@@ -36,7 +37,7 @@ export function runTestSoak({
     let outputTail = "";
 
     try {
-      const stdout = execFileSync(testCommand, testArgs, {
+      const stdout = safeExecFileSync(testCommand, testArgs, {
         cwd: worktreeDir,
         env: {
           ...process.env,
@@ -98,13 +99,12 @@ export function evaluateAndRecordPromotion({
   policyCheck = { ok: true, reason: "Policy checks passed" },
   rollbackRef = "main",
 }) {
-  if (!existsSync(runDir)) {
-    mkdir(runDir, { recursive: true });
-  }
+  const safeRunDir = validateRunDir(runDir);
+  const ledgerPath = resolveSafePath(safeRunDir, "promotions.jsonl");
 
   const ledger = createPromotionLedger(
     () => new Date().toISOString(),
-    { filePath: join(runDir, "promotions.jsonl") }
+    { filePath: ledgerPath }
   );
 
   const contract = createNightGateContract();
@@ -207,11 +207,16 @@ export function evaluateAndRecordPromotion({
  * Safely reads and verifies promotions.jsonl ledger file.
  */
 export function verifyLedgerFile(ledgerPath) {
-  if (!existsSync(ledgerPath)) {
+  if (!ledgerPath || typeof ledgerPath !== "string") {
+    return { valid: false, entryCount: 0, entries: [], verification: { valid: false, reason: "Invalid ledger file path" } };
+  }
+
+  const safeLedgerPath = resolveSafePath(dirname(resolve(ledgerPath)), basename(ledgerPath));
+  if (!existsSync(safeLedgerPath)) {
     return { valid: false, entryCount: 0, entries: [], verification: { valid: false, reason: "Ledger file does not exist" } };
   }
 
-  const raw = readFileSync(ledgerPath, "utf8");
+  const raw = readFileSync(safeLedgerPath, "utf8");
   const lines = raw.split("\n");
   const entries = [];
   for (const line of lines) {

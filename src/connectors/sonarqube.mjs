@@ -3,7 +3,7 @@
  * Production ESM module. SonarQube compliant.
  */
 
-import { execFileSync } from "node:child_process";
+import { safeExecFileSync } from "../utils/safe-exec.mjs";
 
 /**
  * Returns Basic auth headers for SonarQube API requests.
@@ -242,7 +242,7 @@ export async function waitForBranchQualityGate({
  */
 export function checkVortexStatus({ cwd = process.cwd() } = {}) {
   try {
-    const stdout = execFileSync("tirion", ["vortex", "status", "--json"], {
+    const stdout = safeExecFileSync("tirion", ["vortex", "status", "--json"], {
       cwd,
       encoding: "utf-8",
       stdio: ["ignore", "pipe", "pipe"],

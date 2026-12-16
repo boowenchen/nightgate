@@ -5,7 +5,7 @@
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, basename } from "node:path";
-import { execFileSync } from "node:child_process";
+import { safeExecFileSync } from "./utils/safe-exec.mjs";
 
 import { DEFAULT_POLICY, classifyIssueRisk } from "./config/policy.mjs";
 import { NightGateMemoryStore } from "./memory/store.mjs";
@@ -160,6 +160,16 @@ export async function runNightShift(customOptions = {}) {
       const risk = classifyIssueRisk(iss);
       if (risk.action === "BLOCKED_FOR_HUMAN") {
         // Quarantine & Escalate protected/high-risk issues immediately without stalling shift!
+        evaluateAndRecordPromotion({
+          runDir,
+          issueKey,
+          branchName: "quarantined/no-branch",
+          producerId: "nightgate-planner",
+          soakResult: { ok: true, passed: 0, total: 0 },
+          sonarGateResult: { ok: false, gateStatus: "BLOCKED_POLICY" },
+          policyCheck: { ok: false, reason: risk.reason },
+        });
+
         const escPath = join(runDir, "escalations", `${issueKey}.md`);
         const escContent = `# 🚨 NightGate Escalation: Issue ${issueKey}\n\n**Reason:** ${risk.reason}\n**File:** ${iss.filePath}\n**Line:** ${iss.line}\n`;
         writeFileSync(escPath, escContent, "utf8");
@@ -186,33 +196,92 @@ export async function runNightShift(customOptions = {}) {
     }
 
     if (pickedIssue) {
-      const result = await runOrResumeIssueWorkflow({
-        runDir,
-        repoDir,
-        issue: pickedIssue,
-        cycleId: epochId,
-        targetProjectKey: projectKey,
-        sonarToken,
-        mode,
-      });
+      try {
+        const modelConfig = {
+          baseUrl: process.env.OPENAI_BASE_URL || "",
+          apiKey: process.env.OPENAI_API_KEY || "",
+          model: process.env.NIGHTGATE_MODEL || "gemini-3.6-flash",
+        };
 
-      if (result.verification?.promoted && mode === "live") {
-        const sanitizedKey = pickedIssue.key.replace(/[^a-zA-Z0-9_-]/g, "_");
-        const branchName = `nightgate/${sanitizedKey}`;
-        try {
-          execFileSync(
-            "gh",
-            ["pr", "create", "--title", `fix(nightgate): repair issue ${pickedIssue.key}`, "--body", `Automated NightGate repair for ${pickedIssue.key}`, "--head", branchName],
-            { cwd: repoDir, stdio: ["ignore", "pipe", "pipe"] }
-          );
-        } catch {
-          // PR creation optional if PR exists
+        const result = await runOrResumeIssueWorkflow({
+          runDir,
+          repoDir,
+          issue: pickedIssue,
+          cycleId: epochId,
+          targetProjectKey: projectKey,
+          sonarToken,
+          mode,
+          modelConfig,
+        });
+
+        if (result.verification?.soakResult) {
+          appendJsonLine(shiftJsonl, {
+            ts: new Date().toISOString(),
+            event: "soak_result",
+            cycleId: epochId,
+            issueKey: pickedIssue.key,
+            soakResult: result.verification.soakResult,
+          });
         }
+
+        if (result.verification?.ledgerReport) {
+          appendJsonLine(shiftJsonl, {
+            ts: new Date().toISOString(),
+            event: "ledger_verified",
+            cycleId: epochId,
+            issueKey: pickedIssue.key,
+            valid: result.verification.ledgerReport.valid,
+          });
+        }
+
+        if (result.verification?.promoted && mode === "live") {
+          const sanitizedKey = pickedIssue.key.replace(/[^a-zA-Z0-9_-]/g, "_");
+          const branchName = `nightgate/${sanitizedKey}`;
+          try {
+            safeExecFileSync(
+              "gh",
+              ["pr", "create", "--title", `fix(nightgate): repair issue ${pickedIssue.key}`, "--body", `Automated NightGate repair for ${pickedIssue.key}`, "--head", branchName],
+              { cwd: repoDir, stdio: ["ignore", "pipe", "pipe"] }
+            );
+          } catch {
+            // PR creation optional if PR exists
+          }
+        }
+      } catch (err) {
+        const errorMsg = err?.message || String(err);
+        appendJsonLine(shiftJsonl, {
+          ts: new Date().toISOString(),
+          event: "issue_cycle_error",
+          cycleId: epochId,
+          issueKey: pickedIssue.key,
+          error: errorMsg,
+        });
+
+        await memoryStore.recordIssueOutcome({
+          issueKey: pickedIssue.key,
+          status: "FAILED_ERROR",
+          attempts: 1,
+          reason: errorMsg,
+          cycleId: epochId,
+        });
       }
     } else {
       // Verification work in cycles where all candidate issues are already processed
-      runTestSoak({ worktreeDir: repoDir, runs: 3 });
-      verifyLedgerFile(join(runDir, "promotions.jsonl"));
+      const soakRes = runTestSoak({ worktreeDir: repoDir, runs: 3 });
+      appendJsonLine(shiftJsonl, {
+        ts: new Date().toISOString(),
+        event: "soak_result",
+        cycleId: epochId,
+        soakResult: soakRes,
+      });
+
+      const ledgerReport = verifyLedgerFile(join(runDir, "promotions.jsonl"));
+      appendJsonLine(shiftJsonl, {
+        ts: new Date().toISOString(),
+        event: "ledger_verified",
+        cycleId: epochId,
+        valid: ledgerReport.valid,
+      });
     }
 
     // Mark epoch as completed in shift.schedule.json

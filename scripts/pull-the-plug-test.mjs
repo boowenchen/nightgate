@@ -2,7 +2,7 @@ import { tmpdir } from "node:os";
 import { rmSync, mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
-import { execSync } from "node:child_process";
+import { safeExecFileSync } from "../src/utils/safe-exec.mjs";
 import { runOrResumeIssueWorkflow } from "../src/workflow/shift-workflow.mjs";
 import { verifyLedgerFile } from "../src/gate/sonar-gatekeeper.mjs";
 import { generateMorningReport } from "../src/report/morning-report.mjs";
@@ -20,7 +20,7 @@ function parseArgs() {
     const arg = args[i];
     if (arg === "--worker") opts.worker = true;
     else if (arg === "--interactive") opts.interactive = true;
-    else if (arg === "--phase" && args[i + 1]) opts.phase = parseInt(args[++i], 10);
+    else if (arg === "--phase" && args[i + 1]) opts.phase = Number.parseInt(args[++i], 10);
     else if (arg === "--run-dir" && args[i + 1]) opts.runDir = args[++i];
     else if (arg === "--repo-dir" && args[i + 1]) opts.repoDir = args[++i];
   }
@@ -125,11 +125,11 @@ writeFileSync(
   `import assert from "node:assert/strict";\nimport { test } from "node:test";\nimport { add } from "../src/calc.mjs";\n\ntest("add adds numbers", () => {\n  assert.equal(add(1, 2), 3);\n});\n`
 );
 
-execSync("git init", { cwd: tmpRepoDir, stdio: "ignore" });
-execSync("git config user.name 'NightGate Tester'", { cwd: tmpRepoDir, stdio: "ignore" });
-execSync("git config user.email 'tester@nightgate.local'", { cwd: tmpRepoDir, stdio: "ignore" });
-execSync("git add .", { cwd: tmpRepoDir, stdio: "ignore" });
-execSync("git commit -m 'initial commit'", { cwd: tmpRepoDir, stdio: "ignore" });
+safeExecFileSync("git", ["init"], { cwd: tmpRepoDir, stdio: "ignore" });
+safeExecFileSync("git", ["config", "user.name", "NightGate Tester"], { cwd: tmpRepoDir, stdio: "ignore" });
+safeExecFileSync("git", ["config", "user.email", "tester@nightgate.local"], { cwd: tmpRepoDir, stdio: "ignore" });
+safeExecFileSync("git", ["add", "."], { cwd: tmpRepoDir, stdio: "ignore" });
+safeExecFileSync("git", ["commit", "-m", "initial commit"], { cwd: tmpRepoDir, stdio: "ignore" });
 
 console.log(`[Phase 1] Spawning child worker to execute workflow until checkpoint...`);
 

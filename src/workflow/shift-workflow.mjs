@@ -5,7 +5,7 @@
 
 import { mkdirSync, writeFileSync, renameSync, existsSync, readFileSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
-import { execFileSync } from "node:child_process";
+import { safeExecFileSync } from "../utils/safe-exec.mjs";
 
 import {
   AgentWorkflowRunner,
@@ -269,14 +269,14 @@ export function buildIssueWorkflow({
         }
 
         try {
-          execFileSync("git", ["worktree", "add", "-b", branchName, worktreeDir, "HEAD"], {
+          safeExecFileSync("git", ["worktree", "add", "-b", branchName, worktreeDir, "HEAD"], {
             cwd: repoDir,
             stdio: ["ignore", "pipe", "pipe"],
           });
         } catch {
           // If branch already exists, checkout branch into worktree
           try {
-            execFileSync("git", ["worktree", "add", worktreeDir, branchName], {
+            safeExecFileSync("git", ["worktree", "add", worktreeDir, branchName], {
               cwd: repoDir,
               stdio: ["ignore", "pipe", "pipe"],
             });
@@ -340,14 +340,14 @@ Please inspect the code and make minimal, clean, production-grade fixes.
         // Commit changes in worktree if any
         let committed = false;
         try {
-          const status = execFileSync("git", ["status", "--porcelain"], { cwd: worktreeDir, encoding: "utf8" });
+          const status = safeExecFileSync("git", ["status", "--porcelain"], { cwd: worktreeDir, encoding: "utf8" });
           if (status.trim()) {
-            execFileSync("git", ["add", "-A"], { cwd: worktreeDir });
-            execFileSync("git", ["commit", "-m", `fix(nightgate): repair SonarQube issue ${issueKey}`], { cwd: worktreeDir });
+            safeExecFileSync("git", ["add", "-A"], { cwd: worktreeDir });
+            safeExecFileSync("git", ["commit", "-m", `fix(nightgate): repair SonarQube issue ${issueKey}`], { cwd: worktreeDir });
             committed = true;
             if (mode === "live") {
               try {
-                execFileSync("git", ["push", "-u", "origin", branchName], { cwd: worktreeDir });
+                safeExecFileSync("git", ["push", "-u", "origin", branchName], { cwd: worktreeDir });
               } catch {
                 // Ignore push errors in local sandbox
               }

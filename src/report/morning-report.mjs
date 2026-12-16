@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, writeFileSync, readdirSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { verifyLedgerFile } from "../gate/sonar-gatekeeper.mjs";
+import { validateRunDir, resolveSafePath } from "../utils/safe-exec.mjs";
 
 /**
  * Escapes characters for HTML output.
@@ -53,15 +54,16 @@ function readJsonlFile(filePath) {
  * @param {object} param0
  */
 export function generateMorningReport({ runDir, shiftMeta = {} }) {
-  if (!existsSync(runDir)) {
-    mkdirSync(runDir, { recursive: true });
+  const safeRunDir = validateRunDir(runDir);
+  if (!existsSync(safeRunDir)) {
+    mkdirSync(safeRunDir, { recursive: true });
   }
 
-  const shiftLogs = readJsonlFile(join(runDir, "shift.jsonl"));
-  const checkpointLogs = readJsonlFile(join(runDir, "checkpoints.jsonl"));
-  const effectLogs = readJsonlFile(join(runDir, "effects.jsonl"));
+  const shiftLogs = readJsonlFile(resolveSafePath(safeRunDir, "shift.jsonl"));
+  const checkpointLogs = readJsonlFile(resolveSafePath(safeRunDir, "checkpoints.jsonl"));
+  const effectLogs = readJsonlFile(resolveSafePath(safeRunDir, "effects.jsonl"));
 
-  const ledgerPath = join(runDir, "promotions.jsonl");
+  const ledgerPath = resolveSafePath(safeRunDir, "promotions.jsonl");
   const ledgerReport = verifyLedgerFile(ledgerPath);
 
   let shiftStart = shiftMeta.startedAt || null;
@@ -88,14 +90,14 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
   // Read Tirion subagent stats
   let totalTirionSessions = 0;
   let totalTokens = 0;
-  const tirionDir = join(runDir, "tirion");
+  const tirionDir = resolveSafePath(safeRunDir, "tirion");
   if (existsSync(tirionDir)) {
     try {
       const files = readdirSync(tirionDir);
       for (const file of files) {
         if (file.endsWith(".jsonl")) {
           totalTirionSessions += 1;
-          const lines = readJsonlFile(join(tirionDir, file));
+          const lines = readJsonlFile(resolveSafePath(tirionDir, file));
           for (const line of lines) {
             if (line.type === "usage" || line.type === "token_usage") {
               const u = line.data || line.usage || {};
@@ -114,7 +116,7 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
 # 🌅 NightGate Morning Shift Report
 
 **Shift Period:** ${startTime.toISOString()} to ${endTime.toISOString()} (${durationHours} hrs)  
-**Shift Run Directory:** \`${runDir}\`  
+**Shift Run Directory:** \`${safeRunDir}\`  
 **Cycles Completed:** ${totalCycles} / 14  
 **Human Interventions Required:** 0 (100% Autonomous Unattended Execution)
 
@@ -167,7 +169,7 @@ ${
 - **Ledger Hash Chain:** \`${ledgerReport.entries[ledgerReport.entries.length - 1]?.hash || "N/A"}\`
 `.trim();
 
-  writeFileSync(join(runDir, "MORNING_REPORT.md"), mdContent, "utf8");
+  writeFileSync(resolveSafePath(safeRunDir, "MORNING_REPORT.md"), mdContent, "utf8");
 
   // 2. Generate morning-report.html
   const htmlContent = `<!DOCTYPE html>
@@ -267,7 +269,7 @@ ${
 </body>
 </html>`;
 
-  writeFileSync(join(runDir, "morning-report.html"), htmlContent, "utf8");
+  writeFileSync(resolveSafePath(safeRunDir, "morning-report.html"), htmlContent, "utf8");
 
   // 3. Generate morning-slack-payload.json
   const slackPayload = {
@@ -289,7 +291,7 @@ ${
     ],
   };
 
-  writeFileSync(join(runDir, "morning-slack-payload.json"), JSON.stringify(slackPayload, null, 2), "utf8");
+  writeFileSync(resolveSafePath(safeRunDir, "morning-slack-payload.json"), JSON.stringify(slackPayload, null, 2), "utf8");
 
   return {
     mdContent,
@@ -307,7 +309,7 @@ ${
 
 // CLI execution if run directly
 if (process.argv[1] && process.argv[1].endsWith("morning-report.mjs")) {
-  const targetDir = process.argv[2] || join(process.cwd(), "runs", "latest");
+  const targetDir = validateRunDir(process.argv[2] || join(process.cwd(), "runs", "latest"));
   generateMorningReport({ runDir: targetDir });
   console.log(`Generated morning report artifacts in ${targetDir}`);
 }

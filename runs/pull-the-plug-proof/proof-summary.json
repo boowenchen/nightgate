@@ -1,8 +1,8 @@
 {
-  "timestamp": "2026-12-16T19:16:22.627Z",
-  "phase1Pid": 550700,
+  "timestamp": "2026-12-16T19:21:18.401Z",
+  "phase1Pid": 559030,
   "phase1Signal": "SIGKILL",
-  "phase2Pid": 550744,
+  "phase2Pid": 559157,
   "pidsDifferent": true,
   "effectsCounts": {
     "fetch_issue_context": 1,
