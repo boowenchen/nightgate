@@ -32,7 +32,7 @@ export function createTirionWorkerProfile({
   return createShellSubagentProfile({
     id: "tirion-mechanic",
     name: "Tirion Coding Worker",
-    command: resolveSafeBinary("tirion"),
+    command: resolveSafeBinary("tirion", { allowFallback: true }),
     args: [
       "--prompt",
       "-",

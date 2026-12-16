@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { resolve, sep } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { tmpdir } from "node:os";
 
 export const SAFE_FIXED_PATH = "/usr/local/node24/bin:/usr/local/bin:/usr/bin:/bin";
@@ -14,13 +14,14 @@ const ALLOWED_BINARIES = new Map([
 ]);
 
 const TRUSTED_DIRS = [
+  ...(process.execPath ? [dirname(process.execPath)] : []),
   "/usr/local/node24/bin",
   "/usr/local/bin",
   "/usr/bin",
   "/bin",
 ];
 
-export function resolveSafeBinary(name) {
+export function resolveSafeBinary(name, { allowFallback = false } = {}) {
   if (!ALLOWED_BINARIES.has(name)) {
     throw new Error(`Binary '${name}' is not in the allowed binary list`);
   }
@@ -36,6 +37,10 @@ export function resolveSafeBinary(name) {
     if (existsSync(candidate)) {
       return candidate;
     }
+  }
+
+  if (allowFallback) {
+    return join("/usr/local/bin", name);
   }
 
   throw new Error(`Binary '${name}' not found in safe fixed directories`);
