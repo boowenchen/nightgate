@@ -1,0 +1,2 @@
+{"ts":"2026-12-16T19:16:18.143Z","event":"started_workflow","issueKey":"BUG-101","cycleId":"cycle-01","pid":550700}
+{"ts":"2026-12-16T19:16:20.624Z","event":"resumed_from_checkpoint","issueKey":"BUG-101","resumed_from_superstep":3,"skipped_completed_nodes":["start","fetch_issue_context","plan_patch","prepare_worktree"],"pid":550744}

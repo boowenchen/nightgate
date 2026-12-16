@@ -1,0 +1,23 @@
+{
+  "name": "nightgate",
+  "version": "1.0.0",
+  "description": "Autonomous Overnight Tech-Debt, Flaky-Test & Quality-Gate Repair Crew powered by Tirion, SonarQube Cloud, and Omega",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:pull-the-plug": "node scripts/pull-the-plug-test.mjs",
+    "shift:start": "node src/shift-runner.mjs",
+    "shift:resume": "node src/shift-runner.mjs --resume",
+    "shift:judge-demo": "node scripts/pull-the-plug-test.mjs --interactive",
+    "report": "node src/report/morning-report.mjs"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.4.2",
+    "@future-agi/omega-sdk": "^1.4.2",
+    "@future-agi/omega-memory": "^1.4.2"
+  }
+}

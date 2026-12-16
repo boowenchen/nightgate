@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-12-16T19:16:22.627Z",
+  "phase1Pid": 550700,
+  "phase1Signal": "SIGKILL",
+  "phase2Pid": 550744,
+  "pidsDifferent": true,
+  "effectsCounts": {
+    "fetch_issue_context": 1,
+    "prepare_worktree": 1
+  },
+  "resumedEventRecorded": true,
+  "ledgerValid": true,
+  "passed": true
+}

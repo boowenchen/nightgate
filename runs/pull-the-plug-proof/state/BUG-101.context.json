@@ -1,0 +1,14 @@
+{
+  "issue": {
+    "issueKey": "BUG-101",
+    "callId": "tool_call_8be9e81d-2e98-4608-872d-60bead6db33e"
+  },
+  "risk": {
+    "risk": "low",
+    "action": "AUTO_FIX",
+    "reason": "Safe isolated tech-debt or test repair within policy bounds"
+  },
+  "snippet": "",
+  "branchName": "nightgate/BUG-101",
+  "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/worktrees/BUG-101"
+}

@@ -1,0 +1,4 @@
+{"ts":"2026-12-16T19:16:18.159Z","issueKey":"BUG-101","step":"fetch_issue_context","effect":"fetch_issue_context","pid":550700}
+{"ts":"2026-12-16T19:16:18.258Z","issueKey":"BUG-101","step":"prepare_worktree","effect":"prepare_worktree","pid":550700}
+{"ts":"2026-12-16T19:16:20.670Z","issueKey":"BUG-101","step":"invoke_tirion_mechanic","effect":"invoke_tirion_mechanic","pid":550744}
+{"ts":"2026-12-16T19:16:21.419Z","issueKey":"BUG-101","step":"verify_tests_and_sonar_gate","effect":"verify_tests_and_sonar_gate","pid":550744}

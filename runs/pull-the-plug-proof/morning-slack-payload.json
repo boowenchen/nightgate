@@ -1,0 +1,33 @@
+{
+  "text": "🌅 *NightGate Overnight Shift Summary* (0.0 hrs)",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "🌅 NightGate Executive Morning Handover"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Main Quality Gate:*\n✅ PASSED"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*PRs Ready:* 0"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Handbrake Escalations:* 1"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Ledger Chain:* VALID"
+        }
+      ]
+    }
+  ]
+}
