@@ -41,12 +41,25 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function defaultCreatePr({ repoDir, pickedIssue }) {
+  const sanitizedKey = pickedIssue.key.replace(/[^a-zA-Z0-9_-]/g, "_");
+  const branchName = `nightgate/${sanitizedKey}`;
+  safeExecFileSync(
+    "gh",
+    ["pr", "create", "--title", `fix(nightgate): repair issue ${pickedIssue.key}`, "--body", `Automated NightGate repair for ${pickedIssue.key}`, "--head", branchName],
+    { cwd: repoDir, stdio: ["ignore", "pipe", "pipe"] }
+  );
+}
+
 /**
  * Main unattended shift runner orchestrator.
  */
 export async function runNightShift(customOptions = {}) {
   const cliOpts = parseArgs();
   const opts = { ...cliOpts, ...customOptions };
+
+  const workflowRunner = opts.workflowRunner || runOrResumeIssueWorkflow;
+  const createPr = opts.createPr || defaultCreatePr;
 
   const repoDir = opts.repoDir || process.env.NIGHTGATE_TARGET_REPO || "/home/ubuntu/dev/contests/nightgate-target-api";
   const projectKey = opts.projectKey || process.env.NIGHTGATE_TARGET_PROJECT || "boowenchen_nightgate-target-api";
@@ -137,7 +150,9 @@ export async function runNightShift(customOptions = {}) {
     let liveIssues = [];
     let hotspots = [];
 
-    if (sonarToken && mode === "live") {
+    if (opts.candidateIssues && Array.isArray(opts.candidateIssues)) {
+      liveIssues = opts.candidateIssues;
+    } else if (sonarToken && mode === "live") {
       try {
         liveIssues = await fetchOpenIssues({ projectKey, token: sonarToken });
         hotspots = await fetchSecurityHotspots({ projectKey, token: sonarToken });
@@ -203,7 +218,7 @@ export async function runNightShift(customOptions = {}) {
           model: process.env.NIGHTGATE_MODEL || "gemini-3.6-flash",
         };
 
-        const result = await runOrResumeIssueWorkflow({
+        const result = await workflowRunner({
           runDir,
           repoDir,
           issue: pickedIssue,
@@ -235,14 +250,8 @@ export async function runNightShift(customOptions = {}) {
         }
 
         if (result.verification?.promoted && mode === "live") {
-          const sanitizedKey = pickedIssue.key.replace(/[^a-zA-Z0-9_-]/g, "_");
-          const branchName = `nightgate/${sanitizedKey}`;
           try {
-            safeExecFileSync(
-              "gh",
-              ["pr", "create", "--title", `fix(nightgate): repair issue ${pickedIssue.key}`, "--body", `Automated NightGate repair for ${pickedIssue.key}`, "--head", branchName],
-              { cwd: repoDir, stdio: ["ignore", "pipe", "pipe"] }
-            );
+            createPr({ repoDir, pickedIssue, result });
           } catch {
             // PR creation optional if PR exists
           }

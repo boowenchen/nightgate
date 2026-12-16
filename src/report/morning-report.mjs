@@ -307,14 +307,17 @@ ${
   };
 }
 
-// CLI execution if run directly
-if (process.argv[1] && process.argv[1].endsWith("morning-report.mjs")) {
-  const rawShiftId = process.argv[2] || "latest";
+/**
+ * Resolves safe shift run directory for CLI args.
+ * @param {string} rawShiftId
+ * @param {string} [runsRoot]
+ * @returns {string}
+ */
+export function resolveCliShiftDir(rawShiftId = "latest", runsRoot = join(process.cwd(), "runs")) {
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(rawShiftId)) {
     throw new Error("Invalid shift ID");
   }
 
-  const runsRoot = join(process.cwd(), "runs");
   if (!existsSync(runsRoot)) {
     mkdirSync(runsRoot, { recursive: true });
   }
@@ -323,7 +326,12 @@ if (process.argv[1] && process.argv[1].endsWith("morning-report.mjs")) {
   const matchedEntry = entries.find((e) => e === rawShiftId);
   const targetSubDir = matchedEntry || rawShiftId;
 
-  const targetDir = validateRunDir(join(runsRoot, targetSubDir));
+  return validateRunDir(join(runsRoot, targetSubDir));
+}
+
+// CLI execution if run directly
+if (process.argv[1] && process.argv[1].endsWith("morning-report.mjs")) {
+  const targetDir = resolveCliShiftDir(process.argv[2]);
   generateMorningReport({ runDir: targetDir });
   console.log(`Generated morning report artifacts in ${targetDir}`);
 }

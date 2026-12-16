@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { classifyIssueRisk } from "../src/config/policy.mjs";
 import { NightGateMemoryStore } from "../src/memory/store.mjs";
 import { evaluateAndRecordPromotion, verifyLedgerFile, runTestSoak, verifyPatchWithGate } from "../src/gate/sonar-gatekeeper.mjs";
-import { generateMorningReport, escapeHtml } from "../src/report/morning-report.mjs";
+import { generateMorningReport, escapeHtml, resolveCliShiftDir } from "../src/report/morning-report.mjs";
 import { runOrResumeIssueWorkflow } from "../src/workflow/shift-workflow.mjs";
 import { runNightShift } from "../src/shift-runner.mjs";
 import { resolveSafeBinary, safeExecFileSync, resolveSafePath, validateRunDir } from "../src/utils/safe-exec.mjs";
@@ -449,6 +449,76 @@ test("NightGateMemoryStore recordFlakeObservation and getSummary", async (t) => 
   assert.equal(summary.blockedCount, 1);
   assert.equal(summary.rejectedCount, 1);
   assert.equal(summary.flakeObservations, 1);
+});
+
+test("resolveCliShiftDir unit test", (t) => {
+  const tmpRunsRoot = join(tmpdir(), "test-runs-root-" + Date.now());
+  t.after(() => rmSync(tmpRunsRoot, { recursive: true, force: true }));
+
+  mkdirSync(join(tmpRunsRoot, "valid-shift-01"), { recursive: true });
+
+  const resolved = resolveCliShiftDir("valid-shift-01", tmpRunsRoot);
+  assert.equal(resolved, join(tmpRunsRoot, "valid-shift-01"));
+
+  assert.throws(() => resolveCliShiftDir("../etc", tmpRunsRoot), /Invalid shift ID/);
+  assert.ok(resolveCliShiftDir("nonexistent-shift", tmpRunsRoot).includes("nonexistent-shift"));
+});
+
+test("runNightShift DI candidateIssues, workflowRunner, createPr and error catch", async (t) => {
+  const tmpRunDir = join(tmpdir(), "test-di-run-" + Date.now());
+  const tmpRepoDir = join(tmpdir(), "test-di-repo-" + Date.now());
+  t.after(() => {
+    rmSync(tmpRunDir, { recursive: true, force: true });
+    rmSync(tmpRepoDir, { recursive: true, force: true });
+  });
+
+  mkdirSync(tmpRunDir, { recursive: true });
+  mkdirSync(tmpRepoDir, { recursive: true });
+  safeExecFileSync("git", ["init"], { cwd: tmpRepoDir });
+
+  let createPrCalled = false;
+  const mockCandidate = [{ key: "AUTO-1", filePath: "src/calc.mjs", line: 1, rule: "S100", type: "BUG", message: "fix" }];
+
+  const schedule1 = await runNightShift({
+    runDir: tmpRunDir,
+    repoDir: tmpRepoDir,
+    cycles: 1,
+    mode: "live",
+    once: true,
+    candidateIssues: mockCandidate,
+    workflowRunner: async ({ issue }) => {
+      assert.equal(issue.key, "AUTO-1");
+      return { verification: { promoted: true, branchName: "nightgate/AUTO-1" } };
+    },
+    createPr: ({ pickedIssue }) => {
+      assert.equal(pickedIssue.key, "AUTO-1");
+      createPrCalled = true;
+    },
+  });
+
+  assert.equal(createPrCalled, true);
+  assert.ok(schedule1.completedEpochs.includes("cycle-01"));
+
+  // Error resilience test
+  const tmpRunDirErr = join(tmpdir(), "test-di-err-run-" + Date.now());
+  t.after(() => rmSync(tmpRunDirErr, { recursive: true, force: true }));
+  mkdirSync(tmpRunDirErr, { recursive: true });
+
+  const scheduleErr = await runNightShift({
+    runDir: tmpRunDirErr,
+    repoDir: tmpRepoDir,
+    cycles: 1,
+    mode: "live",
+    once: true,
+    candidateIssues: mockCandidate,
+    workflowRunner: async () => {
+      throw new Error("Simulated workflow error");
+    },
+  });
+
+  assert.ok(scheduleErr.completedEpochs.includes("cycle-01"));
+  const shiftLogContent = existsSync(join(tmpRunDirErr, "shift.jsonl"));
+  assert.equal(shiftLogContent, true);
 });
 
 test("resolveSafeBinary fallback and invalid binary error", () => {
