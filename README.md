@@ -1,145 +1,144 @@
 # NightGate
 
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=boowenchen_nightgate&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=boowenchen_nightgate)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=boowenchen_nightgate&metric=coverage)](https://sonarcloud.io/summary/new_code?id=boowenchen_nightgate)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**Autonomous overnight tech-debt and quality-gate repair crew built with Tirion, SonarQube Cloud, and Omega.**
 
-**Autonomous Overnight Tech-Debt, Flaky-Test & Quality-Gate Repair Crew** powered by **Tirion**, **SonarQube Cloud**, and **Omega** (`@future-agi/omega-core`, `@future-agi/omega-sdk`, `@future-agi/omega-memory`).
+NightGate polls a target repository's SonarQube Cloud backlog overnight, blocks protected security paths (`src/auth/`, `migrations/`, `.github/`, `.env`), dispatches scoped repairs to headless `tirion --prompt` inside isolated git worktrees, requires a 3x local test soak plus a live SonarQube Cloud PR Quality Gate `OK` before recording a hash-chained promotion receipt, and writes an evidence-driven Morning Handover report.
 
-> *"Anyone can let an AI agent spam PRs while you sleep. The hard part is waking up and actually trusting what it touched — and knowing exactly where it pulled the handbrake."*
+- **Control-Plane Repo:** [boowenchen/nightgate](https://github.com/boowenchen/nightgate)
+- **Control-Plane Quality Gate (Live):** [SonarQube Cloud — `boowenchen_nightgate`](https://sonarcloud.io/summary/new_code?id=boowenchen_nightgate) (`OK`, `83.5%` coverage, `0` bugs, `0` vulnerabilities, `0` code smells, `0` security hotspots)
+- **Managed Target Repo:** [boowenchen/nightgate-target-api](https://github.com/boowenchen/nightgate-target-api)
 
 ---
 
-## Verified Unattended Shift #2 Results (6.7 Hours · 0 Human Interventions)
+## Latest Unattended Run — Shift #3 (`v2`, 6.68 Hours)
 
-NightGate ran continuously unattended on [`boowenchen/nightgate-target-api`](https://github.com/boowenchen/nightgate-target-api) from **`2026-12-17T03:22:11Z` to `2026-12-17T10:06:25Z`** (**6.7 hours**, **14/14 cycles**, **0 human touches**):
+Full raw artifacts are committed in [`runs/2026-12-18-nightshift-03/`](runs/2026-12-18-nightshift-03/).
 
-| Metric | Verified Result | Auditable Artifact |
+| Metric | Recorded Value (Shift #3) | Source Artifact |
 | --- | --- | --- |
-| **Unattended Window** | `2026-12-17T03:22:11Z` → `10:06:25Z` (**6.7 hrs**) | [`shift.jsonl`](runs/2026-12-17-nightshift-02/shift.jsonl) |
-| **Cycles Completed** | **14 / 14** (`cycle-01` – `cycle-14`, 0 human interventions) | [`state/shift.schedule.json`](runs/2026-12-17-nightshift-02/state/shift.schedule.json) |
-| **Green Promoted PRs** | **8 PRs (`#1–#8`)** — all **3/3 soak PASS** + **SonarCloud PR Quality Gate `OK`** | [`MORNING_REPORT.md`](runs/2026-12-17-nightshift-02/MORNING_REPORT.md) |
-| **Protected-Path Handbrake** | **1 quarantined** (`src/auth/jwt-middleware.ts`, `BLOCKED_POLICY`) | [`escalations/AaKANYZc4pQ0q9XInZaN.md`](runs/2026-12-17-nightshift-02/escalations/AaKANYZc4pQ0q9XInZaN.md) |
-| **Atomic Disk Checkpoints** | **72** crash-safe writes (`.tmp` → `renameSync`) | [`checkpoints.jsonl`](runs/2026-12-17-nightshift-02/checkpoints.jsonl) |
-| **Idempotency Effects** | **32** deduplicated side-effect records | [`effects.jsonl`](runs/2026-12-17-nightshift-02/effects.jsonl) |
-| **Headless Tirion Sessions** | **8** sessions · **52** model steps · **54** tool calls · **645,872** tokens | [`tirion/`](runs/2026-12-17-nightshift-02/tirion/) |
-| **Promotion Ledger Integrity** | **VALID** (9 entries: 1 `reject` + 8 `promote`, SHA-256 tip `cccc54df...`) | [`promotions.jsonl`](runs/2026-12-17-nightshift-02/promotions.jsonl) |
-| **Morning Handover Dashboard** | Dark-mode HTML dashboard + Slack Block Kit payload | [`morning-report.html`](runs/2026-12-17-nightshift-02/morning-report.html) |
+| Shift Window (UTC) | `2026-12-17T12:19:20Z` → `2026-12-17T19:00:05Z` (**6.68 hrs**) | [`shift.jsonl`](runs/2026-12-18-nightshift-03/shift.jsonl) |
+| Cycles Completed | **14 / 14** (`10m 44s` active work / `6h 30m 1s` polling wait) | [`shift.schedule.json`](runs/2026-12-18-nightshift-03/state/shift.schedule.json) |
+| Promoted Pull Requests | **5 OPEN PRs** (`#9–#13`), all `3/3` test soak PASS & SonarCloud PR Gate `OK` (`0` merged during shift) | [`MORNING_REPORT.md`](runs/2026-12-18-nightshift-03/MORNING_REPORT.md) |
+| Protected-Path Quarantine | **1 rejected** (`AaKANYZc4pQ0q9XInZaN` on `src/auth/jwt-middleware.ts` → `BLOCKED_POLICY`) | [`escalations/AaKANYZc4pQ0q9XInZaN.md`](runs/2026-12-18-nightshift-03/escalations/AaKANYZc4pQ0q9XInZaN.md) |
+| Duplicate-File Guard | **2 suppressed** (`AaKAMs8-uM08ZvD6y3gq`, `AaKAMs8-uM08ZvD6y3gs` on `src/utils/currency-format.ts`, already covered by open PR `#13`) | [`MORNING_REPORT.md`](runs/2026-12-18-nightshift-03/MORNING_REPORT.md) |
+| Detached Baseline Soak | **27 / 27** runs passed across 9 idle cycles (`0` failing cycles) | [`shift.jsonl`](runs/2026-12-18-nightshift-03/shift.jsonl) |
+| Main Branch Quality Gate | **ERROR** (honestly reported; PRs `#9–#13` await human merge and auth issue remains quarantined) | [`MORNING_REPORT.md`](runs/2026-12-18-nightshift-03/MORNING_REPORT.md) |
+| Atomic Checkpoints / Effects | **45** checkpoints / **20** recorded side-effect entries | [`checkpoints.jsonl`](runs/2026-12-18-nightshift-03/checkpoints.jsonl), [`effects.jsonl`](runs/2026-12-18-nightshift-03/effects.jsonl) |
+| Headless Tirion Telemetry | **5** sessions · `25` model steps · `25` tool calls · `318,202` tokens (`314,737` in / `214,063` cached / `3,465` out) | [`tirion/`](runs/2026-12-18-nightshift-03/tirion/) |
+| Promotion Ledger | **VALID** SHA-256 hash chain (`6` entries: `1` reject + `5` promote) | [`promotions.jsonl`](runs/2026-12-18-nightshift-03/promotions.jsonl) |
 
-### Live SonarQube Cloud Dashboards
+### Shift #3 Promoted PRs (All OPEN for Human Review)
 
-- **Control Plane (`nightgate`)**: [sonarcloud.io/summary/new_code?id=boowenchen_nightgate](https://sonarcloud.io/summary/new_code?id=boowenchen_nightgate) — Quality Gate **PASSED** (`OK`, default *Sonar way*, **0 open issues**)
-- **Managed Target API (`nightgate-target-api`)**: [sonarcloud.io/summary/new_code?id=boowenchen_nightgate-target-api](https://sonarcloud.io/summary/new_code?id=boowenchen_nightgate-target-api) — PRs `#1–#8` all verified **Quality Gate `OK`**
-
-### Shift #2 Promoted PRs & Handbrake Decisions
-
-| Seq | Decision | Sonar Issue Key | Target File | PR / Ref | Soak | Sonar PR Gate |
+| Issue Key | Target File | PR | Soak | Sonar PR Gate | Verified Commit | Ledger Seq |
 | --- | --- | --- | --- | --- | --- | --- |
-| `0` | **REJECT (Handbrake)** | `AaKANYZc4pQ0q9XInZaN` | `src/auth/jwt-middleware.ts` | `quarantined/no-branch` | — | `BLOCKED_POLICY` |
-| `1` | **PROMOTE** | `AaKAMs8_uM08ZvD6y3gt` | `src/utils/retry-queue.ts` | [PR #1](https://github.com/boowenchen/nightgate-target-api/pull/1) | `3/3` | `OK` |
-| `2` | **PROMOTE** | `AaKANYYD4pQ0q9XInZaK` | `src/billing/tax-rates.ts` | [PR #2](https://github.com/boowenchen/nightgate-target-api/pull/2) | `3/3` | `OK` |
-| `3` | **PROMOTE** | `AaKANYZZ4pQ0q9XInZaM` | `src/orders/order-validator.ts` | [PR #3](https://github.com/boowenchen/nightgate-target-api/pull/3) | `3/3` | `OK` |
-| `4` | **PROMOTE** | `AaKANYZX4pQ0q9XInZaL` | `src/orders/shipment-tracker.ts` | [PR #4](https://github.com/boowenchen/nightgate-target-api/pull/4) | `3/3` | `OK` |
-| `5` | **PROMOTE** | `AaKAMs7auM08ZvD6y3gp` | `src/billing/invoice-calculator.ts` | [PR #5](https://github.com/boowenchen/nightgate-target-api/pull/5) | `3/3` | `OK` |
-| `6` | **PROMOTE** | `AaKAMs8-uM08ZvD6y3gr` | `src/utils/currency-format.ts` | [PR #6](https://github.com/boowenchen/nightgate-target-api/pull/6) | `3/3` | `OK` |
-| `7` | **PROMOTE** | `AaKAMs8-uM08ZvD6y3gq` | `src/utils/currency-format.ts` | [PR #7](https://github.com/boowenchen/nightgate-target-api/pull/7) | `3/3` | `OK` |
-| `8` | **PROMOTE** | `AaKAMs8-uM08ZvD6y3gs` | `src/utils/currency-format.ts` | [PR #8](https://github.com/boowenchen/nightgate-target-api/pull/8) | `3/3` | `OK` |
+| `AaKANYYD4pQ0q9XInZaK` | `src/billing/tax-rates.ts` | [#9](https://github.com/boowenchen/nightgate-target-api/pull/9) | 3/3 | `OK` | `8d377b68` | `1` |
+| `AaKANYZZ4pQ0q9XInZaM` | `src/orders/order-validator.ts` | [#10](https://github.com/boowenchen/nightgate-target-api/pull/10) | 3/3 | `OK` | `efacbb5e` | `2` |
+| `AaKANYZX4pQ0q9XInZaL` | `src/orders/shipment-tracker.ts` | [#11](https://github.com/boowenchen/nightgate-target-api/pull/11) | 3/3 | `OK` | `44dc8bcf` | `3` |
+| `AaKAMs7auM08ZvD6y3gp` | `src/billing/invoice-calculator.ts` | [#12](https://github.com/boowenchen/nightgate-target-api/pull/12) | 3/3 | `OK` | `a3dba89b` | `4` |
+| `AaKAMs8-uM08ZvD6y3gr` | `src/utils/currency-format.ts` | [#13](https://github.com/boowenchen/nightgate-target-api/pull/13) | 3/3 | `OK` | `abc540e5` | `5` |
 
 ---
 
-## 30-Second Judge Pull-the-Plug Test (Zero Secrets Required)
+## What Failed in v1 (Shift #2 Archive) and What Changed in v2
 
-Reproduce real `SIGKILL` crash recovery and verify zero duplicate step execution in one command:
+We intentionally kept the earlier 6.7-hour v1 run unaltered in [`runs/2026-12-17-nightshift-02/`](runs/2026-12-17-nightshift-02/) so judges can inspect what broke and verify that v2 (`c58ccc0`) fixed the root causes:
+
+1. **Duplicate-file PRs in v1 (`#7` and `#8` produced identical diffs on `currency-format.ts`):** v2 added active-file tracking across open shift PRs; in Shift #3, NightGate opened PR `#13` once and suppressed two duplicate-file issues (`AaKAMs8-uM08ZvD6y3gq`, `AaKAMs8-uM08ZvD6y3gs`).
+2. **Baseline soak failures hidden by hardcoded report badges in v1 (cycles 9–14 ran `2/3`):** v2 replaced hardcoded status strings with evidence-driven parsing (defaulting to `UNKNOWN` when telemetry is absent), ran baseline soak in a clean detached `origin/main` worktree, and surfaced failures directly in the Morning Report. Shift #3 recorded `27/27` baseline soak passes and an honest `Main Branch Quality Gate: ERROR`.
+3. **Worktree fallback & soak floor gaps in v1:** v2 fails closed if `git worktree add` fails (never falling back to the main checkout), requires `soakRuns >= 1`, verifies ledger chain integrity before promoting, records exact `seq`/`hash` from `promotions.jsonl`, and wires the Omega Planner output into the Tirion patch prompt.
+4. **Private gateway URLs in worker stderr in v1:** v2 redacts `*.ts.net` URLs and token patterns before writing logs (`sanitizeLogOutput`).
+
+---
+
+## Reproduce & Verify (Linux / Node.js 24, No API Keys Required)
+
+> **Environment Note:** `src/utils/safe-exec.mjs` resolves Linux/macOS binary paths (`node`, `git`, `tirion`). Judge verification is tested on Ubuntu 24.04 / Linux with Node.js 24 (`npm ci`).
 
 ```bash
 git clone https://github.com/boowenchen/nightgate.git
 cd nightgate
-npm install
+npm ci
+
+# 1. Automated SIGKILL crash-recovery test (~4s after install; zero secrets)
 npm run test:pull-the-plug
-```
 
-What this runs live:
-1. Spawns child process **Phase 1** executing an Omega `AgentWorkflowRunner` workflow up to checkpoint (`start`, `fetch_issue_context`, `plan_patch`, `prepare_worktree`).
-2. Sends an immediate **`SIGKILL` (`kill -9`)** to the worker PID.
-3. Spawns a brand-new OS process (**Phase 2**) calling `runner.resume(...)` from the atomic checkpoint on disk.
-4. Asserts different OS PIDs, `fetch_issue_context` count = `1`, `prepare_worktree` count = `1`, resumed event recorded, and SHA-256 Promotion Ledger integrity = `VALID`.
-
-You can also run the interactive mode to send `kill -9` manually, run the unit suite, or independently verify the Shift #2 cryptographic ledger:
-
-```bash
-# Interactive manual SIGKILL test
+# 2. Interactive mode: script prints child PID so you can send `kill -9 <PID>` manually
 npm run shift:judge-demo
 
-# Full unit & integration test suite (22 tests, >82% LCOV coverage)
+# 3. Full unit & integration test suite (18 tests)
 npm test
 
-# Independently verify Shift #2 SHA-256 Promotion Ledger
-node --input-type=module -e 'import { verifyLedgerFile } from "./src/gate/sonar-gatekeeper.mjs"; const r = verifyLedgerFile("runs/2026-12-17-nightshift-02/promotions.jsonl"); console.log({ valid: r.valid, entryCount: r.entryCount, headHash: r.entries.at(-1)?.hash });'
+# 4. Independently verify Shift #3 SHA-256 Promotion Ledger
+node --input-type=module -e 'import { verifyLedgerFile } from "./src/gate/sonar-gatekeeper.mjs"; const r = verifyLedgerFile("runs/2026-12-18-nightshift-03/promotions.jsonl"); console.log({ valid: r.valid, entryCount: r.entryCount, headHash: r.entries.at(-1)?.hash });'
 ```
+
+**Scope of `npm run test:pull-the-plug`:** Runs a real local git repository fixture (with a failing test before the fix and passing tests after), real Omega `AgentWorkflowRunner` atomic disk checkpoints, and a real OS `SIGKILL` (`kill -9`) between Phase 1 (PID A) and Phase 2 (PID B). External Tirion CLI and SonarQube HTTP calls are mocked inside the judge sandbox so the test runs offline with zero secrets. It asserts different OS PIDs, `finalCheckpointStatus === "finished"`, `ledgerDecision === "promote"`, exact step execution counts (`fetch_issue_context=1`, `prepare_worktree=1`, `invoke_tirion_mechanic=1`, `verify_tests_and_sonar=1`), resumed event presence, and valid SHA-256 ledger chaining.
 
 ---
 
-## Architecture Overview
-
-NightGate implements the **Best-tier closed loop** between **Omega**, **Tirion**, and **SonarQube Cloud**: no patch is ever promoted until an independent verifier confirms 3x test soak stability, patch scope isolation, and a live SonarQube Cloud Quality Gate `OK`.
+## Architecture & Module Map
 
 ```mermaid
 flowchart TD
-    S["SonarQube Cloud API<br/>(issues/search + PR qualitygates)"] --> A1["Scout & Risk Policy<br/>(src/config/policy.mjs)"]
+    S["SonarQube Cloud API<br/>(issues/search + PR qualitygates)"] --> A1["Scout & Policy Gate<br/>(src/config/policy.mjs)"]
     M["@future-agi/omega-memory<br/>FileMemoryStore"] <--> A1
-    A1 -->|"Protected Path (src/auth/, .github/)"| Q["Handbrake Quarantine<br/>(DO_NOT_RETRY_TONIGHT + Escalation MD)"]
-    A1 -->|"Safe Issue Contract"| A2["Omega AgentWorkflowRunner<br/>(Atomic Disk Checkpoint per Superstep)"]
-    A2 -->|"Omega Recipe 52<br/>SubagentSupervisor + LocalSandbox"| T["Headless Tirion Mechanic<br/>tirion --prompt --format jsonl --result-file"]
+    A1 -->|"Protected Path (src/auth/, .github/)"| Q["Quarantine & Escalation<br/>(BLOCKED_FOR_HUMAN + Escalation MD)"]
+    A1 -->|"Open PR Already Exists on File"| D["Duplicate-File Suppression<br/>(Logged in Shift + Morning Report)"]
+    A1 -->|"Eligible Issue"| A2["Omega AgentWorkflowRunner<br/>(Atomic .tmp -> renameSync Checkpoints)"]
+    A2 -->|"Omega Planner -> Recipe 52<br/>SubagentSupervisor + LocalSandbox"| T["Headless Tirion Worker<br/>tirion --prompt --format jsonl --result-file"]
     T -->|"Scoped Worktree Diff + Telemetry"| A3["Independent Gatekeeper<br/>(3x Test Soak + Scope Guard + SonarCloud PR Gate)"]
-    A3 -->|"Omega Cookbook 59<br/>Ground Truth Contract & Receipt"| G{"Gate == OK &<br/>Soak 3/3?"}
-    G -->|"YES -> promote"| PR["Ready-to-Merge PR<br/>+ SHA-256 Promotion Ledger"]
+    A3 -->|"Omega Cookbook 59<br/>Ground Truth Receipt + Ledger"| G{"Gate == OK &<br/>Soak 3/3?"}
+    G -->|"YES -> promote"| PR["PR Marked nightgate-ready<br/>+ SHA-256 Ledger Entry"]
     G -->|"NO -> reject"| Q
-    PR --> R["Morning Chronicler<br/>(MORNING_REPORT.md + morning-report.html)"]
+    PR --> R["Morning Handover Generator<br/>(MORNING_REPORT.md + morning-report.html)"]
     Q --> R
+    D --> R
 ```
 
-### Core Components
-
-| Module | Role & Framework Primitive |
+| Module | Responsibility & Primitives |
 | --- | --- |
-| [`src/shift-runner.mjs`](src/shift-runner.mjs) | 14-cycle unattended shift orchestrator, schedule epoch tracking (`shift.schedule.json`), issue prioritization, and quarantine dispatch |
-| [`src/workflow/shift-workflow.mjs`](src/workflow/shift-workflow.mjs) | **Omega Cookbook 39** `AgentWorkflowRunner` with atomic `.tmp` → `renameSync` disk checkpointing, idempotency effect journal, and `SIGKILL` resume |
-| [`src/workers/tirion-mechanic.mjs`](src/workers/tirion-mechanic.mjs) | **Omega Recipe 52** `SubagentSupervisor` + `CommandSubagentRunner` + `LocalSandbox` + `FileSubagentSessionStore` wrapping headless `tirion --prompt --format jsonl --result-file` |
-| [`src/gate/sonar-gatekeeper.mjs`](src/gate/sonar-gatekeeper.mjs) | **Omega Cookbook 59** `createGroundTruthContract` / `createGroundTruthReceipt` / `createPromotionLedger` / `decidePromotion` + `verifyPromotionChain` + 3x test soak + patch scope validator |
-| [`src/connectors/sonarqube.mjs`](src/connectors/sonarqube.mjs) | Live SonarQube Cloud REST connector (`issues/search`, `hotspots/search`, `ce/activity`, `qualitygates/project_status` for branches & PRs) + `tirion vortex status` probe |
-| [`src/memory/store.mjs`](src/memory/store.mjs) | `@future-agi/omega-memory` `FileMemoryStore` encrypted persistence for resolved issues, `DO_NOT_RETRY_TONIGHT` quarantines, and flaky-test observations |
-| [`src/config/policy.mjs`](src/config/policy.mjs) | Fail-closed safety policy (`protectedPaths`: `src/auth/`, `auth/`, `migrations/`, `.github/`, `package-lock.json`, `.env`; `maxFilesPerPatch: 3`; `highRiskRules`) |
-| [`src/report/morning-report.mjs`](src/report/morning-report.mjs) | Executive Morning Handover generator producing `MORNING_REPORT.md`, `morning-report.html`, and `morning-slack-payload.json` |
-| [`scripts/pull-the-plug-test.mjs`](scripts/pull-the-plug-test.mjs) | Self-contained zero-secret judge harness proving `SIGKILL` survival and zero repeated work |
+| [`src/shift-runner.mjs`](src/shift-runner.mjs) | 14-cycle unattended shift loop, `shift.schedule.json` timing, active-file duplicate suppression, detached baseline soak, and quarantine dispatch |
+| [`src/workflow/shift-workflow.mjs`](src/workflow/shift-workflow.mjs) | **Omega Cookbook 39** `AgentWorkflowRunner` with atomic `.tmp` → `renameSync` checkpoints, side-effect journal (`effects.jsonl`), Planner-to-Tirion handoff, and `SIGKILL` resume |
+| [`src/workers/tirion-mechanic.mjs`](src/workers/tirion-mechanic.mjs) | **Omega Recipe 52** `SubagentSupervisor` + `CommandSubagentRunner` + `LocalSandbox` + `FileSubagentSessionStore` wrapping `tirion --prompt --format jsonl --result-file` with log redaction |
+| [`src/gate/sonar-gatekeeper.mjs`](src/gate/sonar-gatekeeper.mjs) | **Omega Cookbook 59** `createGroundTruthContract` / `createGroundTruthReceipt` / `createPromotionLedger` / `decidePromotion` / `verifyPromotionChain`, 3x test soak floor, commit SHA binding, and patch scope validation |
+| [`src/connectors/sonarqube.mjs`](src/connectors/sonarqube.mjs) | SonarQube Cloud REST client (`issues/search`, `hotspots/search`, `ce/activity`, branch & PR `qualitygates/project_status`) |
+| [`src/memory/store.mjs`](src/memory/store.mjs) | `@future-agi/omega-memory` `FileMemoryStore` encrypted persistence for resolved issues, `BLOCKED_FOR_HUMAN` quarantines, and flaky-test observations |
+| [`src/config/policy.mjs`](src/config/policy.mjs) | Protected-path rules (`src/auth/`, `auth/`, `migrations/`, `.github/`, `package-lock.json`, `.env`), `maxFilesPerPatch: 3`, and target-stem test file matching |
+| [`src/report/morning-report.mjs`](src/report/morning-report.mjs) | Evidence-driven generator for `MORNING_REPORT.md`, `morning-report.html`, and `morning-slack-payload.json` |
+| [`scripts/pull-the-plug-test.mjs`](scripts/pull-the-plug-test.mjs) | Zero-secret automated & `--interactive` `SIGKILL` recovery test |
 
 ---
 
 ## Quick Start (Live Mode)
 
-1. Copy `.env.example` to `.env` and set `SONAR_TOKEN`, `OPENAI_API_KEY` / `OPENAI_BASE_URL`, and `NIGHTGATE_TARGET_REPO`:
+1. Copy `.env.example` to `.env` and set `SONAR_TOKEN`, `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `GH_TOKEN` (or `gh auth login`), and `NIGHTGATE_TARGET_REPO`. All shift/report npm scripts automatically load `.env` via Node's `--env-file-if-exists=.env`.
    ```bash
    cp .env.example .env
    ```
-2. Run a full unattended overnight shift or resume an interrupted shift:
+2. Run or resume an unattended shift:
    ```bash
    npm run shift:start -- --run-dir runs/my-shift --repo-dir /path/to/target-repo --project-key <sonar_project_key> --cycles 14 --interval-minutes 30
    npm run shift:resume -- --run-dir runs/my-shift --repo-dir /path/to/target-repo --project-key <sonar_project_key>
    ```
-3. Regenerate the Morning Handover report for any shift directory:
+3. Regenerate Morning Handover reports for any shift ID:
    ```bash
-   npm run report -- --shift-id 2026-12-17-nightshift-02
+   npm run report -- --shift-id 2026-12-18-nightshift-03
    ```
 
 ---
 
-## Repository Evidence Map
+## Repository Evidence & Security Hygiene
 
-- [`runs/2026-12-17-nightshift-02/`](runs/2026-12-17-nightshift-02/) — Complete 6.7-hour unattended Shift #2 telemetry (`shift.jsonl`, `checkpoints.jsonl`, `effects.jsonl`, `promotions.jsonl`, `tirion/*.jsonl`, `escalations/`, `MORNING_REPORT.md`, `morning-report.html`)
-- [`runs/pull-the-plug-proof/`](runs/pull-the-plug-proof/) — Captured `SIGKILL` crash-recovery proof artifacts
-- [`runs/tirion-build-evidence/`](runs/tirion-build-evidence/) — 11 Tirion headless development session logs documenting NightGate's own build and SonarQube remediation history
+- [`runs/2026-12-18-nightshift-03/`](runs/2026-12-18-nightshift-03/) — Primary v2 6.68-hour unattended run (`shift.jsonl`, `checkpoints.jsonl`, `effects.jsonl`, `promotions.jsonl`, `tirion/`, `escalations/`, `MORNING_REPORT.md`, `morning-report.html`)
+- [`runs/2026-12-17-nightshift-02/`](runs/2026-12-17-nightshift-02/) — Archived v1 6.7-hour run preserved unaltered for before/after comparison
+- [`runs/pull-the-plug-proof/`](runs/pull-the-plug-proof/) — Saved `SIGKILL` recovery run artifacts
+- [`runs/tirion-build-evidence/`](runs/tirion-build-evidence/) — 11 headless Tirion build and SonarQube remediation logs for NightGate itself
+- [`.gitleaks.toml`](.gitleaks.toml) — Scoped exclusively to `runs/` to allowlist public 20-character SonarQube Cloud issue keys (`^AaK[A-Za-z0-9_-]{17}$`) that otherwise trigger generic high-entropy rules; sidecar encryption keys (`**/memory.json.key`, `**/*.encrypted`) are excluded via `.gitignore`.
 
 ---
 
-## Honest AI Tool Disclosure
+## AI Tool Disclosure
 
-Primary code authoring, SonarQube remediation, and overnight target-repo patch execution were performed via **Tirion** (`tirion --prompt`) backed by `gemini-3.6-flash` on an OpenAI-compatible gateway (11 build sessions archived in `runs/tirion-build-evidence/` and 8 overnight repair sessions in `runs/2026-12-17-nightshift-02/tirion/`). Multi-agent workflow orchestration, atomic checkpointing, subagent supervision, encrypted memory, and cryptographic promotion ledgers run on **Omega** (`@future-agi/omega-core`, `@future-agi/omega-sdk`, `@future-agi/omega-memory` `^1.4.2`). Architecture planning, verification, and submission packaging were assisted by Antigravity/Gemini.
+- **Primary Development & Overnight Repair Agent — Tirion (`v0.3.0.977`):** Used via `tirion --prompt` (backed by `gemini-3.6-flash` over an OpenAI-compatible gateway) to build NightGate, remediate SonarQube findings (11 logs in `runs/tirion-build-evidence/`), and execute all overnight target-repo fixes (5 sessions in Shift #3, 8 in Shift #2).
+- **Orchestration & Verification Runtime — Omega (`^1.4.2`):** `@future-agi/omega-core` and `@future-agi/omega-memory` power workflow execution, checkpoint resume, subagent supervision, encrypted memory, and hash-chained promotion decisions.
+- **Additional Assistance:** Antigravity/Gemini assisted with architecture planning, documentation, and packaging; **Codex (`gpt-6.3-astra`)** performed independent adversarial code, evidence, and submission review between v1 (Shift #2) and v2 (Shift #3).

@@ -1,0 +1,117 @@
+{
+  "startedAt": "2026-12-17T12:19:20.255Z",
+  "completedEpochs": [
+    "cycle-01",
+    "cycle-02",
+    "cycle-03",
+    "cycle-04",
+    "cycle-05",
+    "cycle-06",
+    "cycle-07",
+    "cycle-08",
+    "cycle-09",
+    "cycle-10",
+    "cycle-11",
+    "cycle-12",
+    "cycle-13",
+    "cycle-14"
+  ],
+  "cyclesCount": 14,
+  "intervalMinutes": 30,
+  "targetHours": 0,
+  "openPrFiles": {
+    "src/billing/tax-rates.ts": {
+      "issueKey": "AaKANYYD4pQ0q9XInZaK",
+      "prNumber": 9,
+      "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/9",
+      "branchName": "nightgate/AaKANYYD4pQ0q9XInZaK"
+    },
+    "src/orders/order-validator.ts": {
+      "issueKey": "AaKANYZZ4pQ0q9XInZaM",
+      "prNumber": 10,
+      "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/10",
+      "branchName": "nightgate/AaKANYZZ4pQ0q9XInZaM"
+    },
+    "src/orders/shipment-tracker.ts": {
+      "issueKey": "AaKANYZX4pQ0q9XInZaL",
+      "prNumber": 11,
+      "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/11",
+      "branchName": "nightgate/AaKANYZX4pQ0q9XInZaL"
+    },
+    "src/billing/invoice-calculator.ts": {
+      "issueKey": "AaKAMs7auM08ZvD6y3gp",
+      "prNumber": 12,
+      "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/12",
+      "branchName": "nightgate/AaKAMs7auM08ZvD6y3gp"
+    },
+    "src/utils/currency-format.ts": {
+      "issueKey": "AaKAMs8-uM08ZvD6y3gr",
+      "prNumber": 13,
+      "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/13",
+      "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gr"
+    }
+  },
+  "knownDiffHashes": [
+    "231ceaf867a57e8cf88509c8fda96618374fc60a8685421978e25203805b78ee",
+    "edc75bf7c0fb46df025614e164ee5cf5f921613c9edc1fe6281f7d34c580e89a",
+    "d6ac587c34408f93fb77836be0377e6fd748252d92e76ae865213f20f2147767",
+    "13c908881c1cfecbd31a5336235138b7f58d5a8f0f00c3f00463cda947a90a5e",
+    "a4f389f1a31a439789f22ae0c9d5838fd13dd56a4f622f32f6b444d2c2c5dd4b"
+  ],
+  "mainQualityGate": {
+    "status": "ERROR",
+    "conditions": [
+      {
+        "status": "ERROR",
+        "metricKey": "new_reliability_rating",
+        "comparator": "GT",
+        "periodIndex": 1,
+        "errorThreshold": "1",
+        "actualValue": "3"
+      },
+      {
+        "status": "ERROR",
+        "metricKey": "new_security_rating",
+        "comparator": "GT",
+        "periodIndex": 1,
+        "errorThreshold": "1",
+        "actualValue": "4"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_maintainability_rating",
+        "comparator": "GT",
+        "periodIndex": 1,
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "ERROR",
+        "metricKey": "new_coverage",
+        "comparator": "LT",
+        "periodIndex": 1,
+        "errorThreshold": "80",
+        "actualValue": "36.7"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_duplicated_lines_density",
+        "comparator": "GT",
+        "periodIndex": 1,
+        "errorThreshold": "3",
+        "actualValue": "0.0"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_security_hotspots_reviewed",
+        "comparator": "LT",
+        "periodIndex": 1,
+        "errorThreshold": "100",
+        "actualValue": "100.0"
+      }
+    ],
+    "checkedAt": "2026-12-17T19:00:03.651Z",
+    "projectKey": "boowenchen_nightgate-target-api"
+  },
+  "lastUpdatedAt": "2026-12-17T19:00:05.710Z"
+}

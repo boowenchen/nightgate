@@ -1,0 +1,48 @@
+{
+  "text": "🌅 *NightGate Morning Handover* (6.68 hrs · Main Gate: ERROR · Baseline Failures: 0/9)",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "🌅 NightGate Morning Handover"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Main Quality Gate:*\n❌ ERROR"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Promoted PRs:* 5"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Quarantined:* 1"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Baseline Failures:* 0/9"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Suppressed Duplicates:* 2"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Ledger Chain:* VALID"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*First Thing This Morning:*\n• [P1] Review quarantined issue AaKANYZc4pQ0q9XInZaN (src/auth/jwt-middleware.ts)\n• [P2] Review & merge 5 verified PR(s): #9, #10, #11, #12, #13\n• [P3] Verify 2 suppressed same-file issue(s) after merge"
+      }
+    }
+  ]
+}

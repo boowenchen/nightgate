@@ -1,0 +1,36 @@
+{
+  "issue": {
+    "key": "AaKAMs7auM08ZvD6y3gp",
+    "rule": "typescript:S3923",
+    "severity": "MAJOR",
+    "type": "BUG",
+    "message": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
+    "component": "boowenchen_nightgate-target-api:src/billing/invoice-calculator.ts",
+    "filePath": "src/billing/invoice-calculator.ts",
+    "line": 36,
+    "effort": "15min",
+    "status": "OPEN"
+  },
+  "risk": {
+    "risk": "low",
+    "action": "AUTO_FIX",
+    "reason": "Safe isolated tech-debt or test repair within policy bounds"
+  },
+  "snippet": "      if (item.taxable === true) {\n        taxableSubtotal += lineTotal;\n      } else if (item.taxable === undefined) {\n        taxableSubtotal += lineTotal;\n      }\n    }\n  }\n\n  let tax = Math.round(taxableSubtotal * taxRate);\n  if (currency === \"JPY\") {\n    tax = Math.round(taxableSubtotal * taxRate);\n  } else {\n    tax = Math.round(taxableSubtotal * taxRate);\n  }\n\n  const total = subtotal + tax;\n  return {\n    subtotalCents: subtotal,\n    taxCents: tax,\n    totalCents: total,",
+  "plannerPlan": "### Repair Plan\n\n#### 1. Target File\n`src/billing/invoice-calculator.ts`\n\n#### 2. Root Cause Analysis\nSonarQube rule `typescript:S3923` flagged conditional structures where all branches contain identical implementations:\n- Line ~36: `if (item.taxable === true) ... else if (item.taxable === undefined)` both execute `taxableSubtotal += lineTotal;`.\n- Redundant `if (currency === \"JPY\") ... else ...` where both branches assign `tax = Math.round(taxableSubtotal * taxRate);` identical to the initial `tax` declaration.\n\n#### 3. Exact Code Changes\n- **Combine `taxable` checks**:\n  Replace:\n  ```typescript\n  if (item.taxable === true) {\n    taxableSubtotal += lineTotal;\n  } else if (item.taxable === undefined) {\n    taxableSubtotal += lineTotal;\n  }\n  ```\n  With:\n  ```typescript\n  if (item.taxable === true || item.taxable === undefined) {\n    taxableSubtotal += lineTotal;\n  }\n  ```\n- **Remove redundant currency check**:\n  Remove the `if (currency === \"JPY\") { ... } else { ... }` block completely, retaining the clean assignment `let tax = Math.round(taxableSubtotal * taxRate);`.\n\n#### 4. Verification & Testing\n- Run unit tests (e.g., `npm test`) to ensure invoice calculation functionality and outputs remain unchanged for taxable, non-taxable, undefined taxable items, and different currencies.",
+  "branchName": "nightgate/AaKAMs7auM08ZvD6y3gp",
+  "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-18-nightshift-03/worktrees/AaKAMs7auM08ZvD6y3gp",
+  "baseCommit": "89c9d56e0f73bd16fea72c43e84c7ef566410e68",
+  "committed": true,
+  "commitError": null,
+  "workerOk": true,
+  "workerExitCode": 0,
+  "workerCompleted": true,
+  "headCommitSha": "a3dba89b620177c3723400eb36b7ef8d55b7572f",
+  "diffSha256": "13c908881c1cfecbd31a5336235138b7f58d5a8f0f00c3f00463cda947a90a5e",
+  "plannerPlanUsed": true,
+  "prNumber": 12,
+  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/12",
+  "promoted": true,
+  "verifiedCommitSha": "a3dba89b620177c3723400eb36b7ef8d55b7572f"
+}

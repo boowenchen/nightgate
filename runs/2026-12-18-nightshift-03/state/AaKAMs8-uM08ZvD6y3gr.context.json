@@ -1,0 +1,36 @@
+{
+  "issue": {
+    "key": "AaKAMs8-uM08ZvD6y3gr",
+    "rule": "typescript:S1763",
+    "severity": "MAJOR",
+    "type": "BUG",
+    "message": "Unreachable code.",
+    "component": "boowenchen_nightgate-target-api:src/utils/currency-format.ts",
+    "filePath": "src/utils/currency-format.ts",
+    "line": 13,
+    "effort": "5min",
+    "status": "OPEN"
+  },
+  "risk": {
+    "risk": "low",
+    "action": "AUTO_FIX",
+    "reason": "Safe isolated tech-debt or test repair within policy bounds"
+  },
+  "snippet": "  }\n  const major = (cents / 100).toFixed(2);\n  if (currency === \"EUR\") {\n    return `EUR ${major}`;\n  }\n  if (currency === \"GBP\") {\n    return `GBP ${major}`;\n  }\n  return `${currency} ${major}`;\n  const unreachableNote = \"formatted\";\n}\n\nexport function parseMinorUnits(text: string): number {\n  const cleaned = text.replace(/[^0-9.-]/g, \"\");\n  const parsed = Number.parseFloat(cleaned);\n  if (isNaN(parsed)) {\n    return 0;\n  }\n  return Math.round(parsed * 100);\n}",
+  "plannerPlan": "### Cause\nLine 13 in `src/utils/currency-format.ts` contains `const unreachableNote = \"formatted\";` placed immediately after an unconditional `return` statement (`return `${currency} ${major}`;`), making it unreachable code.\n\n### Solution\nRemove the dead statement `const unreachableNote = \"formatted\";` from `src/utils/currency-format.ts`.\n\n### Proposed Changes\n\n#### File: `src/utils/currency-format.ts`\nRemove line 13 (`const unreachableNote = \"formatted\";`).\n\n```typescript\n  if (currency === \"EUR\") {\n    return `EUR ${major}`;\n  }\n  if (currency === \"GBP\") {\n    return `GBP ${major}`;\n  }\n  return `${currency} ${major}`;\n}\n```\n\n### Verification Plan\n1. Run existing test suite (`npm test` or `jest`) to ensure currency formatting function tests continue to pass.\n2. Verify TypeScript compilation (`npm run build` or `npx tsc --noEmit`) succeeds with no `S1763` / unreachable code diagnostics.",
+  "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gr",
+  "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-18-nightshift-03/worktrees/AaKAMs8-uM08ZvD6y3gr",
+  "baseCommit": "89c9d56e0f73bd16fea72c43e84c7ef566410e68",
+  "committed": true,
+  "commitError": null,
+  "workerOk": true,
+  "workerExitCode": 0,
+  "workerCompleted": true,
+  "headCommitSha": "abc540e5bd225276e877f7adb1fcfbdcda0ae3dc",
+  "diffSha256": "a4f389f1a31a439789f22ae0c9d5838fd13dd56a4f622f32f6b444d2c2c5dd4b",
+  "plannerPlanUsed": true,
+  "prNumber": 13,
+  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/13",
+  "promoted": true,
+  "verifiedCommitSha": "abc540e5bd225276e877f7adb1fcfbdcda0ae3dc"
+}

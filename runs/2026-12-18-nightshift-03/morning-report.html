@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NightGate Morning Handover Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #0d1117; color: #c9d1d9; margin: 0; padding: 24px; }
+    h1, h2, h3 { color: #f0f6fc; }
+    .container { max-width: 1140px; margin: 0 auto; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 22px; }
+    .kpi-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 14px; text-align: center; }
+    .kpi-value { font-size: 24px; font-weight: 700; margin-top: 6px; }
+    .text-green { color: #3fb950; }
+    .text-red { color: #f85149; }
+    .text-amber { color: #d29922; }
+    .text-blue { color: #58a6ff; }
+    .handover-box { background: #161b22; border-left: 4px solid #58a6ff; border-radius: 6px; padding: 16px 20px; margin-bottom: 22px; }
+    .alert-card { background: #271010; border: 1px solid #f85149; border-radius: 6px; padding: 14px; margin-bottom: 12px; }
+    .stats-bar { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; margin-bottom: 24px; }
+    th, td { border: 1px solid #30363d; padding: 10px; text-align: left; font-size: 14px; }
+    th { background-color: #161b22; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .badge-green { background: #238636; color: #fff; }
+    .badge-red { background: #da3633; color: #fff; }
+    .badge-amber { background: #9e6a03; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌅 NightGate Morning Handover Report</h1>
+    <p>Run: <code>/home/ubuntu/dev/contests/nightgate/runs/2026-12-18-nightshift-03</code> &middot; Duration: <strong>6.68 hrs</strong> (10m 44s active / 6h 30m 1s wait) &middot; Cycles: <strong>14 / 14</strong></p>
+
+    <div class="handover-box">
+      <h2 style="margin-top:0">🎯 First Thing to Handle This Morning</h2>
+      <ul>
+        <li><strong>[P1] Review quarantined issue AaKANYZc4pQ0q9XInZaN (src/auth/jwt-middleware.ts)</strong> — Soak floor violation: 0 test runs executed (minimum 1 required); SonarQube quality gate status: BLOCKED_POLICY; File path &#039;src/auth/jwt-middleware.ts&#039; matches protected path policy</li>
+        <li><strong>[P2] Review &amp; merge 5 verified PR(s): #9, #10, #11, #12, #13</strong> — Each PR passed local 3x test soak, patch scope guard, and SonarCloud PR Quality Gate.</li>
+        <li><strong>[P3] Verify 2 suppressed same-file issue(s) after merge</strong> — NightGate avoided opening duplicate PRs for files that already had an open PR in this shift.</li>
+      </ul>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div>Main Quality Gate</div>
+        <div class="kpi-value text-red">ERROR</div>
+      </div>
+      <div class="kpi-card">
+        <div>Promoted PRs</div>
+        <div class="kpi-value text-green">5</div>
+      </div>
+      <div class="kpi-card">
+        <div>Quarantined</div>
+        <div class="kpi-value text-red">1</div>
+      </div>
+      <div class="kpi-card">
+        <div>Baseline Failures</div>
+        <div class="kpi-value text-green">0/9</div>
+      </div>
+      <div class="kpi-card">
+        <div>Ledger Hash Chain</div>
+        <div class="kpi-value text-blue">VALID</div>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <strong>Tirion Telemetry:</strong> 5 session(s) &middot; 25 model steps &middot; 25 tool calls &middot; 318,202 tokens &middot; <strong>Suppressed duplicate-file issues:</strong> 2
+    </div>
+
+    <h2>🚨 Quarantined & Blocked Items</h2>
+    
+      <div class="alert-card">
+        <strong>Issue: AaKANYZc4pQ0q9XInZaN</strong> (<code>src/auth/jwt-middleware.ts</code>)
+        <p>Soak floor violation: 0 test runs executed (minimum 1 required); SonarQube quality gate status: BLOCKED_POLICY; File path &#039;src/auth/jwt-middleware.ts&#039; matches protected path policy</p>
+      </div>
+
+    <h2>🧪 Baseline Soak Health</h2>
+    <p>27/27 runs passed across 9 cycle(s) (0 failing cycle(s))</p>
+    
+
+    <h2>✅ Promoted Pull Requests</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Issue Key</th>
+          <th>File</th>
+          <th>PR</th>
+          <th>PR State</th>
+          <th>Soak</th>
+          <th>PR Gate</th>
+          <th>Ledger Seq</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+          <tr>
+            <td><code>AaKANYYD4pQ0q9XInZaK</code></td>
+            <td><code>src/billing/tax-rates.ts</code></td>
+            <td><a href="https://github.com/boowenchen/nightgate-target-api/pull/9" style="color:#58a6ff">#9</a></td>
+            <td>OPEN</td>
+            <td>3/3</td>
+            <td>OK</td>
+            <td><code>1</code></td>
+          </tr>
+          <tr>
+            <td><code>AaKANYZZ4pQ0q9XInZaM</code></td>
+            <td><code>src/orders/order-validator.ts</code></td>
+            <td><a href="https://github.com/boowenchen/nightgate-target-api/pull/10" style="color:#58a6ff">#10</a></td>
+            <td>OPEN</td>
+            <td>3/3</td>
+            <td>OK</td>
+            <td><code>2</code></td>
+          </tr>
+          <tr>
+            <td><code>AaKANYZX4pQ0q9XInZaL</code></td>
+            <td><code>src/orders/shipment-tracker.ts</code></td>
+            <td><a href="https://github.com/boowenchen/nightgate-target-api/pull/11" style="color:#58a6ff">#11</a></td>
+            <td>OPEN</td>
+            <td>3/3</td>
+            <td>OK</td>
+            <td><code>3</code></td>
+          </tr>
+          <tr>
+            <td><code>AaKAMs7auM08ZvD6y3gp</code></td>
+            <td><code>src/billing/invoice-calculator.ts</code></td>
+            <td><a href="https://github.com/boowenchen/nightgate-target-api/pull/12" style="color:#58a6ff">#12</a></td>
+            <td>OPEN</td>
+            <td>3/3</td>
+            <td>OK</td>
+            <td><code>4</code></td>
+          </tr>
+          <tr>
+            <td><code>AaKAMs8-uM08ZvD6y3gr</code></td>
+            <td><code>src/utils/currency-format.ts</code></td>
+            <td><a href="https://github.com/boowenchen/nightgate-target-api/pull/13" style="color:#58a6ff">#13</a></td>
+            <td>OPEN</td>
+            <td>3/3</td>
+            <td>OK</td>
+            <td><code>5</code></td>
+          </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
