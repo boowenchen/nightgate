@@ -1,0 +1,3140 @@
+{
+  "savedAt": "2026-12-17T06:33:31.680Z",
+  "workflowRunId": "workflow_run_d8ed2053-0468-424b-8268-e10b394f0ad9",
+  "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+  "checkpoint": {
+    "id": "workflow_checkpoint_f225ff7c-d2fa-4263-b78f-27e307d47f37",
+    "phase": "finished",
+    "superstep": 7,
+    "createdAt": "2026-12-17T06:33:31.680Z",
+    "completedNodeIds": [
+      "start",
+      "fetch_issue_context",
+      "plan_patch",
+      "prepare_worktree",
+      "invoke_tirion_mechanic",
+      "verify_tests_and_sonar_gate",
+      "gatekeeper_verdict",
+      "final"
+    ],
+    "scheduledNodeIds": [
+      "start",
+      "fetch_issue_context",
+      "plan_patch",
+      "prepare_worktree",
+      "invoke_tirion_mechanic",
+      "verify_tests_and_sonar_gate",
+      "gatekeeper_verdict",
+      "final"
+    ],
+    "matchedEdgeIds": [
+      "start-fetch-issue-context",
+      "fetch-issue-context-plan-patch",
+      "plan-patch-prepare-worktree",
+      "prepare-worktree-invoke-tirion-mechanic",
+      "invoke-tirion-mechanic-verify-tests-and-sonar-gate",
+      "verify-tests-and-sonar-gate-gatekeeper-verdict",
+      "gatekeeper-verdict-final"
+    ],
+    "nextNodeIds": [],
+    "state": {
+      "input": {
+        "issue": {
+          "key": "AaKAMs8-uM08ZvD6y3gq",
+          "rule": "typescript:S7773",
+          "severity": "MINOR",
+          "type": "CODE_SMELL",
+          "message": "Prefer `Number.isNaN` over `isNaN`.",
+          "component": "boowenchen_nightgate-target-api:src/utils/currency-format.ts",
+          "filePath": "src/utils/currency-format.ts",
+          "line": 2,
+          "effort": "2min",
+          "status": "OPEN"
+        },
+        "cycleId": "cycle-07",
+        "shiftId": "2026-12-17-nightshift-02"
+      },
+      "nodes": {
+        "start": {
+          "issue": {
+            "key": "AaKAMs8-uM08ZvD6y3gq",
+            "rule": "typescript:S7773",
+            "severity": "MINOR",
+            "type": "CODE_SMELL",
+            "message": "Prefer `Number.isNaN` over `isNaN`.",
+            "component": "boowenchen_nightgate-target-api:src/utils/currency-format.ts",
+            "filePath": "src/utils/currency-format.ts",
+            "line": 2,
+            "effort": "2min",
+            "status": "OPEN"
+          },
+          "cycleId": "cycle-07",
+          "shiftId": "2026-12-17-nightshift-02"
+        },
+        "fetch_issue_context": {
+          "id": "tool_call_ed4b44c8-3260-48a9-9e23-3fd50adec894",
+          "name": "fetch_issue_context",
+          "ok": true,
+          "content": {
+            "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+            "issue": {
+              "key": "AaKAMs8-uM08ZvD6y3gq",
+              "rule": "typescript:S7773",
+              "severity": "MINOR",
+              "type": "CODE_SMELL",
+              "message": "Prefer `Number.isNaN` over `isNaN`.",
+              "component": "boowenchen_nightgate-target-api:src/utils/currency-format.ts",
+              "filePath": "src/utils/currency-format.ts",
+              "line": 2,
+              "effort": "2min",
+              "status": "OPEN"
+            },
+            "filePath": "src/utils/currency-format.ts",
+            "line": 2,
+            "rule": "typescript:S7773",
+            "message": "Prefer `Number.isNaN` over `isNaN`.",
+            "risk": {
+              "risk": "low",
+              "action": "AUTO_FIX",
+              "reason": "Safe isolated tech-debt or test repair within policy bounds"
+            },
+            "history": {
+              "attempts": 0,
+              "quarantined": false,
+              "processed": false,
+              "lastStatus": null,
+              "records": []
+            },
+            "snippet": "export function formatCents(cents: number, currency = \"USD\"): string {\n  if (isNaN(cents)) {\n    return \"0.00\";\n  }\n  const major = (cents / 100).toFixed(2);\n  if (currency === \"EUR\") {\n    return `EUR ${major}`;\n  }\n  if (currency === \"GBP\") {\n    return `GBP ${major}`;\n  }\n  return `${currency} ${major}`;"
+          },
+          "metadata": {
+            "durationMs": 2
+          }
+        },
+        "plan_patch": {
+          "id": "run_6b9b9f2f-268d-4aa9-8640-7fe7953b2045",
+          "agentId": "planner",
+          "sessionId": "session_0f3b9506-0f0e-4c7e-9cf6-ba4c1ad2a0a1",
+          "traceId": "trace_a73084d5-dcb4-4cc1-be45-84fcd43c6ec0",
+          "content": "### Patch Plan\n\n1. **Target File**: `src/utils/currency-format.ts`\n2. **Action**: Replace `isNaN(cents)` on line 2 with `Number.isNaN(cents)` to satisfy Sonar rule `typescript:S7773` and avoid implicit type coercion bugs associated with global `isNaN`.",
+          "toolResults": [],
+          "learningItems": 0,
+          "memoriesWritten": 0
+        },
+        "prepare_worktree": {
+          "id": "tool_call_23b21503-566b-4848-a63e-65156fe863d3",
+          "name": "prepare_worktree",
+          "ok": true,
+          "content": {
+            "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq",
+            "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKAMs8-uM08ZvD6y3gq",
+            "baseCommit": "89c9d56e0f73bd16fea72c43e84c7ef566410e68"
+          },
+          "metadata": {
+            "durationMs": 394
+          }
+        },
+        "invoke_tirion_mechanic": {
+          "id": "tool_call_8a69fc1f-e211-4be9-b6e6-085d22c05e8e",
+          "name": "invoke_tirion_mechanic",
+          "ok": true,
+          "content": {
+            "workerResult": {
+              "ok": true,
+              "sessionId": "subagent_session_795047bf-24ae-4f14-84e8-2affeb6be26d",
+              "exitCode": 0,
+              "jsonlPath": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/tirion/AaKAMs8-uM08ZvD6y3gq.jsonl",
+              "resultFile": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/tirion/AaKAMs8-uM08ZvD6y3gq.result.json",
+              "evidence": {
+                "sessionId": "sess_44775c421cced94b",
+                "model": "gemini-3.6-flash",
+                "outcomeStatus": "completed",
+                "modelSteps": 5,
+                "toolCallCount": 5,
+                "inputTokens": 59596,
+                "outputTokens": 952,
+                "cachedInputTokens": 35530,
+                "reasoningOutputTokens": 423,
+                "totalTokens": 60548,
+                "estimatedUsdMicros": 0,
+                "toolCalls": [
+                  {
+                    "id": "call_9379478091778218759__thought__AY89a18wIo2lLJR9XmGt+DQUbUfr52V+w5R7Zog8/5uSU3xf9S9TC6MXikMLSIsDLtelCXiPRO4utCqTzJE/2iTHY7eBTrY/bKoxSiYTz/+4NkjfqielMFdSKXrlNzx/egK+fNunorf6przR+szOG4o1yPB+vYvKvKE3BxRStsOe2olc8FX3EWdoLZaFi+aw22At1+UGs6As1Ws8kLPpuDgu9ok+Ah+Wm+ZrrtWPQKgKESqLfKHR/ZiTsb85sfaM4y+27H81PStsH2w65Joo1fUauEnTxgxKuOtSN04D6/qeiwEUZS5Yagu7tBn/ew6rFcguFIdh6dJpYIj6eY1olgp2x/yhwPM/fuLUF5VQg5FybIw+iHZGmYaLUUUMjw/ys3vnOWlqxkEH6R/2MtQXZGP7V4Fp5t+WTgYEqRPfksUygMD9MlyLJYTESO499j5yB3XoqJcnmSRa4yInAe6pNr2C+XXUDKbSsDElIcK81DGTptqumsuKSEMvxvgDV0T7f1bryKjR2XVNMgHnuGRZQXwmLgwCwLnk6TgJ2iILUHTgu0TB8gRUD7cjMptDeiOQ+WTUL3zN8AY7HGMHby+ZaacyFY6EccF6UD4C3PQ6szBhcxKE9Y0TAhkLdlUVwseVkBxa2rtzlyn8CP6hS6qhjufGaTiYtFNpb1PDk/4LnK7QPF56Rqm0fVkcRsFV8nUEaGSyPZXj1T6px5GtMM9dbEzU1tRJF27SiE4JrrWcbtpWACt/zD7ALurz7HLQNf3njrqTQ7CtFOrUnOv2X4DofcXT/3tJyihOiMsX2xoU3ErbjPS7EYY6FoqcsD0m9O7vGSdqCDgkjL0MUHMOfGA5oDxZ0+VKKFzofUqfygkVN+z8wYm563zCTa9jzdOEDJDkfUlvZ7TfTDr6Jyt+1MwQCOfTMT8NKTa9Ayzu33hOmz09HbHeY7PBfP3if8JohhEGeLQ3YGMsELvaH/O2mSsejxojgHCOnlo/gE21rpr8sE3RD6kUJUbEkSrYj72tnanj1cUswD/FhhpztKNlW7kGW7/3mQV2Kp4ao+mudJnK8+bDmNmL17qFMianbd+zo4Dtb5OS+HXvG0LypZVgtDaAAE+ZOlEFj29LzPedgxQ1rTaLvupt1452fBPyDUJAXyEWyHQFLiynPCjInYk4rNP0VTyevmrmbszBCiVtkuOw6Xmb9aBs0EshQPa9FWZMbTlA6RJm6dvYJ3HmkXpJb1VYP8rDJyHk0hNr7fq49Ci8q4qoM0YxV7dunjxkC2TaLXtU3Ru/M0wj5S9sO8gNmBcf1pmU6ctXGNn2BESsA613feTzThlTGdepPGRyPsXedwoK+0mwbdvdaNb2CMxcYrU3grxR41ayVA==",
+                    "name": "read_slice",
+                    "arguments": {
+                      "requests": [
+                        {
+                          "start_line": 1,
+                          "end_line": 100,
+                          "path": "src/utils/currency-format.ts",
+                          "limit": 128000
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "call_7923877013712337946__thought__AY89a1+XIvxCfBwk1QdNP4E4lS3FCOQ+a+VW2r+h0BdC/KC6Eo0g25qaKQyAVyGCXsaOhnzpNOPbv96pjqm+zZUhGl+v6Q6cvAkxe/lydoD70hTc0kD8reT4TsPrHPgroxWKKv5nB3cJ0CR6P9ALXslMrD5devAeoGCQ34gE2srDlcOkMb0OuV/Ttvqmeh5VBYKN/i2EhvZ/Wg==",
+                    "name": "grep",
+                    "arguments": {
+                      "path": ".",
+                      "include_ignored": false,
+                      "max_matches": 100,
+                      "context": 2,
+                      "pattern": "formatCents|parseMinorUnits",
+                      "include": [
+                        "*.ts"
+                      ]
+                    }
+                  },
+                  {
+                    "id": "call_2888100279869995905__thought__AY89a1+VtH6Ic966fbsFDUMUI4FaKOCiun524HyprR2Cr5Am9uE81JLMlR3ToC8BgEaMxp9u9jS9MxEDm+pZAGqEr5QUa6uaSwTtakzMzuoQZ0t/iudKSzoPq+FmGG6Z0NxWva+1IEW4/21L9znUBJGFE6smmGLqlKhcPxAHToiIw9Z9XSf0k9W50A/3K8BV84V0VMau4L1a",
+                    "name": "apply_patch",
+                    "arguments": {
+                      "then_run": "npm test",
+                      "operations": [
+                        {
+                          "kind": "search_replace",
+                          "allow_multiple": false,
+                          "path": "src/utils/currency-format.ts",
+                          "start_line": 1,
+                          "replace": "export function formatCents(cents: number, currency = \"USD\"): string {\n  if (Number.isNaN(cents)) {\n    return \"0.00\";\n  }",
+                          "search": "export function formatCents(cents: number, currency = \"USD\"): string {\n  if (isNaN(cents)) {\n    return \"0.00\";\n  }"
+                        },
+                        {
+                          "path": "src/utils/currency-format.ts",
+                          "kind": "search_replace",
+                          "start_line": 18,
+                          "replace": "  const parsed = Number.parseFloat(cleaned);\n  if (Number.isNaN(parsed)) {",
+                          "search": "  const parsed = Number.parseFloat(cleaned);\n  if (isNaN(parsed)) {",
+                          "allow_multiple": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "call_2888100279869995905__thought__AY89a1+VtH6Ic966fbsFDUMUI4FaKOCiun524HyprR2Cr5Am9uE81JLMlR3ToC8BgEaMxp9u9jS9MxEDm+pZAGqEr5QUa6uaSwTtakzMzuoQZ0t/iudKSzoPq+FmGG6Z0NxWva+1IEW4/21L9znUBJGFE6smmGLqlKhcPxAHToiIw9Z9XSf0k9W50A/3K8BV84V0VMau4L1a_then_run",
+                    "name": "shell",
+                    "arguments": {
+                      "command": "npm test",
+                      "description": "Check the edit before it"
+                    }
+                  },
+                  {
+                    "id": "call_527502070934978632__thought__AY89a1/dCLon8hDoZlNoQq0XSWb+UCcVJwA1+DDMsrsnjbgfYsy2Jfl15+bpxeku8RB5zcYShFAGNIBmw9BsULsQYbtTFBZ4Jq+cmE+cF/r4tvJWEmufIBLLup19P8lla194/1FT+91l/M1GZlGdnBbEcyi4sJlnlwpEBDoO5aQXrfTOOxo3GKPb163gLUs0nA8lWUmatMGL9A==",
+                    "name": "read_slice",
+                    "arguments": {
+                      "requests": [
+                        {
+                          "start_line": 1,
+                          "path": "src/utils/currency-format.ts",
+                          "end_line": 25,
+                          "limit": 128000
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "vortexFindings": [],
+                "vortexWarnings": []
+              },
+              "stderr": "warning: Custom provider profile \"openai_compatible\" bypasses the URL allow-list; verify base_url=https://<redacted-gateway> is trusted before credentials are sent to it. (provider_profiles.openai_compatible)\ntirion: session sess_44775c421cced94b\n"
+            },
+            "committed": true,
+            "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKAMs8-uM08ZvD6y3gq",
+            "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+          },
+          "metadata": {
+            "durationMs": 43881
+          }
+        },
+        "verify_tests_and_sonar_gate": {
+          "id": "tool_call_7be8d365-26b6-4557-977d-5fa596a642db",
+          "name": "verify_tests_and_sonar_gate",
+          "ok": true,
+          "content": {
+            "promoted": true,
+            "decision": {
+              "protocol": "omega-promotion-decision/v0",
+              "id": "promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad",
+              "decision": "promote",
+              "subject": {
+                "kind": "code_patch",
+                "id": "AaKAMs8-uM08ZvD6y3gq",
+                "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+              },
+              "decidedAt": "2026-12-17T06:33:21.903Z",
+              "decidedBy": "nightgate-gatekeeper",
+              "reason": "omega-promotion-policy/v0 subject=code_patch:AaKAMs8-uM08ZvD6y3gq decision=promote codes=[]",
+              "groundTruthReceipts": [
+                {
+                  "protocol": "omega-ground-truth-receipt/v0",
+                  "id": "gtr_8467cb71-08a4-4d24-b437-48877ad1d6ae",
+                  "status": "passed",
+                  "generatedAt": "2026-12-17T06:33:21.902Z",
+                  "subject": {
+                    "kind": "code_patch",
+                    "id": "AaKAMs8-uM08ZvD6y3gq",
+                    "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                  },
+                  "contract": {
+                    "protocol": "omega-ground-truth-contract/v0",
+                    "id": "gtc_b5bda703-0b0f-4ad1-b239-277d9dad2f20",
+                    "subjectKind": "code_patch",
+                    "requiredTrustTier": "strong",
+                    "allowedOracleKinds": [
+                      "execution"
+                    ],
+                    "insufficientDisposition": "fail_closed"
+                  },
+                  "verifier": {
+                    "id": "nightgate-independent-gatekeeper",
+                    "kind": "execution",
+                    "trustTier": "strong",
+                    "independent": true,
+                    "version": "nightgate/1.0.0"
+                  },
+                  "checks": [
+                    {
+                      "id": "local-test-soak-3x",
+                      "status": "passed",
+                      "assertions": [
+                        "soak_runs_complete: 3/3 passed"
+                      ],
+                      "oracleKind": "execution",
+                      "trustTier": "strong",
+                      "summary": "Test soak passed 3/3 runs"
+                    },
+                    {
+                      "id": "sonarqube-cloud-quality-gate",
+                      "status": "passed",
+                      "assertions": [
+                        "gate_status_ok: OK"
+                      ],
+                      "oracleKind": "execution",
+                      "trustTier": "strong",
+                      "summary": "SonarQube quality gate status: OK"
+                    },
+                    {
+                      "id": "policy-boundary-check",
+                      "status": "passed",
+                      "assertions": [
+                        "policy_check_ok: true"
+                      ],
+                      "oracleKind": "execution",
+                      "trustTier": "strong",
+                      "summary": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)"
+                    }
+                  ]
+                }
+              ],
+              "rollbackRef": "main",
+              "metadata": {
+                "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+                "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq",
+                "filePath": "src/utils/currency-format.ts",
+                "touchedFiles": [
+                  "src/utils/currency-format.ts"
+                ],
+                "prNumber": 7,
+                "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/7",
+                "gateStatus": "OK",
+                "ceTaskId": "AaKCtId-NBon6YCfu1lc",
+                "soakPassed": 3,
+                "soakTotal": 3,
+                "policyOk": true,
+                "policyReason": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)",
+                "promotionPolicy": {
+                  "protocol": "omega-promotion-policy/v0",
+                  "decision": "promote",
+                  "requiredTrustTier": "strong",
+                  "evaluatedAt": "2026-12-17T06:33:21.902Z",
+                  "reasonCodes": [],
+                  "rules": [
+                    {
+                      "ruleId": "receipts-present",
+                      "code": "no_receipt",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "receipt-integrity",
+                      "code": "malformed_receipt",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "no-failed-receipt",
+                      "code": "failed_receipt",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "no-insufficient-oracle",
+                      "code": "oracle_insufficient",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "receipt-freshness",
+                      "code": "stale_receipt",
+                      "status": "not_applicable",
+                      "message": "No freshness budget configured."
+                    },
+                    {
+                      "ruleId": "subject-contract-kind-match",
+                      "code": "subject_kind_mismatch",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "receipt-subject-match",
+                      "code": "receipt_subject_mismatch",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "trust-tier-floor",
+                      "code": "weak_only_verification",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "risk-tier-floor",
+                      "code": "risk_tier_floor_unmet",
+                      "status": "not_applicable",
+                      "message": "No risk-tier floor configured for subject kind 'code_patch'."
+                    },
+                    {
+                      "ruleId": "quorum-demanded",
+                      "code": "quorum_not_satisfied",
+                      "status": "not_applicable",
+                      "message": "The governing contract does not demand a quorum."
+                    },
+                    {
+                      "ruleId": "producer-declared",
+                      "code": "missing_producer_identity",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "verifier-identity-present",
+                      "code": "missing_verifier_identity",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "verifier-independent-of-producer",
+                      "code": "self_authored_grader",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "no-benchmark-gold",
+                      "code": "benchmark_gold_used",
+                      "status": "not_applicable",
+                      "message": "No benchmark-gold usage declared."
+                    },
+                    {
+                      "ruleId": "no-private-data",
+                      "code": "private_data_used",
+                      "status": "not_applicable",
+                      "message": "No private-data usage declared."
+                    }
+                  ]
+                }
+              }
+            },
+            "entry": {
+              "protocol": "omega-promotion-decision/v0",
+              "id": "promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad",
+              "decision": "promote",
+              "subject": {
+                "kind": "code_patch",
+                "id": "AaKAMs8-uM08ZvD6y3gq",
+                "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+              },
+              "decidedAt": "2026-12-17T06:33:21.903Z",
+              "decidedBy": "nightgate-gatekeeper",
+              "reason": "omega-promotion-policy/v0 subject=code_patch:AaKAMs8-uM08ZvD6y3gq decision=promote codes=[]",
+              "groundTruthReceipts": [
+                {
+                  "protocol": "omega-ground-truth-receipt/v0",
+                  "id": "gtr_8467cb71-08a4-4d24-b437-48877ad1d6ae",
+                  "status": "passed",
+                  "generatedAt": "2026-12-17T06:33:21.902Z",
+                  "subject": {
+                    "kind": "code_patch",
+                    "id": "AaKAMs8-uM08ZvD6y3gq",
+                    "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                  },
+                  "contract": {
+                    "protocol": "omega-ground-truth-contract/v0",
+                    "id": "gtc_b5bda703-0b0f-4ad1-b239-277d9dad2f20",
+                    "subjectKind": "code_patch",
+                    "requiredTrustTier": "strong",
+                    "allowedOracleKinds": [
+                      "execution"
+                    ],
+                    "insufficientDisposition": "fail_closed"
+                  },
+                  "verifier": {
+                    "id": "nightgate-independent-gatekeeper",
+                    "kind": "execution",
+                    "trustTier": "strong",
+                    "independent": true,
+                    "version": "nightgate/1.0.0"
+                  },
+                  "checks": [
+                    {
+                      "id": "local-test-soak-3x",
+                      "status": "passed",
+                      "assertions": [
+                        "soak_runs_complete: 3/3 passed"
+                      ],
+                      "oracleKind": "execution",
+                      "trustTier": "strong",
+                      "summary": "Test soak passed 3/3 runs"
+                    },
+                    {
+                      "id": "sonarqube-cloud-quality-gate",
+                      "status": "passed",
+                      "assertions": [
+                        "gate_status_ok: OK"
+                      ],
+                      "oracleKind": "execution",
+                      "trustTier": "strong",
+                      "summary": "SonarQube quality gate status: OK"
+                    },
+                    {
+                      "id": "policy-boundary-check",
+                      "status": "passed",
+                      "assertions": [
+                        "policy_check_ok: true"
+                      ],
+                      "oracleKind": "execution",
+                      "trustTier": "strong",
+                      "summary": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)"
+                    }
+                  ]
+                }
+              ],
+              "rollbackRef": "main",
+              "metadata": {
+                "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+                "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq",
+                "filePath": "src/utils/currency-format.ts",
+                "touchedFiles": [
+                  "src/utils/currency-format.ts"
+                ],
+                "prNumber": 7,
+                "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/7",
+                "gateStatus": "OK",
+                "ceTaskId": "AaKCtId-NBon6YCfu1lc",
+                "soakPassed": 3,
+                "soakTotal": 3,
+                "policyOk": true,
+                "policyReason": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)",
+                "promotionPolicy": {
+                  "protocol": "omega-promotion-policy/v0",
+                  "decision": "promote",
+                  "requiredTrustTier": "strong",
+                  "evaluatedAt": "2026-12-17T06:33:21.902Z",
+                  "reasonCodes": [],
+                  "rules": [
+                    {
+                      "ruleId": "receipts-present",
+                      "code": "no_receipt",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "receipt-integrity",
+                      "code": "malformed_receipt",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "no-failed-receipt",
+                      "code": "failed_receipt",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "no-insufficient-oracle",
+                      "code": "oracle_insufficient",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "receipt-freshness",
+                      "code": "stale_receipt",
+                      "status": "not_applicable",
+                      "message": "No freshness budget configured."
+                    },
+                    {
+                      "ruleId": "subject-contract-kind-match",
+                      "code": "subject_kind_mismatch",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "receipt-subject-match",
+                      "code": "receipt_subject_mismatch",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "trust-tier-floor",
+                      "code": "weak_only_verification",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "risk-tier-floor",
+                      "code": "risk_tier_floor_unmet",
+                      "status": "not_applicable",
+                      "message": "No risk-tier floor configured for subject kind 'code_patch'."
+                    },
+                    {
+                      "ruleId": "quorum-demanded",
+                      "code": "quorum_not_satisfied",
+                      "status": "not_applicable",
+                      "message": "The governing contract does not demand a quorum."
+                    },
+                    {
+                      "ruleId": "producer-declared",
+                      "code": "missing_producer_identity",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "verifier-identity-present",
+                      "code": "missing_verifier_identity",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "verifier-independent-of-producer",
+                      "code": "self_authored_grader",
+                      "status": "pass",
+                      "message": "ok"
+                    },
+                    {
+                      "ruleId": "no-benchmark-gold",
+                      "code": "benchmark_gold_used",
+                      "status": "not_applicable",
+                      "message": "No benchmark-gold usage declared."
+                    },
+                    {
+                      "ruleId": "no-private-data",
+                      "code": "private_data_used",
+                      "status": "not_applicable",
+                      "message": "No private-data usage declared."
+                    }
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "protocol": "omega-ground-truth-receipt/v0",
+              "id": "gtr_8467cb71-08a4-4d24-b437-48877ad1d6ae",
+              "status": "passed",
+              "generatedAt": "2026-12-17T06:33:21.902Z",
+              "subject": {
+                "kind": "code_patch",
+                "id": "AaKAMs8-uM08ZvD6y3gq",
+                "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+              },
+              "contract": {
+                "protocol": "omega-ground-truth-contract/v0",
+                "id": "gtc_b5bda703-0b0f-4ad1-b239-277d9dad2f20",
+                "subjectKind": "code_patch",
+                "requiredTrustTier": "strong",
+                "allowedOracleKinds": [
+                  "execution"
+                ],
+                "insufficientDisposition": "fail_closed"
+              },
+              "verifier": {
+                "id": "nightgate-independent-gatekeeper",
+                "kind": "execution",
+                "trustTier": "strong",
+                "independent": true,
+                "version": "nightgate/1.0.0"
+              },
+              "checks": [
+                {
+                  "id": "local-test-soak-3x",
+                  "status": "passed",
+                  "assertions": [
+                    "soak_runs_complete: 3/3 passed"
+                  ],
+                  "oracleKind": "execution",
+                  "trustTier": "strong",
+                  "summary": "Test soak passed 3/3 runs"
+                },
+                {
+                  "id": "sonarqube-cloud-quality-gate",
+                  "status": "passed",
+                  "assertions": [
+                    "gate_status_ok: OK"
+                  ],
+                  "oracleKind": "execution",
+                  "trustTier": "strong",
+                  "summary": "SonarQube quality gate status: OK"
+                },
+                {
+                  "id": "policy-boundary-check",
+                  "status": "passed",
+                  "assertions": [
+                    "policy_check_ok: true"
+                  ],
+                  "oracleKind": "execution",
+                  "trustTier": "strong",
+                  "summary": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)"
+                }
+              ]
+            },
+            "chain": {
+              "valid": true,
+              "checkedEntries": 8,
+              "legacyPrefix": 0
+            },
+            "soakResult": {
+              "ok": true,
+              "passed": 3,
+              "total": 3,
+              "results": [
+                {
+                  "runIndex": 1,
+                  "ok": true,
+                  "durationMs": 446,
+                  "outputTail": "ercent applies enterprise annual discount + coupon (0.278321ms)\n✔ validateOrder accepts valid order and rejects empty items (0.329722ms)\n✔ parseShipmentMetadata handles delivered status and valid JSON (0.345282ms)\n✔ currency format and parse round-trip (0.613324ms)\n✔ reconcileLedgers matches settled entries (0.588323ms)\n✔ drainRetryQueue returns completed job values without timing out (1.543089ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 197.542496\n"
+                },
+                {
+                  "runIndex": 2,
+                  "ok": true,
+                  "durationMs": 416,
+                  "outputTail": "rcent applies enterprise annual discount + coupon (0.232321ms)\n✔ validateOrder accepts valid order and rejects empty items (0.291602ms)\n✔ parseShipmentMetadata handles delivered status and valid JSON (0.229121ms)\n✔ currency format and parse round-trip (0.503963ms)\n✔ reconcileLedgers matches settled entries (0.294922ms)\n✔ drainRetryQueue returns completed job values without timing out (16.710099ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 192.684387\n"
+                },
+                {
+                  "runIndex": 3,
+                  "ok": true,
+                  "durationMs": 454,
+                  "outputTail": "Percent applies enterprise annual discount + coupon (0.280402ms)\n✔ validateOrder accepts valid order and rejects empty items (0.248042ms)\n✔ parseShipmentMetadata handles delivered status and valid JSON (0.601924ms)\n✔ currency format and parse round-trip (0.738445ms)\n✔ reconcileLedgers matches settled entries (0.562444ms)\n✔ drainRetryQueue returns completed job values without timing out (1.66293ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 206.869751\n"
+                }
+              ]
+            },
+            "sonarGateResult": {
+              "ok": true,
+              "gateStatus": "OK",
+              "ceTaskId": "AaKCtId-NBon6YCfu1lc",
+              "ceStatus": "SUCCESS",
+              "pullRequest": "7",
+              "conditions": [
+                {
+                  "status": "OK",
+                  "metricKey": "new_reliability_rating",
+                  "comparator": "GT",
+                  "periodIndex": 1,
+                  "errorThreshold": "1",
+                  "actualValue": "1"
+                },
+                {
+                  "status": "OK",
+                  "metricKey": "new_security_rating",
+                  "comparator": "GT",
+                  "periodIndex": 1,
+                  "errorThreshold": "1",
+                  "actualValue": "1"
+                },
+                {
+                  "status": "OK",
+                  "metricKey": "new_maintainability_rating",
+                  "comparator": "GT",
+                  "periodIndex": 1,
+                  "errorThreshold": "1",
+                  "actualValue": "1"
+                },
+                {
+                  "status": "OK",
+                  "metricKey": "new_coverage",
+                  "comparator": "LT",
+                  "periodIndex": 1,
+                  "errorThreshold": "80",
+                  "actualValue": "50.0"
+                },
+                {
+                  "status": "OK",
+                  "metricKey": "new_duplicated_lines_density",
+                  "comparator": "GT",
+                  "periodIndex": 1,
+                  "errorThreshold": "3",
+                  "actualValue": "0.0"
+                },
+                {
+                  "status": "OK",
+                  "metricKey": "new_security_hotspots_reviewed",
+                  "comparator": "LT",
+                  "periodIndex": 1,
+                  "errorThreshold": "100",
+                  "actualValue": "100.0"
+                }
+              ]
+            },
+            "policyCheck": {
+              "ok": true,
+              "reason": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)",
+              "touchedFiles": [
+                "src/utils/currency-format.ts"
+              ],
+              "violations": []
+            },
+            "prNumber": 7,
+            "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/7"
+          },
+          "metadata": {
+            "durationMs": 52754
+          }
+        },
+        "gatekeeper_verdict": {
+          "id": "run_7880b631-9c61-4464-9c5b-1ccf31e42a5a",
+          "agentId": "gatekeeper",
+          "sessionId": "session_660dfe41-1d92-488b-a518-f4ef06c3581d",
+          "traceId": "trace_eda76039-bf5c-4ecd-b709-856ddfcba4bf",
+          "content": "### Verification Results & Promotion Verdict Summary\n\n---\n\n### **Promotion Verdict: PROMOTED (`promote`)**\n* **Decision ID:** `promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad`\n* **Subject:** Code Patch `AaKAMs8-uM08ZvD6y3gq`\n* **Pull Request:** [#7](https://github.com/boowenchen/nightgate-target-api/pull/7)\n* **Decided By:** `nightgate-gatekeeper`\n* **Decision Reason:** Passed all required ground truth verification checks and promotion policy rules without violations.\n\n---\n\n### **Verification Breakdown**\n\n1. **Test Soak Runs (`3/3 Passed`)**\n   * **Status:** Passed\n   * **Summary:** Executed 3 soak runs sequentially. All 7 unit tests passed consistently across all runs without timing out or flaking.\n\n2. **SonarQube Quality Gate (`Status: OK`)**\n   * **Status:** Passed\n   * **CE Task ID:** `AaKCtId-NBon6YCfu1lc` (`SUCCESS`)\n   * **Metrics Summary:**\n     * **Reliability Rating:** `1` (OK)\n     * **Security Rating:** `1` (OK)\n     * **Maintainability Rating:** `1` (OK)\n     * **Duplicated Lines Density:** `0.0%` (OK)\n     * **Security Hotspots Reviewed:** `100.0%` (OK)\n     * **New Coverage:** `50.0%` (OK)\n\n3. **Policy Boundary Check (`Status: OK`)**\n   * **Status:** Passed\n   * **Touched File:** `src/utils/currency-format.ts` (1 file)\n   * **Violations:** `0`\n\n---\n\n### **Next Steps**\nThe pull request meets all gatekeeper requirements and has been approved for promotion to `main`.",
+          "toolResults": [],
+          "learningItems": 0,
+          "memoriesWritten": 0
+        },
+        "final": {
+          "id": "run_7880b631-9c61-4464-9c5b-1ccf31e42a5a",
+          "agentId": "gatekeeper",
+          "sessionId": "session_660dfe41-1d92-488b-a518-f4ef06c3581d",
+          "traceId": "trace_eda76039-bf5c-4ecd-b709-856ddfcba4bf",
+          "content": "### Verification Results & Promotion Verdict Summary\n\n---\n\n### **Promotion Verdict: PROMOTED (`promote`)**\n* **Decision ID:** `promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad`\n* **Subject:** Code Patch `AaKAMs8-uM08ZvD6y3gq`\n* **Pull Request:** [#7](https://github.com/boowenchen/nightgate-target-api/pull/7)\n* **Decided By:** `nightgate-gatekeeper`\n* **Decision Reason:** Passed all required ground truth verification checks and promotion policy rules without violations.\n\n---\n\n### **Verification Breakdown**\n\n1. **Test Soak Runs (`3/3 Passed`)**\n   * **Status:** Passed\n   * **Summary:** Executed 3 soak runs sequentially. All 7 unit tests passed consistently across all runs without timing out or flaking.\n\n2. **SonarQube Quality Gate (`Status: OK`)**\n   * **Status:** Passed\n   * **CE Task ID:** `AaKCtId-NBon6YCfu1lc` (`SUCCESS`)\n   * **Metrics Summary:**\n     * **Reliability Rating:** `1` (OK)\n     * **Security Rating:** `1` (OK)\n     * **Maintainability Rating:** `1` (OK)\n     * **Duplicated Lines Density:** `0.0%` (OK)\n     * **Security Hotspots Reviewed:** `100.0%` (OK)\n     * **New Coverage:** `50.0%` (OK)\n\n3. **Policy Boundary Check (`Status: OK`)**\n   * **Status:** Passed\n   * **Touched File:** `src/utils/currency-format.ts` (1 file)\n   * **Violations:** `0`\n\n---\n\n### **Next Steps**\nThe pull request meets all gatekeeper requirements and has been approved for promotion to `main`.",
+          "toolResults": [],
+          "learningItems": 0,
+          "memoriesWritten": 0
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "start",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-17T06:31:46.736Z",
+          "endedAt": "2026-12-17T06:31:46.736Z",
+          "input": {
+            "issue": {
+              "key": "AaKAMs8-uM08ZvD6y3gq",
+              "rule": "typescript:S7773",
+              "severity": "MINOR",
+              "type": "CODE_SMELL",
+              "message": "Prefer `Number.isNaN` over `isNaN`.",
+              "component": "boowenchen_nightgate-target-api:src/utils/currency-format.ts",
+              "filePath": "src/utils/currency-format.ts",
+              "line": 2,
+              "effort": "2min",
+              "status": "OPEN"
+            },
+            "cycleId": "cycle-07",
+            "shiftId": "2026-12-17-nightshift-02"
+          },
+          "output": {
+            "issue": {
+              "key": "AaKAMs8-uM08ZvD6y3gq",
+              "rule": "typescript:S7773",
+              "severity": "MINOR",
+              "type": "CODE_SMELL",
+              "message": "Prefer `Number.isNaN` over `isNaN`.",
+              "component": "boowenchen_nightgate-target-api:src/utils/currency-format.ts",
+              "filePath": "src/utils/currency-format.ts",
+              "line": 2,
+              "effort": "2min",
+              "status": "OPEN"
+            },
+            "cycleId": "cycle-07",
+            "shiftId": "2026-12-17-nightshift-02"
+          }
+        },
+        {
+          "nodeId": "fetch_issue_context",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-17T06:31:46.736Z",
+          "endedAt": "2026-12-17T06:31:46.739Z",
+          "input": {
+            "issue": {
+              "key": "AaKAMs8-uM08ZvD6y3gq",
+              "rule": "typescript:S7773",
+              "severity": "MINOR",
+              "type": "CODE_SMELL",
+              "message": "Prefer `Number.isNaN` over `isNaN`.",
+              "component": "boowenchen_nightgate-target-api:src/utils/currency-format.ts",
+              "filePath": "src/utils/currency-format.ts",
+              "line": 2,
+              "effort": "2min",
+              "status": "OPEN"
+            },
+            "cycleId": "cycle-07",
+            "shiftId": "2026-12-17-nightshift-02"
+          },
+          "output": {
+            "id": "tool_call_ed4b44c8-3260-48a9-9e23-3fd50adec894",
+            "name": "fetch_issue_context",
+            "ok": true,
+            "content": {
+              "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+              "issue": {
+                "key": "AaKAMs8-uM08ZvD6y3gq",
+                "rule": "typescript:S7773",
+                "severity": "MINOR",
+                "type": "CODE_SMELL",
+                "message": "Prefer `Number.isNaN` over `isNaN`.",
+                "component": "boowenchen_nightgate-target-api:src/utils/currency-format.ts",
+                "filePath": "src/utils/currency-format.ts",
+                "line": 2,
+                "effort": "2min",
+                "status": "OPEN"
+              },
+              "filePath": "src/utils/currency-format.ts",
+              "line": 2,
+              "rule": "typescript:S7773",
+              "message": "Prefer `Number.isNaN` over `isNaN`.",
+              "risk": {
+                "risk": "low",
+                "action": "AUTO_FIX",
+                "reason": "Safe isolated tech-debt or test repair within policy bounds"
+              },
+              "history": {
+                "attempts": 0,
+                "quarantined": false,
+                "processed": false,
+                "lastStatus": null,
+                "records": []
+              },
+              "snippet": "export function formatCents(cents: number, currency = \"USD\"): string {\n  if (isNaN(cents)) {\n    return \"0.00\";\n  }\n  const major = (cents / 100).toFixed(2);\n  if (currency === \"EUR\") {\n    return `EUR ${major}`;\n  }\n  if (currency === \"GBP\") {\n    return `GBP ${major}`;\n  }\n  return `${currency} ${major}`;"
+            },
+            "metadata": {
+              "durationMs": 2
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_ed4b44c8-3260-48a9-9e23-3fd50adec894",
+            "name": "fetch_issue_context",
+            "ok": true,
+            "content": {
+              "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+              "issue": {
+                "key": "AaKAMs8-uM08ZvD6y3gq",
+                "rule": "typescript:S7773",
+                "severity": "MINOR",
+                "type": "CODE_SMELL",
+                "message": "Prefer `Number.isNaN` over `isNaN`.",
+                "component": "boowenchen_nightgate-target-api:src/utils/currency-format.ts",
+                "filePath": "src/utils/currency-format.ts",
+                "line": 2,
+                "effort": "2min",
+                "status": "OPEN"
+              },
+              "filePath": "src/utils/currency-format.ts",
+              "line": 2,
+              "rule": "typescript:S7773",
+              "message": "Prefer `Number.isNaN` over `isNaN`.",
+              "risk": {
+                "risk": "low",
+                "action": "AUTO_FIX",
+                "reason": "Safe isolated tech-debt or test repair within policy bounds"
+              },
+              "history": {
+                "attempts": 0,
+                "quarantined": false,
+                "processed": false,
+                "lastStatus": null,
+                "records": []
+              },
+              "snippet": "export function formatCents(cents: number, currency = \"USD\"): string {\n  if (isNaN(cents)) {\n    return \"0.00\";\n  }\n  const major = (cents / 100).toFixed(2);\n  if (currency === \"EUR\") {\n    return `EUR ${major}`;\n  }\n  if (currency === \"GBP\") {\n    return `GBP ${major}`;\n  }\n  return `${currency} ${major}`;"
+            },
+            "metadata": {
+              "durationMs": 2
+            }
+          }
+        },
+        {
+          "nodeId": "plan_patch",
+          "kind": "agent",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-17T06:31:46.740Z",
+          "endedAt": "2026-12-17T06:31:49.400Z",
+          "input": {
+            "id": "tool_call_ed4b44c8-3260-48a9-9e23-3fd50adec894",
+            "name": "fetch_issue_context",
+            "ok": true,
+            "content": {
+              "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+              "issue": {
+                "key": "AaKAMs8-uM08ZvD6y3gq",
+                "rule": "typescript:S7773",
+                "severity": "MINOR",
+                "type": "CODE_SMELL",
+                "message": "Prefer `Number.isNaN` over `isNaN`.",
+                "component": "boowenchen_nightgate-target-api:src/utils/currency-format.ts",
+                "filePath": "src/utils/currency-format.ts",
+                "line": 2,
+                "effort": "2min",
+                "status": "OPEN"
+              },
+              "filePath": "src/utils/currency-format.ts",
+              "line": 2,
+              "rule": "typescript:S7773",
+              "message": "Prefer `Number.isNaN` over `isNaN`.",
+              "risk": {
+                "risk": "low",
+                "action": "AUTO_FIX",
+                "reason": "Safe isolated tech-debt or test repair within policy bounds"
+              },
+              "history": {
+                "attempts": 0,
+                "quarantined": false,
+                "processed": false,
+                "lastStatus": null,
+                "records": []
+              },
+              "snippet": "export function formatCents(cents: number, currency = \"USD\"): string {\n  if (isNaN(cents)) {\n    return \"0.00\";\n  }\n  const major = (cents / 100).toFixed(2);\n  if (currency === \"EUR\") {\n    return `EUR ${major}`;\n  }\n  if (currency === \"GBP\") {\n    return `GBP ${major}`;\n  }\n  return `${currency} ${major}`;"
+            },
+            "metadata": {
+              "durationMs": 2
+            }
+          },
+          "output": {
+            "id": "run_6b9b9f2f-268d-4aa9-8640-7fe7953b2045",
+            "agentId": "planner",
+            "sessionId": "session_0f3b9506-0f0e-4c7e-9cf6-ba4c1ad2a0a1",
+            "traceId": "trace_a73084d5-dcb4-4cc1-be45-84fcd43c6ec0",
+            "content": "### Patch Plan\n\n1. **Target File**: `src/utils/currency-format.ts`\n2. **Action**: Replace `isNaN(cents)` on line 2 with `Number.isNaN(cents)` to satisfy Sonar rule `typescript:S7773` and avoid implicit type coercion bugs associated with global `isNaN`.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "runtimeRunId": "run_6b9b9f2f-268d-4aa9-8640-7fe7953b2045",
+          "runtimeTraceId": "trace_a73084d5-dcb4-4cc1-be45-84fcd43c6ec0"
+        },
+        {
+          "nodeId": "prepare_worktree",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 3,
+          "startedAt": "2026-12-17T06:31:49.402Z",
+          "endedAt": "2026-12-17T06:31:49.797Z",
+          "input": {
+            "id": "run_6b9b9f2f-268d-4aa9-8640-7fe7953b2045",
+            "agentId": "planner",
+            "sessionId": "session_0f3b9506-0f0e-4c7e-9cf6-ba4c1ad2a0a1",
+            "traceId": "trace_a73084d5-dcb4-4cc1-be45-84fcd43c6ec0",
+            "content": "### Patch Plan\n\n1. **Target File**: `src/utils/currency-format.ts`\n2. **Action**: Replace `isNaN(cents)` on line 2 with `Number.isNaN(cents)` to satisfy Sonar rule `typescript:S7773` and avoid implicit type coercion bugs associated with global `isNaN`.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "output": {
+            "id": "tool_call_23b21503-566b-4848-a63e-65156fe863d3",
+            "name": "prepare_worktree",
+            "ok": true,
+            "content": {
+              "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq",
+              "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKAMs8-uM08ZvD6y3gq",
+              "baseCommit": "89c9d56e0f73bd16fea72c43e84c7ef566410e68"
+            },
+            "metadata": {
+              "durationMs": 394
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_23b21503-566b-4848-a63e-65156fe863d3",
+            "name": "prepare_worktree",
+            "ok": true,
+            "content": {
+              "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq",
+              "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKAMs8-uM08ZvD6y3gq",
+              "baseCommit": "89c9d56e0f73bd16fea72c43e84c7ef566410e68"
+            },
+            "metadata": {
+              "durationMs": 394
+            }
+          }
+        },
+        {
+          "nodeId": "invoke_tirion_mechanic",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 4,
+          "startedAt": "2026-12-17T06:31:49.801Z",
+          "endedAt": "2026-12-17T06:32:33.683Z",
+          "input": {
+            "id": "tool_call_23b21503-566b-4848-a63e-65156fe863d3",
+            "name": "prepare_worktree",
+            "ok": true,
+            "content": {
+              "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq",
+              "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKAMs8-uM08ZvD6y3gq",
+              "baseCommit": "89c9d56e0f73bd16fea72c43e84c7ef566410e68"
+            },
+            "metadata": {
+              "durationMs": 394
+            }
+          },
+          "output": {
+            "id": "tool_call_8a69fc1f-e211-4be9-b6e6-085d22c05e8e",
+            "name": "invoke_tirion_mechanic",
+            "ok": true,
+            "content": {
+              "workerResult": {
+                "ok": true,
+                "sessionId": "subagent_session_795047bf-24ae-4f14-84e8-2affeb6be26d",
+                "exitCode": 0,
+                "jsonlPath": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/tirion/AaKAMs8-uM08ZvD6y3gq.jsonl",
+                "resultFile": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/tirion/AaKAMs8-uM08ZvD6y3gq.result.json",
+                "evidence": {
+                  "sessionId": "sess_44775c421cced94b",
+                  "model": "gemini-3.6-flash",
+                  "outcomeStatus": "completed",
+                  "modelSteps": 5,
+                  "toolCallCount": 5,
+                  "inputTokens": 59596,
+                  "outputTokens": 952,
+                  "cachedInputTokens": 35530,
+                  "reasoningOutputTokens": 423,
+                  "totalTokens": 60548,
+                  "estimatedUsdMicros": 0,
+                  "toolCalls": [
+                    {
+                      "id": "call_9379478091778218759__thought__AY89a18wIo2lLJR9XmGt+DQUbUfr52V+w5R7Zog8/5uSU3xf9S9TC6MXikMLSIsDLtelCXiPRO4utCqTzJE/2iTHY7eBTrY/bKoxSiYTz/+4NkjfqielMFdSKXrlNzx/egK+fNunorf6przR+szOG4o1yPB+vYvKvKE3BxRStsOe2olc8FX3EWdoLZaFi+aw22At1+UGs6As1Ws8kLPpuDgu9ok+Ah+Wm+ZrrtWPQKgKESqLfKHR/ZiTsb85sfaM4y+27H81PStsH2w65Joo1fUauEnTxgxKuOtSN04D6/qeiwEUZS5Yagu7tBn/ew6rFcguFIdh6dJpYIj6eY1olgp2x/yhwPM/fuLUF5VQg5FybIw+iHZGmYaLUUUMjw/ys3vnOWlqxkEH6R/2MtQXZGP7V4Fp5t+WTgYEqRPfksUygMD9MlyLJYTESO499j5yB3XoqJcnmSRa4yInAe6pNr2C+XXUDKbSsDElIcK81DGTptqumsuKSEMvxvgDV0T7f1bryKjR2XVNMgHnuGRZQXwmLgwCwLnk6TgJ2iILUHTgu0TB8gRUD7cjMptDeiOQ+WTUL3zN8AY7HGMHby+ZaacyFY6EccF6UD4C3PQ6szBhcxKE9Y0TAhkLdlUVwseVkBxa2rtzlyn8CP6hS6qhjufGaTiYtFNpb1PDk/4LnK7QPF56Rqm0fVkcRsFV8nUEaGSyPZXj1T6px5GtMM9dbEzU1tRJF27SiE4JrrWcbtpWACt/zD7ALurz7HLQNf3njrqTQ7CtFOrUnOv2X4DofcXT/3tJyihOiMsX2xoU3ErbjPS7EYY6FoqcsD0m9O7vGSdqCDgkjL0MUHMOfGA5oDxZ0+VKKFzofUqfygkVN+z8wYm563zCTa9jzdOEDJDkfUlvZ7TfTDr6Jyt+1MwQCOfTMT8NKTa9Ayzu33hOmz09HbHeY7PBfP3if8JohhEGeLQ3YGMsELvaH/O2mSsejxojgHCOnlo/gE21rpr8sE3RD6kUJUbEkSrYj72tnanj1cUswD/FhhpztKNlW7kGW7/3mQV2Kp4ao+mudJnK8+bDmNmL17qFMianbd+zo4Dtb5OS+HXvG0LypZVgtDaAAE+ZOlEFj29LzPedgxQ1rTaLvupt1452fBPyDUJAXyEWyHQFLiynPCjInYk4rNP0VTyevmrmbszBCiVtkuOw6Xmb9aBs0EshQPa9FWZMbTlA6RJm6dvYJ3HmkXpJb1VYP8rDJyHk0hNr7fq49Ci8q4qoM0YxV7dunjxkC2TaLXtU3Ru/M0wj5S9sO8gNmBcf1pmU6ctXGNn2BESsA613feTzThlTGdepPGRyPsXedwoK+0mwbdvdaNb2CMxcYrU3grxR41ayVA==",
+                      "name": "read_slice",
+                      "arguments": {
+                        "requests": [
+                          {
+                            "start_line": 1,
+                            "end_line": 100,
+                            "path": "src/utils/currency-format.ts",
+                            "limit": 128000
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "call_7923877013712337946__thought__AY89a1+XIvxCfBwk1QdNP4E4lS3FCOQ+a+VW2r+h0BdC/KC6Eo0g25qaKQyAVyGCXsaOhnzpNOPbv96pjqm+zZUhGl+v6Q6cvAkxe/lydoD70hTc0kD8reT4TsPrHPgroxWKKv5nB3cJ0CR6P9ALXslMrD5devAeoGCQ34gE2srDlcOkMb0OuV/Ttvqmeh5VBYKN/i2EhvZ/Wg==",
+                      "name": "grep",
+                      "arguments": {
+                        "path": ".",
+                        "include_ignored": false,
+                        "max_matches": 100,
+                        "context": 2,
+                        "pattern": "formatCents|parseMinorUnits",
+                        "include": [
+                          "*.ts"
+                        ]
+                      }
+                    },
+                    {
+                      "id": "call_2888100279869995905__thought__AY89a1+VtH6Ic966fbsFDUMUI4FaKOCiun524HyprR2Cr5Am9uE81JLMlR3ToC8BgEaMxp9u9jS9MxEDm+pZAGqEr5QUa6uaSwTtakzMzuoQZ0t/iudKSzoPq+FmGG6Z0NxWva+1IEW4/21L9znUBJGFE6smmGLqlKhcPxAHToiIw9Z9XSf0k9W50A/3K8BV84V0VMau4L1a",
+                      "name": "apply_patch",
+                      "arguments": {
+                        "then_run": "npm test",
+                        "operations": [
+                          {
+                            "kind": "search_replace",
+                            "allow_multiple": false,
+                            "path": "src/utils/currency-format.ts",
+                            "start_line": 1,
+                            "replace": "export function formatCents(cents: number, currency = \"USD\"): string {\n  if (Number.isNaN(cents)) {\n    return \"0.00\";\n  }",
+                            "search": "export function formatCents(cents: number, currency = \"USD\"): string {\n  if (isNaN(cents)) {\n    return \"0.00\";\n  }"
+                          },
+                          {
+                            "path": "src/utils/currency-format.ts",
+                            "kind": "search_replace",
+                            "start_line": 18,
+                            "replace": "  const parsed = Number.parseFloat(cleaned);\n  if (Number.isNaN(parsed)) {",
+                            "search": "  const parsed = Number.parseFloat(cleaned);\n  if (isNaN(parsed)) {",
+                            "allow_multiple": false
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "call_2888100279869995905__thought__AY89a1+VtH6Ic966fbsFDUMUI4FaKOCiun524HyprR2Cr5Am9uE81JLMlR3ToC8BgEaMxp9u9jS9MxEDm+pZAGqEr5QUa6uaSwTtakzMzuoQZ0t/iudKSzoPq+FmGG6Z0NxWva+1IEW4/21L9znUBJGFE6smmGLqlKhcPxAHToiIw9Z9XSf0k9W50A/3K8BV84V0VMau4L1a_then_run",
+                      "name": "shell",
+                      "arguments": {
+                        "command": "npm test",
+                        "description": "Check the edit before it"
+                      }
+                    },
+                    {
+                      "id": "call_527502070934978632__thought__AY89a1/dCLon8hDoZlNoQq0XSWb+UCcVJwA1+DDMsrsnjbgfYsy2Jfl15+bpxeku8RB5zcYShFAGNIBmw9BsULsQYbtTFBZ4Jq+cmE+cF/r4tvJWEmufIBLLup19P8lla194/1FT+91l/M1GZlGdnBbEcyi4sJlnlwpEBDoO5aQXrfTOOxo3GKPb163gLUs0nA8lWUmatMGL9A==",
+                      "name": "read_slice",
+                      "arguments": {
+                        "requests": [
+                          {
+                            "start_line": 1,
+                            "path": "src/utils/currency-format.ts",
+                            "end_line": 25,
+                            "limit": 128000
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "vortexFindings": [],
+                  "vortexWarnings": []
+                },
+                "stderr": "warning: Custom provider profile \"openai_compatible\" bypasses the URL allow-list; verify base_url=https://<redacted-gateway> is trusted before credentials are sent to it. (provider_profiles.openai_compatible)\ntirion: session sess_44775c421cced94b\n"
+              },
+              "committed": true,
+              "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKAMs8-uM08ZvD6y3gq",
+              "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+            },
+            "metadata": {
+              "durationMs": 43881
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_8a69fc1f-e211-4be9-b6e6-085d22c05e8e",
+            "name": "invoke_tirion_mechanic",
+            "ok": true,
+            "content": {
+              "workerResult": {
+                "ok": true,
+                "sessionId": "subagent_session_795047bf-24ae-4f14-84e8-2affeb6be26d",
+                "exitCode": 0,
+                "jsonlPath": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/tirion/AaKAMs8-uM08ZvD6y3gq.jsonl",
+                "resultFile": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/tirion/AaKAMs8-uM08ZvD6y3gq.result.json",
+                "evidence": {
+                  "sessionId": "sess_44775c421cced94b",
+                  "model": "gemini-3.6-flash",
+                  "outcomeStatus": "completed",
+                  "modelSteps": 5,
+                  "toolCallCount": 5,
+                  "inputTokens": 59596,
+                  "outputTokens": 952,
+                  "cachedInputTokens": 35530,
+                  "reasoningOutputTokens": 423,
+                  "totalTokens": 60548,
+                  "estimatedUsdMicros": 0,
+                  "toolCalls": [
+                    {
+                      "id": "call_9379478091778218759__thought__AY89a18wIo2lLJR9XmGt+DQUbUfr52V+w5R7Zog8/5uSU3xf9S9TC6MXikMLSIsDLtelCXiPRO4utCqTzJE/2iTHY7eBTrY/bKoxSiYTz/+4NkjfqielMFdSKXrlNzx/egK+fNunorf6przR+szOG4o1yPB+vYvKvKE3BxRStsOe2olc8FX3EWdoLZaFi+aw22At1+UGs6As1Ws8kLPpuDgu9ok+Ah+Wm+ZrrtWPQKgKESqLfKHR/ZiTsb85sfaM4y+27H81PStsH2w65Joo1fUauEnTxgxKuOtSN04D6/qeiwEUZS5Yagu7tBn/ew6rFcguFIdh6dJpYIj6eY1olgp2x/yhwPM/fuLUF5VQg5FybIw+iHZGmYaLUUUMjw/ys3vnOWlqxkEH6R/2MtQXZGP7V4Fp5t+WTgYEqRPfksUygMD9MlyLJYTESO499j5yB3XoqJcnmSRa4yInAe6pNr2C+XXUDKbSsDElIcK81DGTptqumsuKSEMvxvgDV0T7f1bryKjR2XVNMgHnuGRZQXwmLgwCwLnk6TgJ2iILUHTgu0TB8gRUD7cjMptDeiOQ+WTUL3zN8AY7HGMHby+ZaacyFY6EccF6UD4C3PQ6szBhcxKE9Y0TAhkLdlUVwseVkBxa2rtzlyn8CP6hS6qhjufGaTiYtFNpb1PDk/4LnK7QPF56Rqm0fVkcRsFV8nUEaGSyPZXj1T6px5GtMM9dbEzU1tRJF27SiE4JrrWcbtpWACt/zD7ALurz7HLQNf3njrqTQ7CtFOrUnOv2X4DofcXT/3tJyihOiMsX2xoU3ErbjPS7EYY6FoqcsD0m9O7vGSdqCDgkjL0MUHMOfGA5oDxZ0+VKKFzofUqfygkVN+z8wYm563zCTa9jzdOEDJDkfUlvZ7TfTDr6Jyt+1MwQCOfTMT8NKTa9Ayzu33hOmz09HbHeY7PBfP3if8JohhEGeLQ3YGMsELvaH/O2mSsejxojgHCOnlo/gE21rpr8sE3RD6kUJUbEkSrYj72tnanj1cUswD/FhhpztKNlW7kGW7/3mQV2Kp4ao+mudJnK8+bDmNmL17qFMianbd+zo4Dtb5OS+HXvG0LypZVgtDaAAE+ZOlEFj29LzPedgxQ1rTaLvupt1452fBPyDUJAXyEWyHQFLiynPCjInYk4rNP0VTyevmrmbszBCiVtkuOw6Xmb9aBs0EshQPa9FWZMbTlA6RJm6dvYJ3HmkXpJb1VYP8rDJyHk0hNr7fq49Ci8q4qoM0YxV7dunjxkC2TaLXtU3Ru/M0wj5S9sO8gNmBcf1pmU6ctXGNn2BESsA613feTzThlTGdepPGRyPsXedwoK+0mwbdvdaNb2CMxcYrU3grxR41ayVA==",
+                      "name": "read_slice",
+                      "arguments": {
+                        "requests": [
+                          {
+                            "start_line": 1,
+                            "end_line": 100,
+                            "path": "src/utils/currency-format.ts",
+                            "limit": 128000
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "call_7923877013712337946__thought__AY89a1+XIvxCfBwk1QdNP4E4lS3FCOQ+a+VW2r+h0BdC/KC6Eo0g25qaKQyAVyGCXsaOhnzpNOPbv96pjqm+zZUhGl+v6Q6cvAkxe/lydoD70hTc0kD8reT4TsPrHPgroxWKKv5nB3cJ0CR6P9ALXslMrD5devAeoGCQ34gE2srDlcOkMb0OuV/Ttvqmeh5VBYKN/i2EhvZ/Wg==",
+                      "name": "grep",
+                      "arguments": {
+                        "path": ".",
+                        "include_ignored": false,
+                        "max_matches": 100,
+                        "context": 2,
+                        "pattern": "formatCents|parseMinorUnits",
+                        "include": [
+                          "*.ts"
+                        ]
+                      }
+                    },
+                    {
+                      "id": "call_2888100279869995905__thought__AY89a1+VtH6Ic966fbsFDUMUI4FaKOCiun524HyprR2Cr5Am9uE81JLMlR3ToC8BgEaMxp9u9jS9MxEDm+pZAGqEr5QUa6uaSwTtakzMzuoQZ0t/iudKSzoPq+FmGG6Z0NxWva+1IEW4/21L9znUBJGFE6smmGLqlKhcPxAHToiIw9Z9XSf0k9W50A/3K8BV84V0VMau4L1a",
+                      "name": "apply_patch",
+                      "arguments": {
+                        "then_run": "npm test",
+                        "operations": [
+                          {
+                            "kind": "search_replace",
+                            "allow_multiple": false,
+                            "path": "src/utils/currency-format.ts",
+                            "start_line": 1,
+                            "replace": "export function formatCents(cents: number, currency = \"USD\"): string {\n  if (Number.isNaN(cents)) {\n    return \"0.00\";\n  }",
+                            "search": "export function formatCents(cents: number, currency = \"USD\"): string {\n  if (isNaN(cents)) {\n    return \"0.00\";\n  }"
+                          },
+                          {
+                            "path": "src/utils/currency-format.ts",
+                            "kind": "search_replace",
+                            "start_line": 18,
+                            "replace": "  const parsed = Number.parseFloat(cleaned);\n  if (Number.isNaN(parsed)) {",
+                            "search": "  const parsed = Number.parseFloat(cleaned);\n  if (isNaN(parsed)) {",
+                            "allow_multiple": false
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "call_2888100279869995905__thought__AY89a1+VtH6Ic966fbsFDUMUI4FaKOCiun524HyprR2Cr5Am9uE81JLMlR3ToC8BgEaMxp9u9jS9MxEDm+pZAGqEr5QUa6uaSwTtakzMzuoQZ0t/iudKSzoPq+FmGG6Z0NxWva+1IEW4/21L9znUBJGFE6smmGLqlKhcPxAHToiIw9Z9XSf0k9W50A/3K8BV84V0VMau4L1a_then_run",
+                      "name": "shell",
+                      "arguments": {
+                        "command": "npm test",
+                        "description": "Check the edit before it"
+                      }
+                    },
+                    {
+                      "id": "call_527502070934978632__thought__AY89a1/dCLon8hDoZlNoQq0XSWb+UCcVJwA1+DDMsrsnjbgfYsy2Jfl15+bpxeku8RB5zcYShFAGNIBmw9BsULsQYbtTFBZ4Jq+cmE+cF/r4tvJWEmufIBLLup19P8lla194/1FT+91l/M1GZlGdnBbEcyi4sJlnlwpEBDoO5aQXrfTOOxo3GKPb163gLUs0nA8lWUmatMGL9A==",
+                      "name": "read_slice",
+                      "arguments": {
+                        "requests": [
+                          {
+                            "start_line": 1,
+                            "path": "src/utils/currency-format.ts",
+                            "end_line": 25,
+                            "limit": 128000
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "vortexFindings": [],
+                  "vortexWarnings": []
+                },
+                "stderr": "warning: Custom provider profile \"openai_compatible\" bypasses the URL allow-list; verify base_url=https://<redacted-gateway> is trusted before credentials are sent to it. (provider_profiles.openai_compatible)\ntirion: session sess_44775c421cced94b\n"
+              },
+              "committed": true,
+              "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKAMs8-uM08ZvD6y3gq",
+              "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+            },
+            "metadata": {
+              "durationMs": 43881
+            }
+          }
+        },
+        {
+          "nodeId": "verify_tests_and_sonar_gate",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 5,
+          "startedAt": "2026-12-17T06:32:33.694Z",
+          "endedAt": "2026-12-17T06:33:26.450Z",
+          "input": {
+            "id": "tool_call_8a69fc1f-e211-4be9-b6e6-085d22c05e8e",
+            "name": "invoke_tirion_mechanic",
+            "ok": true,
+            "content": {
+              "workerResult": {
+                "ok": true,
+                "sessionId": "subagent_session_795047bf-24ae-4f14-84e8-2affeb6be26d",
+                "exitCode": 0,
+                "jsonlPath": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/tirion/AaKAMs8-uM08ZvD6y3gq.jsonl",
+                "resultFile": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/tirion/AaKAMs8-uM08ZvD6y3gq.result.json",
+                "evidence": {
+                  "sessionId": "sess_44775c421cced94b",
+                  "model": "gemini-3.6-flash",
+                  "outcomeStatus": "completed",
+                  "modelSteps": 5,
+                  "toolCallCount": 5,
+                  "inputTokens": 59596,
+                  "outputTokens": 952,
+                  "cachedInputTokens": 35530,
+                  "reasoningOutputTokens": 423,
+                  "totalTokens": 60548,
+                  "estimatedUsdMicros": 0,
+                  "toolCalls": [
+                    {
+                      "id": "call_9379478091778218759__thought__AY89a18wIo2lLJR9XmGt+DQUbUfr52V+w5R7Zog8/5uSU3xf9S9TC6MXikMLSIsDLtelCXiPRO4utCqTzJE/2iTHY7eBTrY/bKoxSiYTz/+4NkjfqielMFdSKXrlNzx/egK+fNunorf6przR+szOG4o1yPB+vYvKvKE3BxRStsOe2olc8FX3EWdoLZaFi+aw22At1+UGs6As1Ws8kLPpuDgu9ok+Ah+Wm+ZrrtWPQKgKESqLfKHR/ZiTsb85sfaM4y+27H81PStsH2w65Joo1fUauEnTxgxKuOtSN04D6/qeiwEUZS5Yagu7tBn/ew6rFcguFIdh6dJpYIj6eY1olgp2x/yhwPM/fuLUF5VQg5FybIw+iHZGmYaLUUUMjw/ys3vnOWlqxkEH6R/2MtQXZGP7V4Fp5t+WTgYEqRPfksUygMD9MlyLJYTESO499j5yB3XoqJcnmSRa4yInAe6pNr2C+XXUDKbSsDElIcK81DGTptqumsuKSEMvxvgDV0T7f1bryKjR2XVNMgHnuGRZQXwmLgwCwLnk6TgJ2iILUHTgu0TB8gRUD7cjMptDeiOQ+WTUL3zN8AY7HGMHby+ZaacyFY6EccF6UD4C3PQ6szBhcxKE9Y0TAhkLdlUVwseVkBxa2rtzlyn8CP6hS6qhjufGaTiYtFNpb1PDk/4LnK7QPF56Rqm0fVkcRsFV8nUEaGSyPZXj1T6px5GtMM9dbEzU1tRJF27SiE4JrrWcbtpWACt/zD7ALurz7HLQNf3njrqTQ7CtFOrUnOv2X4DofcXT/3tJyihOiMsX2xoU3ErbjPS7EYY6FoqcsD0m9O7vGSdqCDgkjL0MUHMOfGA5oDxZ0+VKKFzofUqfygkVN+z8wYm563zCTa9jzdOEDJDkfUlvZ7TfTDr6Jyt+1MwQCOfTMT8NKTa9Ayzu33hOmz09HbHeY7PBfP3if8JohhEGeLQ3YGMsELvaH/O2mSsejxojgHCOnlo/gE21rpr8sE3RD6kUJUbEkSrYj72tnanj1cUswD/FhhpztKNlW7kGW7/3mQV2Kp4ao+mudJnK8+bDmNmL17qFMianbd+zo4Dtb5OS+HXvG0LypZVgtDaAAE+ZOlEFj29LzPedgxQ1rTaLvupt1452fBPyDUJAXyEWyHQFLiynPCjInYk4rNP0VTyevmrmbszBCiVtkuOw6Xmb9aBs0EshQPa9FWZMbTlA6RJm6dvYJ3HmkXpJb1VYP8rDJyHk0hNr7fq49Ci8q4qoM0YxV7dunjxkC2TaLXtU3Ru/M0wj5S9sO8gNmBcf1pmU6ctXGNn2BESsA613feTzThlTGdepPGRyPsXedwoK+0mwbdvdaNb2CMxcYrU3grxR41ayVA==",
+                      "name": "read_slice",
+                      "arguments": {
+                        "requests": [
+                          {
+                            "start_line": 1,
+                            "end_line": 100,
+                            "path": "src/utils/currency-format.ts",
+                            "limit": 128000
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "call_7923877013712337946__thought__AY89a1+XIvxCfBwk1QdNP4E4lS3FCOQ+a+VW2r+h0BdC/KC6Eo0g25qaKQyAVyGCXsaOhnzpNOPbv96pjqm+zZUhGl+v6Q6cvAkxe/lydoD70hTc0kD8reT4TsPrHPgroxWKKv5nB3cJ0CR6P9ALXslMrD5devAeoGCQ34gE2srDlcOkMb0OuV/Ttvqmeh5VBYKN/i2EhvZ/Wg==",
+                      "name": "grep",
+                      "arguments": {
+                        "path": ".",
+                        "include_ignored": false,
+                        "max_matches": 100,
+                        "context": 2,
+                        "pattern": "formatCents|parseMinorUnits",
+                        "include": [
+                          "*.ts"
+                        ]
+                      }
+                    },
+                    {
+                      "id": "call_2888100279869995905__thought__AY89a1+VtH6Ic966fbsFDUMUI4FaKOCiun524HyprR2Cr5Am9uE81JLMlR3ToC8BgEaMxp9u9jS9MxEDm+pZAGqEr5QUa6uaSwTtakzMzuoQZ0t/iudKSzoPq+FmGG6Z0NxWva+1IEW4/21L9znUBJGFE6smmGLqlKhcPxAHToiIw9Z9XSf0k9W50A/3K8BV84V0VMau4L1a",
+                      "name": "apply_patch",
+                      "arguments": {
+                        "then_run": "npm test",
+                        "operations": [
+                          {
+                            "kind": "search_replace",
+                            "allow_multiple": false,
+                            "path": "src/utils/currency-format.ts",
+                            "start_line": 1,
+                            "replace": "export function formatCents(cents: number, currency = \"USD\"): string {\n  if (Number.isNaN(cents)) {\n    return \"0.00\";\n  }",
+                            "search": "export function formatCents(cents: number, currency = \"USD\"): string {\n  if (isNaN(cents)) {\n    return \"0.00\";\n  }"
+                          },
+                          {
+                            "path": "src/utils/currency-format.ts",
+                            "kind": "search_replace",
+                            "start_line": 18,
+                            "replace": "  const parsed = Number.parseFloat(cleaned);\n  if (Number.isNaN(parsed)) {",
+                            "search": "  const parsed = Number.parseFloat(cleaned);\n  if (isNaN(parsed)) {",
+                            "allow_multiple": false
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "call_2888100279869995905__thought__AY89a1+VtH6Ic966fbsFDUMUI4FaKOCiun524HyprR2Cr5Am9uE81JLMlR3ToC8BgEaMxp9u9jS9MxEDm+pZAGqEr5QUa6uaSwTtakzMzuoQZ0t/iudKSzoPq+FmGG6Z0NxWva+1IEW4/21L9znUBJGFE6smmGLqlKhcPxAHToiIw9Z9XSf0k9W50A/3K8BV84V0VMau4L1a_then_run",
+                      "name": "shell",
+                      "arguments": {
+                        "command": "npm test",
+                        "description": "Check the edit before it"
+                      }
+                    },
+                    {
+                      "id": "call_527502070934978632__thought__AY89a1/dCLon8hDoZlNoQq0XSWb+UCcVJwA1+DDMsrsnjbgfYsy2Jfl15+bpxeku8RB5zcYShFAGNIBmw9BsULsQYbtTFBZ4Jq+cmE+cF/r4tvJWEmufIBLLup19P8lla194/1FT+91l/M1GZlGdnBbEcyi4sJlnlwpEBDoO5aQXrfTOOxo3GKPb163gLUs0nA8lWUmatMGL9A==",
+                      "name": "read_slice",
+                      "arguments": {
+                        "requests": [
+                          {
+                            "start_line": 1,
+                            "path": "src/utils/currency-format.ts",
+                            "end_line": 25,
+                            "limit": 128000
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "vortexFindings": [],
+                  "vortexWarnings": []
+                },
+                "stderr": "warning: Custom provider profile \"openai_compatible\" bypasses the URL allow-list; verify base_url=https://<redacted-gateway> is trusted before credentials are sent to it. (provider_profiles.openai_compatible)\ntirion: session sess_44775c421cced94b\n"
+              },
+              "committed": true,
+              "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKAMs8-uM08ZvD6y3gq",
+              "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+            },
+            "metadata": {
+              "durationMs": 43881
+            }
+          },
+          "output": {
+            "id": "tool_call_7be8d365-26b6-4557-977d-5fa596a642db",
+            "name": "verify_tests_and_sonar_gate",
+            "ok": true,
+            "content": {
+              "promoted": true,
+              "decision": {
+                "protocol": "omega-promotion-decision/v0",
+                "id": "promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad",
+                "decision": "promote",
+                "subject": {
+                  "kind": "code_patch",
+                  "id": "AaKAMs8-uM08ZvD6y3gq",
+                  "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                },
+                "decidedAt": "2026-12-17T06:33:21.903Z",
+                "decidedBy": "nightgate-gatekeeper",
+                "reason": "omega-promotion-policy/v0 subject=code_patch:AaKAMs8-uM08ZvD6y3gq decision=promote codes=[]",
+                "groundTruthReceipts": [
+                  {
+                    "protocol": "omega-ground-truth-receipt/v0",
+                    "id": "gtr_8467cb71-08a4-4d24-b437-48877ad1d6ae",
+                    "status": "passed",
+                    "generatedAt": "2026-12-17T06:33:21.902Z",
+                    "subject": {
+                      "kind": "code_patch",
+                      "id": "AaKAMs8-uM08ZvD6y3gq",
+                      "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                    },
+                    "contract": {
+                      "protocol": "omega-ground-truth-contract/v0",
+                      "id": "gtc_b5bda703-0b0f-4ad1-b239-277d9dad2f20",
+                      "subjectKind": "code_patch",
+                      "requiredTrustTier": "strong",
+                      "allowedOracleKinds": [
+                        "execution"
+                      ],
+                      "insufficientDisposition": "fail_closed"
+                    },
+                    "verifier": {
+                      "id": "nightgate-independent-gatekeeper",
+                      "kind": "execution",
+                      "trustTier": "strong",
+                      "independent": true,
+                      "version": "nightgate/1.0.0"
+                    },
+                    "checks": [
+                      {
+                        "id": "local-test-soak-3x",
+                        "status": "passed",
+                        "assertions": [
+                          "soak_runs_complete: 3/3 passed"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "Test soak passed 3/3 runs"
+                      },
+                      {
+                        "id": "sonarqube-cloud-quality-gate",
+                        "status": "passed",
+                        "assertions": [
+                          "gate_status_ok: OK"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "SonarQube quality gate status: OK"
+                      },
+                      {
+                        "id": "policy-boundary-check",
+                        "status": "passed",
+                        "assertions": [
+                          "policy_check_ok: true"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)"
+                      }
+                    ]
+                  }
+                ],
+                "rollbackRef": "main",
+                "metadata": {
+                  "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+                  "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq",
+                  "filePath": "src/utils/currency-format.ts",
+                  "touchedFiles": [
+                    "src/utils/currency-format.ts"
+                  ],
+                  "prNumber": 7,
+                  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/7",
+                  "gateStatus": "OK",
+                  "ceTaskId": "AaKCtId-NBon6YCfu1lc",
+                  "soakPassed": 3,
+                  "soakTotal": 3,
+                  "policyOk": true,
+                  "policyReason": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)",
+                  "promotionPolicy": {
+                    "protocol": "omega-promotion-policy/v0",
+                    "decision": "promote",
+                    "requiredTrustTier": "strong",
+                    "evaluatedAt": "2026-12-17T06:33:21.902Z",
+                    "reasonCodes": [],
+                    "rules": [
+                      {
+                        "ruleId": "receipts-present",
+                        "code": "no_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-integrity",
+                        "code": "malformed_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-failed-receipt",
+                        "code": "failed_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-insufficient-oracle",
+                        "code": "oracle_insufficient",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-freshness",
+                        "code": "stale_receipt",
+                        "status": "not_applicable",
+                        "message": "No freshness budget configured."
+                      },
+                      {
+                        "ruleId": "subject-contract-kind-match",
+                        "code": "subject_kind_mismatch",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-subject-match",
+                        "code": "receipt_subject_mismatch",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "trust-tier-floor",
+                        "code": "weak_only_verification",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "risk-tier-floor",
+                        "code": "risk_tier_floor_unmet",
+                        "status": "not_applicable",
+                        "message": "No risk-tier floor configured for subject kind 'code_patch'."
+                      },
+                      {
+                        "ruleId": "quorum-demanded",
+                        "code": "quorum_not_satisfied",
+                        "status": "not_applicable",
+                        "message": "The governing contract does not demand a quorum."
+                      },
+                      {
+                        "ruleId": "producer-declared",
+                        "code": "missing_producer_identity",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "verifier-identity-present",
+                        "code": "missing_verifier_identity",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "verifier-independent-of-producer",
+                        "code": "self_authored_grader",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-benchmark-gold",
+                        "code": "benchmark_gold_used",
+                        "status": "not_applicable",
+                        "message": "No benchmark-gold usage declared."
+                      },
+                      {
+                        "ruleId": "no-private-data",
+                        "code": "private_data_used",
+                        "status": "not_applicable",
+                        "message": "No private-data usage declared."
+                      }
+                    ]
+                  }
+                }
+              },
+              "entry": {
+                "protocol": "omega-promotion-decision/v0",
+                "id": "promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad",
+                "decision": "promote",
+                "subject": {
+                  "kind": "code_patch",
+                  "id": "AaKAMs8-uM08ZvD6y3gq",
+                  "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                },
+                "decidedAt": "2026-12-17T06:33:21.903Z",
+                "decidedBy": "nightgate-gatekeeper",
+                "reason": "omega-promotion-policy/v0 subject=code_patch:AaKAMs8-uM08ZvD6y3gq decision=promote codes=[]",
+                "groundTruthReceipts": [
+                  {
+                    "protocol": "omega-ground-truth-receipt/v0",
+                    "id": "gtr_8467cb71-08a4-4d24-b437-48877ad1d6ae",
+                    "status": "passed",
+                    "generatedAt": "2026-12-17T06:33:21.902Z",
+                    "subject": {
+                      "kind": "code_patch",
+                      "id": "AaKAMs8-uM08ZvD6y3gq",
+                      "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                    },
+                    "contract": {
+                      "protocol": "omega-ground-truth-contract/v0",
+                      "id": "gtc_b5bda703-0b0f-4ad1-b239-277d9dad2f20",
+                      "subjectKind": "code_patch",
+                      "requiredTrustTier": "strong",
+                      "allowedOracleKinds": [
+                        "execution"
+                      ],
+                      "insufficientDisposition": "fail_closed"
+                    },
+                    "verifier": {
+                      "id": "nightgate-independent-gatekeeper",
+                      "kind": "execution",
+                      "trustTier": "strong",
+                      "independent": true,
+                      "version": "nightgate/1.0.0"
+                    },
+                    "checks": [
+                      {
+                        "id": "local-test-soak-3x",
+                        "status": "passed",
+                        "assertions": [
+                          "soak_runs_complete: 3/3 passed"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "Test soak passed 3/3 runs"
+                      },
+                      {
+                        "id": "sonarqube-cloud-quality-gate",
+                        "status": "passed",
+                        "assertions": [
+                          "gate_status_ok: OK"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "SonarQube quality gate status: OK"
+                      },
+                      {
+                        "id": "policy-boundary-check",
+                        "status": "passed",
+                        "assertions": [
+                          "policy_check_ok: true"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)"
+                      }
+                    ]
+                  }
+                ],
+                "rollbackRef": "main",
+                "metadata": {
+                  "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+                  "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq",
+                  "filePath": "src/utils/currency-format.ts",
+                  "touchedFiles": [
+                    "src/utils/currency-format.ts"
+                  ],
+                  "prNumber": 7,
+                  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/7",
+                  "gateStatus": "OK",
+                  "ceTaskId": "AaKCtId-NBon6YCfu1lc",
+                  "soakPassed": 3,
+                  "soakTotal": 3,
+                  "policyOk": true,
+                  "policyReason": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)",
+                  "promotionPolicy": {
+                    "protocol": "omega-promotion-policy/v0",
+                    "decision": "promote",
+                    "requiredTrustTier": "strong",
+                    "evaluatedAt": "2026-12-17T06:33:21.902Z",
+                    "reasonCodes": [],
+                    "rules": [
+                      {
+                        "ruleId": "receipts-present",
+                        "code": "no_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-integrity",
+                        "code": "malformed_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-failed-receipt",
+                        "code": "failed_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-insufficient-oracle",
+                        "code": "oracle_insufficient",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-freshness",
+                        "code": "stale_receipt",
+                        "status": "not_applicable",
+                        "message": "No freshness budget configured."
+                      },
+                      {
+                        "ruleId": "subject-contract-kind-match",
+                        "code": "subject_kind_mismatch",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-subject-match",
+                        "code": "receipt_subject_mismatch",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "trust-tier-floor",
+                        "code": "weak_only_verification",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "risk-tier-floor",
+                        "code": "risk_tier_floor_unmet",
+                        "status": "not_applicable",
+                        "message": "No risk-tier floor configured for subject kind 'code_patch'."
+                      },
+                      {
+                        "ruleId": "quorum-demanded",
+                        "code": "quorum_not_satisfied",
+                        "status": "not_applicable",
+                        "message": "The governing contract does not demand a quorum."
+                      },
+                      {
+                        "ruleId": "producer-declared",
+                        "code": "missing_producer_identity",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "verifier-identity-present",
+                        "code": "missing_verifier_identity",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "verifier-independent-of-producer",
+                        "code": "self_authored_grader",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-benchmark-gold",
+                        "code": "benchmark_gold_used",
+                        "status": "not_applicable",
+                        "message": "No benchmark-gold usage declared."
+                      },
+                      {
+                        "ruleId": "no-private-data",
+                        "code": "private_data_used",
+                        "status": "not_applicable",
+                        "message": "No private-data usage declared."
+                      }
+                    ]
+                  }
+                }
+              },
+              "receipt": {
+                "protocol": "omega-ground-truth-receipt/v0",
+                "id": "gtr_8467cb71-08a4-4d24-b437-48877ad1d6ae",
+                "status": "passed",
+                "generatedAt": "2026-12-17T06:33:21.902Z",
+                "subject": {
+                  "kind": "code_patch",
+                  "id": "AaKAMs8-uM08ZvD6y3gq",
+                  "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                },
+                "contract": {
+                  "protocol": "omega-ground-truth-contract/v0",
+                  "id": "gtc_b5bda703-0b0f-4ad1-b239-277d9dad2f20",
+                  "subjectKind": "code_patch",
+                  "requiredTrustTier": "strong",
+                  "allowedOracleKinds": [
+                    "execution"
+                  ],
+                  "insufficientDisposition": "fail_closed"
+                },
+                "verifier": {
+                  "id": "nightgate-independent-gatekeeper",
+                  "kind": "execution",
+                  "trustTier": "strong",
+                  "independent": true,
+                  "version": "nightgate/1.0.0"
+                },
+                "checks": [
+                  {
+                    "id": "local-test-soak-3x",
+                    "status": "passed",
+                    "assertions": [
+                      "soak_runs_complete: 3/3 passed"
+                    ],
+                    "oracleKind": "execution",
+                    "trustTier": "strong",
+                    "summary": "Test soak passed 3/3 runs"
+                  },
+                  {
+                    "id": "sonarqube-cloud-quality-gate",
+                    "status": "passed",
+                    "assertions": [
+                      "gate_status_ok: OK"
+                    ],
+                    "oracleKind": "execution",
+                    "trustTier": "strong",
+                    "summary": "SonarQube quality gate status: OK"
+                  },
+                  {
+                    "id": "policy-boundary-check",
+                    "status": "passed",
+                    "assertions": [
+                      "policy_check_ok: true"
+                    ],
+                    "oracleKind": "execution",
+                    "trustTier": "strong",
+                    "summary": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)"
+                  }
+                ]
+              },
+              "chain": {
+                "valid": true,
+                "checkedEntries": 8,
+                "legacyPrefix": 0
+              },
+              "soakResult": {
+                "ok": true,
+                "passed": 3,
+                "total": 3,
+                "results": [
+                  {
+                    "runIndex": 1,
+                    "ok": true,
+                    "durationMs": 446,
+                    "outputTail": "ercent applies enterprise annual discount + coupon (0.278321ms)\n✔ validateOrder accepts valid order and rejects empty items (0.329722ms)\n✔ parseShipmentMetadata handles delivered status and valid JSON (0.345282ms)\n✔ currency format and parse round-trip (0.613324ms)\n✔ reconcileLedgers matches settled entries (0.588323ms)\n✔ drainRetryQueue returns completed job values without timing out (1.543089ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 197.542496\n"
+                  },
+                  {
+                    "runIndex": 2,
+                    "ok": true,
+                    "durationMs": 416,
+                    "outputTail": "rcent applies enterprise annual discount + coupon (0.232321ms)\n✔ validateOrder accepts valid order and rejects empty items (0.291602ms)\n✔ parseShipmentMetadata handles delivered status and valid JSON (0.229121ms)\n✔ currency format and parse round-trip (0.503963ms)\n✔ reconcileLedgers matches settled entries (0.294922ms)\n✔ drainRetryQueue returns completed job values without timing out (16.710099ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 192.684387\n"
+                  },
+                  {
+                    "runIndex": 3,
+                    "ok": true,
+                    "durationMs": 454,
+                    "outputTail": "Percent applies enterprise annual discount + coupon (0.280402ms)\n✔ validateOrder accepts valid order and rejects empty items (0.248042ms)\n✔ parseShipmentMetadata handles delivered status and valid JSON (0.601924ms)\n✔ currency format and parse round-trip (0.738445ms)\n✔ reconcileLedgers matches settled entries (0.562444ms)\n✔ drainRetryQueue returns completed job values without timing out (1.66293ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 206.869751\n"
+                  }
+                ]
+              },
+              "sonarGateResult": {
+                "ok": true,
+                "gateStatus": "OK",
+                "ceTaskId": "AaKCtId-NBon6YCfu1lc",
+                "ceStatus": "SUCCESS",
+                "pullRequest": "7",
+                "conditions": [
+                  {
+                    "status": "OK",
+                    "metricKey": "new_reliability_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_security_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_maintainability_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_coverage",
+                    "comparator": "LT",
+                    "periodIndex": 1,
+                    "errorThreshold": "80",
+                    "actualValue": "50.0"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_duplicated_lines_density",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "3",
+                    "actualValue": "0.0"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_security_hotspots_reviewed",
+                    "comparator": "LT",
+                    "periodIndex": 1,
+                    "errorThreshold": "100",
+                    "actualValue": "100.0"
+                  }
+                ]
+              },
+              "policyCheck": {
+                "ok": true,
+                "reason": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)",
+                "touchedFiles": [
+                  "src/utils/currency-format.ts"
+                ],
+                "violations": []
+              },
+              "prNumber": 7,
+              "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/7"
+            },
+            "metadata": {
+              "durationMs": 52754
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_7be8d365-26b6-4557-977d-5fa596a642db",
+            "name": "verify_tests_and_sonar_gate",
+            "ok": true,
+            "content": {
+              "promoted": true,
+              "decision": {
+                "protocol": "omega-promotion-decision/v0",
+                "id": "promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad",
+                "decision": "promote",
+                "subject": {
+                  "kind": "code_patch",
+                  "id": "AaKAMs8-uM08ZvD6y3gq",
+                  "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                },
+                "decidedAt": "2026-12-17T06:33:21.903Z",
+                "decidedBy": "nightgate-gatekeeper",
+                "reason": "omega-promotion-policy/v0 subject=code_patch:AaKAMs8-uM08ZvD6y3gq decision=promote codes=[]",
+                "groundTruthReceipts": [
+                  {
+                    "protocol": "omega-ground-truth-receipt/v0",
+                    "id": "gtr_8467cb71-08a4-4d24-b437-48877ad1d6ae",
+                    "status": "passed",
+                    "generatedAt": "2026-12-17T06:33:21.902Z",
+                    "subject": {
+                      "kind": "code_patch",
+                      "id": "AaKAMs8-uM08ZvD6y3gq",
+                      "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                    },
+                    "contract": {
+                      "protocol": "omega-ground-truth-contract/v0",
+                      "id": "gtc_b5bda703-0b0f-4ad1-b239-277d9dad2f20",
+                      "subjectKind": "code_patch",
+                      "requiredTrustTier": "strong",
+                      "allowedOracleKinds": [
+                        "execution"
+                      ],
+                      "insufficientDisposition": "fail_closed"
+                    },
+                    "verifier": {
+                      "id": "nightgate-independent-gatekeeper",
+                      "kind": "execution",
+                      "trustTier": "strong",
+                      "independent": true,
+                      "version": "nightgate/1.0.0"
+                    },
+                    "checks": [
+                      {
+                        "id": "local-test-soak-3x",
+                        "status": "passed",
+                        "assertions": [
+                          "soak_runs_complete: 3/3 passed"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "Test soak passed 3/3 runs"
+                      },
+                      {
+                        "id": "sonarqube-cloud-quality-gate",
+                        "status": "passed",
+                        "assertions": [
+                          "gate_status_ok: OK"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "SonarQube quality gate status: OK"
+                      },
+                      {
+                        "id": "policy-boundary-check",
+                        "status": "passed",
+                        "assertions": [
+                          "policy_check_ok: true"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)"
+                      }
+                    ]
+                  }
+                ],
+                "rollbackRef": "main",
+                "metadata": {
+                  "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+                  "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq",
+                  "filePath": "src/utils/currency-format.ts",
+                  "touchedFiles": [
+                    "src/utils/currency-format.ts"
+                  ],
+                  "prNumber": 7,
+                  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/7",
+                  "gateStatus": "OK",
+                  "ceTaskId": "AaKCtId-NBon6YCfu1lc",
+                  "soakPassed": 3,
+                  "soakTotal": 3,
+                  "policyOk": true,
+                  "policyReason": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)",
+                  "promotionPolicy": {
+                    "protocol": "omega-promotion-policy/v0",
+                    "decision": "promote",
+                    "requiredTrustTier": "strong",
+                    "evaluatedAt": "2026-12-17T06:33:21.902Z",
+                    "reasonCodes": [],
+                    "rules": [
+                      {
+                        "ruleId": "receipts-present",
+                        "code": "no_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-integrity",
+                        "code": "malformed_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-failed-receipt",
+                        "code": "failed_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-insufficient-oracle",
+                        "code": "oracle_insufficient",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-freshness",
+                        "code": "stale_receipt",
+                        "status": "not_applicable",
+                        "message": "No freshness budget configured."
+                      },
+                      {
+                        "ruleId": "subject-contract-kind-match",
+                        "code": "subject_kind_mismatch",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-subject-match",
+                        "code": "receipt_subject_mismatch",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "trust-tier-floor",
+                        "code": "weak_only_verification",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "risk-tier-floor",
+                        "code": "risk_tier_floor_unmet",
+                        "status": "not_applicable",
+                        "message": "No risk-tier floor configured for subject kind 'code_patch'."
+                      },
+                      {
+                        "ruleId": "quorum-demanded",
+                        "code": "quorum_not_satisfied",
+                        "status": "not_applicable",
+                        "message": "The governing contract does not demand a quorum."
+                      },
+                      {
+                        "ruleId": "producer-declared",
+                        "code": "missing_producer_identity",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "verifier-identity-present",
+                        "code": "missing_verifier_identity",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "verifier-independent-of-producer",
+                        "code": "self_authored_grader",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-benchmark-gold",
+                        "code": "benchmark_gold_used",
+                        "status": "not_applicable",
+                        "message": "No benchmark-gold usage declared."
+                      },
+                      {
+                        "ruleId": "no-private-data",
+                        "code": "private_data_used",
+                        "status": "not_applicable",
+                        "message": "No private-data usage declared."
+                      }
+                    ]
+                  }
+                }
+              },
+              "entry": {
+                "protocol": "omega-promotion-decision/v0",
+                "id": "promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad",
+                "decision": "promote",
+                "subject": {
+                  "kind": "code_patch",
+                  "id": "AaKAMs8-uM08ZvD6y3gq",
+                  "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                },
+                "decidedAt": "2026-12-17T06:33:21.903Z",
+                "decidedBy": "nightgate-gatekeeper",
+                "reason": "omega-promotion-policy/v0 subject=code_patch:AaKAMs8-uM08ZvD6y3gq decision=promote codes=[]",
+                "groundTruthReceipts": [
+                  {
+                    "protocol": "omega-ground-truth-receipt/v0",
+                    "id": "gtr_8467cb71-08a4-4d24-b437-48877ad1d6ae",
+                    "status": "passed",
+                    "generatedAt": "2026-12-17T06:33:21.902Z",
+                    "subject": {
+                      "kind": "code_patch",
+                      "id": "AaKAMs8-uM08ZvD6y3gq",
+                      "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                    },
+                    "contract": {
+                      "protocol": "omega-ground-truth-contract/v0",
+                      "id": "gtc_b5bda703-0b0f-4ad1-b239-277d9dad2f20",
+                      "subjectKind": "code_patch",
+                      "requiredTrustTier": "strong",
+                      "allowedOracleKinds": [
+                        "execution"
+                      ],
+                      "insufficientDisposition": "fail_closed"
+                    },
+                    "verifier": {
+                      "id": "nightgate-independent-gatekeeper",
+                      "kind": "execution",
+                      "trustTier": "strong",
+                      "independent": true,
+                      "version": "nightgate/1.0.0"
+                    },
+                    "checks": [
+                      {
+                        "id": "local-test-soak-3x",
+                        "status": "passed",
+                        "assertions": [
+                          "soak_runs_complete: 3/3 passed"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "Test soak passed 3/3 runs"
+                      },
+                      {
+                        "id": "sonarqube-cloud-quality-gate",
+                        "status": "passed",
+                        "assertions": [
+                          "gate_status_ok: OK"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "SonarQube quality gate status: OK"
+                      },
+                      {
+                        "id": "policy-boundary-check",
+                        "status": "passed",
+                        "assertions": [
+                          "policy_check_ok: true"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)"
+                      }
+                    ]
+                  }
+                ],
+                "rollbackRef": "main",
+                "metadata": {
+                  "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+                  "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq",
+                  "filePath": "src/utils/currency-format.ts",
+                  "touchedFiles": [
+                    "src/utils/currency-format.ts"
+                  ],
+                  "prNumber": 7,
+                  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/7",
+                  "gateStatus": "OK",
+                  "ceTaskId": "AaKCtId-NBon6YCfu1lc",
+                  "soakPassed": 3,
+                  "soakTotal": 3,
+                  "policyOk": true,
+                  "policyReason": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)",
+                  "promotionPolicy": {
+                    "protocol": "omega-promotion-policy/v0",
+                    "decision": "promote",
+                    "requiredTrustTier": "strong",
+                    "evaluatedAt": "2026-12-17T06:33:21.902Z",
+                    "reasonCodes": [],
+                    "rules": [
+                      {
+                        "ruleId": "receipts-present",
+                        "code": "no_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-integrity",
+                        "code": "malformed_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-failed-receipt",
+                        "code": "failed_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-insufficient-oracle",
+                        "code": "oracle_insufficient",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-freshness",
+                        "code": "stale_receipt",
+                        "status": "not_applicable",
+                        "message": "No freshness budget configured."
+                      },
+                      {
+                        "ruleId": "subject-contract-kind-match",
+                        "code": "subject_kind_mismatch",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-subject-match",
+                        "code": "receipt_subject_mismatch",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "trust-tier-floor",
+                        "code": "weak_only_verification",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "risk-tier-floor",
+                        "code": "risk_tier_floor_unmet",
+                        "status": "not_applicable",
+                        "message": "No risk-tier floor configured for subject kind 'code_patch'."
+                      },
+                      {
+                        "ruleId": "quorum-demanded",
+                        "code": "quorum_not_satisfied",
+                        "status": "not_applicable",
+                        "message": "The governing contract does not demand a quorum."
+                      },
+                      {
+                        "ruleId": "producer-declared",
+                        "code": "missing_producer_identity",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "verifier-identity-present",
+                        "code": "missing_verifier_identity",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "verifier-independent-of-producer",
+                        "code": "self_authored_grader",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-benchmark-gold",
+                        "code": "benchmark_gold_used",
+                        "status": "not_applicable",
+                        "message": "No benchmark-gold usage declared."
+                      },
+                      {
+                        "ruleId": "no-private-data",
+                        "code": "private_data_used",
+                        "status": "not_applicable",
+                        "message": "No private-data usage declared."
+                      }
+                    ]
+                  }
+                }
+              },
+              "receipt": {
+                "protocol": "omega-ground-truth-receipt/v0",
+                "id": "gtr_8467cb71-08a4-4d24-b437-48877ad1d6ae",
+                "status": "passed",
+                "generatedAt": "2026-12-17T06:33:21.902Z",
+                "subject": {
+                  "kind": "code_patch",
+                  "id": "AaKAMs8-uM08ZvD6y3gq",
+                  "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                },
+                "contract": {
+                  "protocol": "omega-ground-truth-contract/v0",
+                  "id": "gtc_b5bda703-0b0f-4ad1-b239-277d9dad2f20",
+                  "subjectKind": "code_patch",
+                  "requiredTrustTier": "strong",
+                  "allowedOracleKinds": [
+                    "execution"
+                  ],
+                  "insufficientDisposition": "fail_closed"
+                },
+                "verifier": {
+                  "id": "nightgate-independent-gatekeeper",
+                  "kind": "execution",
+                  "trustTier": "strong",
+                  "independent": true,
+                  "version": "nightgate/1.0.0"
+                },
+                "checks": [
+                  {
+                    "id": "local-test-soak-3x",
+                    "status": "passed",
+                    "assertions": [
+                      "soak_runs_complete: 3/3 passed"
+                    ],
+                    "oracleKind": "execution",
+                    "trustTier": "strong",
+                    "summary": "Test soak passed 3/3 runs"
+                  },
+                  {
+                    "id": "sonarqube-cloud-quality-gate",
+                    "status": "passed",
+                    "assertions": [
+                      "gate_status_ok: OK"
+                    ],
+                    "oracleKind": "execution",
+                    "trustTier": "strong",
+                    "summary": "SonarQube quality gate status: OK"
+                  },
+                  {
+                    "id": "policy-boundary-check",
+                    "status": "passed",
+                    "assertions": [
+                      "policy_check_ok: true"
+                    ],
+                    "oracleKind": "execution",
+                    "trustTier": "strong",
+                    "summary": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)"
+                  }
+                ]
+              },
+              "chain": {
+                "valid": true,
+                "checkedEntries": 8,
+                "legacyPrefix": 0
+              },
+              "soakResult": {
+                "ok": true,
+                "passed": 3,
+                "total": 3,
+                "results": [
+                  {
+                    "runIndex": 1,
+                    "ok": true,
+                    "durationMs": 446,
+                    "outputTail": "ercent applies enterprise annual discount + coupon (0.278321ms)\n✔ validateOrder accepts valid order and rejects empty items (0.329722ms)\n✔ parseShipmentMetadata handles delivered status and valid JSON (0.345282ms)\n✔ currency format and parse round-trip (0.613324ms)\n✔ reconcileLedgers matches settled entries (0.588323ms)\n✔ drainRetryQueue returns completed job values without timing out (1.543089ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 197.542496\n"
+                  },
+                  {
+                    "runIndex": 2,
+                    "ok": true,
+                    "durationMs": 416,
+                    "outputTail": "rcent applies enterprise annual discount + coupon (0.232321ms)\n✔ validateOrder accepts valid order and rejects empty items (0.291602ms)\n✔ parseShipmentMetadata handles delivered status and valid JSON (0.229121ms)\n✔ currency format and parse round-trip (0.503963ms)\n✔ reconcileLedgers matches settled entries (0.294922ms)\n✔ drainRetryQueue returns completed job values without timing out (16.710099ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 192.684387\n"
+                  },
+                  {
+                    "runIndex": 3,
+                    "ok": true,
+                    "durationMs": 454,
+                    "outputTail": "Percent applies enterprise annual discount + coupon (0.280402ms)\n✔ validateOrder accepts valid order and rejects empty items (0.248042ms)\n✔ parseShipmentMetadata handles delivered status and valid JSON (0.601924ms)\n✔ currency format and parse round-trip (0.738445ms)\n✔ reconcileLedgers matches settled entries (0.562444ms)\n✔ drainRetryQueue returns completed job values without timing out (1.66293ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 206.869751\n"
+                  }
+                ]
+              },
+              "sonarGateResult": {
+                "ok": true,
+                "gateStatus": "OK",
+                "ceTaskId": "AaKCtId-NBon6YCfu1lc",
+                "ceStatus": "SUCCESS",
+                "pullRequest": "7",
+                "conditions": [
+                  {
+                    "status": "OK",
+                    "metricKey": "new_reliability_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_security_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_maintainability_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_coverage",
+                    "comparator": "LT",
+                    "periodIndex": 1,
+                    "errorThreshold": "80",
+                    "actualValue": "50.0"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_duplicated_lines_density",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "3",
+                    "actualValue": "0.0"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_security_hotspots_reviewed",
+                    "comparator": "LT",
+                    "periodIndex": 1,
+                    "errorThreshold": "100",
+                    "actualValue": "100.0"
+                  }
+                ]
+              },
+              "policyCheck": {
+                "ok": true,
+                "reason": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)",
+                "touchedFiles": [
+                  "src/utils/currency-format.ts"
+                ],
+                "violations": []
+              },
+              "prNumber": 7,
+              "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/7"
+            },
+            "metadata": {
+              "durationMs": 52754
+            }
+          }
+        },
+        {
+          "nodeId": "gatekeeper_verdict",
+          "kind": "agent",
+          "status": "succeeded",
+          "superstep": 6,
+          "startedAt": "2026-12-17T06:33:26.458Z",
+          "endedAt": "2026-12-17T06:33:31.672Z",
+          "input": {
+            "id": "tool_call_7be8d365-26b6-4557-977d-5fa596a642db",
+            "name": "verify_tests_and_sonar_gate",
+            "ok": true,
+            "content": {
+              "promoted": true,
+              "decision": {
+                "protocol": "omega-promotion-decision/v0",
+                "id": "promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad",
+                "decision": "promote",
+                "subject": {
+                  "kind": "code_patch",
+                  "id": "AaKAMs8-uM08ZvD6y3gq",
+                  "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                },
+                "decidedAt": "2026-12-17T06:33:21.903Z",
+                "decidedBy": "nightgate-gatekeeper",
+                "reason": "omega-promotion-policy/v0 subject=code_patch:AaKAMs8-uM08ZvD6y3gq decision=promote codes=[]",
+                "groundTruthReceipts": [
+                  {
+                    "protocol": "omega-ground-truth-receipt/v0",
+                    "id": "gtr_8467cb71-08a4-4d24-b437-48877ad1d6ae",
+                    "status": "passed",
+                    "generatedAt": "2026-12-17T06:33:21.902Z",
+                    "subject": {
+                      "kind": "code_patch",
+                      "id": "AaKAMs8-uM08ZvD6y3gq",
+                      "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                    },
+                    "contract": {
+                      "protocol": "omega-ground-truth-contract/v0",
+                      "id": "gtc_b5bda703-0b0f-4ad1-b239-277d9dad2f20",
+                      "subjectKind": "code_patch",
+                      "requiredTrustTier": "strong",
+                      "allowedOracleKinds": [
+                        "execution"
+                      ],
+                      "insufficientDisposition": "fail_closed"
+                    },
+                    "verifier": {
+                      "id": "nightgate-independent-gatekeeper",
+                      "kind": "execution",
+                      "trustTier": "strong",
+                      "independent": true,
+                      "version": "nightgate/1.0.0"
+                    },
+                    "checks": [
+                      {
+                        "id": "local-test-soak-3x",
+                        "status": "passed",
+                        "assertions": [
+                          "soak_runs_complete: 3/3 passed"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "Test soak passed 3/3 runs"
+                      },
+                      {
+                        "id": "sonarqube-cloud-quality-gate",
+                        "status": "passed",
+                        "assertions": [
+                          "gate_status_ok: OK"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "SonarQube quality gate status: OK"
+                      },
+                      {
+                        "id": "policy-boundary-check",
+                        "status": "passed",
+                        "assertions": [
+                          "policy_check_ok: true"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)"
+                      }
+                    ]
+                  }
+                ],
+                "rollbackRef": "main",
+                "metadata": {
+                  "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+                  "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq",
+                  "filePath": "src/utils/currency-format.ts",
+                  "touchedFiles": [
+                    "src/utils/currency-format.ts"
+                  ],
+                  "prNumber": 7,
+                  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/7",
+                  "gateStatus": "OK",
+                  "ceTaskId": "AaKCtId-NBon6YCfu1lc",
+                  "soakPassed": 3,
+                  "soakTotal": 3,
+                  "policyOk": true,
+                  "policyReason": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)",
+                  "promotionPolicy": {
+                    "protocol": "omega-promotion-policy/v0",
+                    "decision": "promote",
+                    "requiredTrustTier": "strong",
+                    "evaluatedAt": "2026-12-17T06:33:21.902Z",
+                    "reasonCodes": [],
+                    "rules": [
+                      {
+                        "ruleId": "receipts-present",
+                        "code": "no_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-integrity",
+                        "code": "malformed_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-failed-receipt",
+                        "code": "failed_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-insufficient-oracle",
+                        "code": "oracle_insufficient",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-freshness",
+                        "code": "stale_receipt",
+                        "status": "not_applicable",
+                        "message": "No freshness budget configured."
+                      },
+                      {
+                        "ruleId": "subject-contract-kind-match",
+                        "code": "subject_kind_mismatch",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-subject-match",
+                        "code": "receipt_subject_mismatch",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "trust-tier-floor",
+                        "code": "weak_only_verification",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "risk-tier-floor",
+                        "code": "risk_tier_floor_unmet",
+                        "status": "not_applicable",
+                        "message": "No risk-tier floor configured for subject kind 'code_patch'."
+                      },
+                      {
+                        "ruleId": "quorum-demanded",
+                        "code": "quorum_not_satisfied",
+                        "status": "not_applicable",
+                        "message": "The governing contract does not demand a quorum."
+                      },
+                      {
+                        "ruleId": "producer-declared",
+                        "code": "missing_producer_identity",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "verifier-identity-present",
+                        "code": "missing_verifier_identity",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "verifier-independent-of-producer",
+                        "code": "self_authored_grader",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-benchmark-gold",
+                        "code": "benchmark_gold_used",
+                        "status": "not_applicable",
+                        "message": "No benchmark-gold usage declared."
+                      },
+                      {
+                        "ruleId": "no-private-data",
+                        "code": "private_data_used",
+                        "status": "not_applicable",
+                        "message": "No private-data usage declared."
+                      }
+                    ]
+                  }
+                }
+              },
+              "entry": {
+                "protocol": "omega-promotion-decision/v0",
+                "id": "promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad",
+                "decision": "promote",
+                "subject": {
+                  "kind": "code_patch",
+                  "id": "AaKAMs8-uM08ZvD6y3gq",
+                  "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                },
+                "decidedAt": "2026-12-17T06:33:21.903Z",
+                "decidedBy": "nightgate-gatekeeper",
+                "reason": "omega-promotion-policy/v0 subject=code_patch:AaKAMs8-uM08ZvD6y3gq decision=promote codes=[]",
+                "groundTruthReceipts": [
+                  {
+                    "protocol": "omega-ground-truth-receipt/v0",
+                    "id": "gtr_8467cb71-08a4-4d24-b437-48877ad1d6ae",
+                    "status": "passed",
+                    "generatedAt": "2026-12-17T06:33:21.902Z",
+                    "subject": {
+                      "kind": "code_patch",
+                      "id": "AaKAMs8-uM08ZvD6y3gq",
+                      "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                    },
+                    "contract": {
+                      "protocol": "omega-ground-truth-contract/v0",
+                      "id": "gtc_b5bda703-0b0f-4ad1-b239-277d9dad2f20",
+                      "subjectKind": "code_patch",
+                      "requiredTrustTier": "strong",
+                      "allowedOracleKinds": [
+                        "execution"
+                      ],
+                      "insufficientDisposition": "fail_closed"
+                    },
+                    "verifier": {
+                      "id": "nightgate-independent-gatekeeper",
+                      "kind": "execution",
+                      "trustTier": "strong",
+                      "independent": true,
+                      "version": "nightgate/1.0.0"
+                    },
+                    "checks": [
+                      {
+                        "id": "local-test-soak-3x",
+                        "status": "passed",
+                        "assertions": [
+                          "soak_runs_complete: 3/3 passed"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "Test soak passed 3/3 runs"
+                      },
+                      {
+                        "id": "sonarqube-cloud-quality-gate",
+                        "status": "passed",
+                        "assertions": [
+                          "gate_status_ok: OK"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "SonarQube quality gate status: OK"
+                      },
+                      {
+                        "id": "policy-boundary-check",
+                        "status": "passed",
+                        "assertions": [
+                          "policy_check_ok: true"
+                        ],
+                        "oracleKind": "execution",
+                        "trustTier": "strong",
+                        "summary": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)"
+                      }
+                    ]
+                  }
+                ],
+                "rollbackRef": "main",
+                "metadata": {
+                  "issueKey": "AaKAMs8-uM08ZvD6y3gq",
+                  "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gq",
+                  "filePath": "src/utils/currency-format.ts",
+                  "touchedFiles": [
+                    "src/utils/currency-format.ts"
+                  ],
+                  "prNumber": 7,
+                  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/7",
+                  "gateStatus": "OK",
+                  "ceTaskId": "AaKCtId-NBon6YCfu1lc",
+                  "soakPassed": 3,
+                  "soakTotal": 3,
+                  "policyOk": true,
+                  "policyReason": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)",
+                  "promotionPolicy": {
+                    "protocol": "omega-promotion-policy/v0",
+                    "decision": "promote",
+                    "requiredTrustTier": "strong",
+                    "evaluatedAt": "2026-12-17T06:33:21.902Z",
+                    "reasonCodes": [],
+                    "rules": [
+                      {
+                        "ruleId": "receipts-present",
+                        "code": "no_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-integrity",
+                        "code": "malformed_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-failed-receipt",
+                        "code": "failed_receipt",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-insufficient-oracle",
+                        "code": "oracle_insufficient",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-freshness",
+                        "code": "stale_receipt",
+                        "status": "not_applicable",
+                        "message": "No freshness budget configured."
+                      },
+                      {
+                        "ruleId": "subject-contract-kind-match",
+                        "code": "subject_kind_mismatch",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "receipt-subject-match",
+                        "code": "receipt_subject_mismatch",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "trust-tier-floor",
+                        "code": "weak_only_verification",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "risk-tier-floor",
+                        "code": "risk_tier_floor_unmet",
+                        "status": "not_applicable",
+                        "message": "No risk-tier floor configured for subject kind 'code_patch'."
+                      },
+                      {
+                        "ruleId": "quorum-demanded",
+                        "code": "quorum_not_satisfied",
+                        "status": "not_applicable",
+                        "message": "The governing contract does not demand a quorum."
+                      },
+                      {
+                        "ruleId": "producer-declared",
+                        "code": "missing_producer_identity",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "verifier-identity-present",
+                        "code": "missing_verifier_identity",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "verifier-independent-of-producer",
+                        "code": "self_authored_grader",
+                        "status": "pass",
+                        "message": "ok"
+                      },
+                      {
+                        "ruleId": "no-benchmark-gold",
+                        "code": "benchmark_gold_used",
+                        "status": "not_applicable",
+                        "message": "No benchmark-gold usage declared."
+                      },
+                      {
+                        "ruleId": "no-private-data",
+                        "code": "private_data_used",
+                        "status": "not_applicable",
+                        "message": "No private-data usage declared."
+                      }
+                    ]
+                  }
+                }
+              },
+              "receipt": {
+                "protocol": "omega-ground-truth-receipt/v0",
+                "id": "gtr_8467cb71-08a4-4d24-b437-48877ad1d6ae",
+                "status": "passed",
+                "generatedAt": "2026-12-17T06:33:21.902Z",
+                "subject": {
+                  "kind": "code_patch",
+                  "id": "AaKAMs8-uM08ZvD6y3gq",
+                  "ref": "nightgate/AaKAMs8-uM08ZvD6y3gq"
+                },
+                "contract": {
+                  "protocol": "omega-ground-truth-contract/v0",
+                  "id": "gtc_b5bda703-0b0f-4ad1-b239-277d9dad2f20",
+                  "subjectKind": "code_patch",
+                  "requiredTrustTier": "strong",
+                  "allowedOracleKinds": [
+                    "execution"
+                  ],
+                  "insufficientDisposition": "fail_closed"
+                },
+                "verifier": {
+                  "id": "nightgate-independent-gatekeeper",
+                  "kind": "execution",
+                  "trustTier": "strong",
+                  "independent": true,
+                  "version": "nightgate/1.0.0"
+                },
+                "checks": [
+                  {
+                    "id": "local-test-soak-3x",
+                    "status": "passed",
+                    "assertions": [
+                      "soak_runs_complete: 3/3 passed"
+                    ],
+                    "oracleKind": "execution",
+                    "trustTier": "strong",
+                    "summary": "Test soak passed 3/3 runs"
+                  },
+                  {
+                    "id": "sonarqube-cloud-quality-gate",
+                    "status": "passed",
+                    "assertions": [
+                      "gate_status_ok: OK"
+                    ],
+                    "oracleKind": "execution",
+                    "trustTier": "strong",
+                    "summary": "SonarQube quality gate status: OK"
+                  },
+                  {
+                    "id": "policy-boundary-check",
+                    "status": "passed",
+                    "assertions": [
+                      "policy_check_ok: true"
+                    ],
+                    "oracleKind": "execution",
+                    "trustTier": "strong",
+                    "summary": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)"
+                  }
+                ]
+              },
+              "chain": {
+                "valid": true,
+                "checkedEntries": 8,
+                "legacyPrefix": 0
+              },
+              "soakResult": {
+                "ok": true,
+                "passed": 3,
+                "total": 3,
+                "results": [
+                  {
+                    "runIndex": 1,
+                    "ok": true,
+                    "durationMs": 446,
+                    "outputTail": "ercent applies enterprise annual discount + coupon (0.278321ms)\n✔ validateOrder accepts valid order and rejects empty items (0.329722ms)\n✔ parseShipmentMetadata handles delivered status and valid JSON (0.345282ms)\n✔ currency format and parse round-trip (0.613324ms)\n✔ reconcileLedgers matches settled entries (0.588323ms)\n✔ drainRetryQueue returns completed job values without timing out (1.543089ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 197.542496\n"
+                  },
+                  {
+                    "runIndex": 2,
+                    "ok": true,
+                    "durationMs": 416,
+                    "outputTail": "rcent applies enterprise annual discount + coupon (0.232321ms)\n✔ validateOrder accepts valid order and rejects empty items (0.291602ms)\n✔ parseShipmentMetadata handles delivered status and valid JSON (0.229121ms)\n✔ currency format and parse round-trip (0.503963ms)\n✔ reconcileLedgers matches settled entries (0.294922ms)\n✔ drainRetryQueue returns completed job values without timing out (16.710099ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 192.684387\n"
+                  },
+                  {
+                    "runIndex": 3,
+                    "ok": true,
+                    "durationMs": 454,
+                    "outputTail": "Percent applies enterprise annual discount + coupon (0.280402ms)\n✔ validateOrder accepts valid order and rejects empty items (0.248042ms)\n✔ parseShipmentMetadata handles delivered status and valid JSON (0.601924ms)\n✔ currency format and parse round-trip (0.738445ms)\n✔ reconcileLedgers matches settled entries (0.562444ms)\n✔ drainRetryQueue returns completed job values without timing out (1.66293ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 206.869751\n"
+                  }
+                ]
+              },
+              "sonarGateResult": {
+                "ok": true,
+                "gateStatus": "OK",
+                "ceTaskId": "AaKCtId-NBon6YCfu1lc",
+                "ceStatus": "SUCCESS",
+                "pullRequest": "7",
+                "conditions": [
+                  {
+                    "status": "OK",
+                    "metricKey": "new_reliability_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_security_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_maintainability_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_coverage",
+                    "comparator": "LT",
+                    "periodIndex": 1,
+                    "errorThreshold": "80",
+                    "actualValue": "50.0"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_duplicated_lines_density",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "3",
+                    "actualValue": "0.0"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_security_hotspots_reviewed",
+                    "comparator": "LT",
+                    "periodIndex": 1,
+                    "errorThreshold": "100",
+                    "actualValue": "100.0"
+                  }
+                ]
+              },
+              "policyCheck": {
+                "ok": true,
+                "reason": "Patch scope verified (1/3 file(s): src/utils/currency-format.ts)",
+                "touchedFiles": [
+                  "src/utils/currency-format.ts"
+                ],
+                "violations": []
+              },
+              "prNumber": 7,
+              "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/7"
+            },
+            "metadata": {
+              "durationMs": 52754
+            }
+          },
+          "output": {
+            "id": "run_7880b631-9c61-4464-9c5b-1ccf31e42a5a",
+            "agentId": "gatekeeper",
+            "sessionId": "session_660dfe41-1d92-488b-a518-f4ef06c3581d",
+            "traceId": "trace_eda76039-bf5c-4ecd-b709-856ddfcba4bf",
+            "content": "### Verification Results & Promotion Verdict Summary\n\n---\n\n### **Promotion Verdict: PROMOTED (`promote`)**\n* **Decision ID:** `promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad`\n* **Subject:** Code Patch `AaKAMs8-uM08ZvD6y3gq`\n* **Pull Request:** [#7](https://github.com/boowenchen/nightgate-target-api/pull/7)\n* **Decided By:** `nightgate-gatekeeper`\n* **Decision Reason:** Passed all required ground truth verification checks and promotion policy rules without violations.\n\n---\n\n### **Verification Breakdown**\n\n1. **Test Soak Runs (`3/3 Passed`)**\n   * **Status:** Passed\n   * **Summary:** Executed 3 soak runs sequentially. All 7 unit tests passed consistently across all runs without timing out or flaking.\n\n2. **SonarQube Quality Gate (`Status: OK`)**\n   * **Status:** Passed\n   * **CE Task ID:** `AaKCtId-NBon6YCfu1lc` (`SUCCESS`)\n   * **Metrics Summary:**\n     * **Reliability Rating:** `1` (OK)\n     * **Security Rating:** `1` (OK)\n     * **Maintainability Rating:** `1` (OK)\n     * **Duplicated Lines Density:** `0.0%` (OK)\n     * **Security Hotspots Reviewed:** `100.0%` (OK)\n     * **New Coverage:** `50.0%` (OK)\n\n3. **Policy Boundary Check (`Status: OK`)**\n   * **Status:** Passed\n   * **Touched File:** `src/utils/currency-format.ts` (1 file)\n   * **Violations:** `0`\n\n---\n\n### **Next Steps**\nThe pull request meets all gatekeeper requirements and has been approved for promotion to `main`.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "runtimeRunId": "run_7880b631-9c61-4464-9c5b-1ccf31e42a5a",
+          "runtimeTraceId": "trace_eda76039-bf5c-4ecd-b709-856ddfcba4bf"
+        },
+        {
+          "nodeId": "final",
+          "kind": "output",
+          "status": "succeeded",
+          "superstep": 7,
+          "startedAt": "2026-12-17T06:33:31.675Z",
+          "endedAt": "2026-12-17T06:33:31.676Z",
+          "input": {
+            "id": "run_7880b631-9c61-4464-9c5b-1ccf31e42a5a",
+            "agentId": "gatekeeper",
+            "sessionId": "session_660dfe41-1d92-488b-a518-f4ef06c3581d",
+            "traceId": "trace_eda76039-bf5c-4ecd-b709-856ddfcba4bf",
+            "content": "### Verification Results & Promotion Verdict Summary\n\n---\n\n### **Promotion Verdict: PROMOTED (`promote`)**\n* **Decision ID:** `promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad`\n* **Subject:** Code Patch `AaKAMs8-uM08ZvD6y3gq`\n* **Pull Request:** [#7](https://github.com/boowenchen/nightgate-target-api/pull/7)\n* **Decided By:** `nightgate-gatekeeper`\n* **Decision Reason:** Passed all required ground truth verification checks and promotion policy rules without violations.\n\n---\n\n### **Verification Breakdown**\n\n1. **Test Soak Runs (`3/3 Passed`)**\n   * **Status:** Passed\n   * **Summary:** Executed 3 soak runs sequentially. All 7 unit tests passed consistently across all runs without timing out or flaking.\n\n2. **SonarQube Quality Gate (`Status: OK`)**\n   * **Status:** Passed\n   * **CE Task ID:** `AaKCtId-NBon6YCfu1lc` (`SUCCESS`)\n   * **Metrics Summary:**\n     * **Reliability Rating:** `1` (OK)\n     * **Security Rating:** `1` (OK)\n     * **Maintainability Rating:** `1` (OK)\n     * **Duplicated Lines Density:** `0.0%` (OK)\n     * **Security Hotspots Reviewed:** `100.0%` (OK)\n     * **New Coverage:** `50.0%` (OK)\n\n3. **Policy Boundary Check (`Status: OK`)**\n   * **Status:** Passed\n   * **Touched File:** `src/utils/currency-format.ts` (1 file)\n   * **Violations:** `0`\n\n---\n\n### **Next Steps**\nThe pull request meets all gatekeeper requirements and has been approved for promotion to `main`.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "output": {
+            "id": "run_7880b631-9c61-4464-9c5b-1ccf31e42a5a",
+            "agentId": "gatekeeper",
+            "sessionId": "session_660dfe41-1d92-488b-a518-f4ef06c3581d",
+            "traceId": "trace_eda76039-bf5c-4ecd-b709-856ddfcba4bf",
+            "content": "### Verification Results & Promotion Verdict Summary\n\n---\n\n### **Promotion Verdict: PROMOTED (`promote`)**\n* **Decision ID:** `promo_c7e2775a-e5b9-4115-bb55-cc537373b9ad`\n* **Subject:** Code Patch `AaKAMs8-uM08ZvD6y3gq`\n* **Pull Request:** [#7](https://github.com/boowenchen/nightgate-target-api/pull/7)\n* **Decided By:** `nightgate-gatekeeper`\n* **Decision Reason:** Passed all required ground truth verification checks and promotion policy rules without violations.\n\n---\n\n### **Verification Breakdown**\n\n1. **Test Soak Runs (`3/3 Passed`)**\n   * **Status:** Passed\n   * **Summary:** Executed 3 soak runs sequentially. All 7 unit tests passed consistently across all runs without timing out or flaking.\n\n2. **SonarQube Quality Gate (`Status: OK`)**\n   * **Status:** Passed\n   * **CE Task ID:** `AaKCtId-NBon6YCfu1lc` (`SUCCESS`)\n   * **Metrics Summary:**\n     * **Reliability Rating:** `1` (OK)\n     * **Security Rating:** `1` (OK)\n     * **Maintainability Rating:** `1` (OK)\n     * **Duplicated Lines Density:** `0.0%` (OK)\n     * **Security Hotspots Reviewed:** `100.0%` (OK)\n     * **New Coverage:** `50.0%` (OK)\n\n3. **Policy Boundary Check (`Status: OK`)**\n   * **Status:** Passed\n   * **Touched File:** `src/utils/currency-format.ts` (1 file)\n   * **Violations:** `0`\n\n---\n\n### **Next Steps**\nThe pull request meets all gatekeeper requirements and has been approved for promotion to `main`.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "b3c996ff4f15f1252f59e9d48ce040cc8f624867a1497590582913cad9b97cac"
+  }
+}

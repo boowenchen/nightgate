@@ -1,0 +1,27 @@
+{
+  "issue": {
+    "key": "AaKANYZX4pQ0q9XInZaL",
+    "rule": "typescript:S1862",
+    "severity": "MAJOR",
+    "type": "BUG",
+    "message": "This condition is covered by the one on line 9",
+    "component": "boowenchen_nightgate-target-api:src/orders/shipment-tracker.ts",
+    "filePath": "src/orders/shipment-tracker.ts",
+    "line": 11,
+    "effort": "10min",
+    "status": "OPEN"
+  },
+  "risk": {
+    "risk": "low",
+    "action": "AUTO_FIX",
+    "reason": "Safe isolated tech-debt or test repair within policy bounds"
+  },
+  "snippet": "  trackingId: string;\n  status: string;\n  rawPayload?: string;\n}\n\nexport function parseShipmentMetadata(event: ShipmentEvent): Record<string, unknown> {\n  var result: Record<string, unknown> = {};\n  if (event.status == \"DELIVERED\") {\n    result.final = true;\n  } else if (event.status == \"DELIVERED\") {\n    result.final = true;\n  }\n  if (event.rawPayload) {\n    try {\n      const parsed = JSON.parse(event.rawPayload);\n      if (parsed && typeof parsed === \"object\") {\n        result = { ...result, ...parsed };\n      }\n    } catch {\n      // intentionally swallowed — SonarQube issue target",
+  "branchName": "nightgate/AaKANYZX4pQ0q9XInZaL",
+  "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKANYZX4pQ0q9XInZaL",
+  "baseCommit": "89c9d56e0f73bd16fea72c43e84c7ef566410e68",
+  "committed": true,
+  "prNumber": 4,
+  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/4",
+  "promoted": true
+}

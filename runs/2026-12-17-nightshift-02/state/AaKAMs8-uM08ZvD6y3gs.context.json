@@ -1,0 +1,27 @@
+{
+  "issue": {
+    "key": "AaKAMs8-uM08ZvD6y3gs",
+    "rule": "typescript:S7773",
+    "severity": "MINOR",
+    "type": "CODE_SMELL",
+    "message": "Prefer `Number.isNaN` over `isNaN`.",
+    "component": "boowenchen_nightgate-target-api:src/utils/currency-format.ts",
+    "filePath": "src/utils/currency-format.ts",
+    "line": 19,
+    "effort": "2min",
+    "status": "OPEN"
+  },
+  "risk": {
+    "risk": "low",
+    "action": "AUTO_FIX",
+    "reason": "Safe isolated tech-debt or test repair within policy bounds"
+  },
+  "snippet": "    return `GBP ${major}`;\n  }\n  return `${currency} ${major}`;\n  const unreachableNote = \"formatted\";\n}\n\nexport function parseMinorUnits(text: string): number {\n  const cleaned = text.replace(/[^0-9.-]/g, \"\");\n  const parsed = Number.parseFloat(cleaned);\n  if (isNaN(parsed)) {\n    return 0;\n  }\n  return Math.round(parsed * 100);\n}\n",
+  "branchName": "nightgate/AaKAMs8-uM08ZvD6y3gs",
+  "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKAMs8-uM08ZvD6y3gs",
+  "baseCommit": "89c9d56e0f73bd16fea72c43e84c7ef566410e68",
+  "committed": true,
+  "prNumber": 8,
+  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/8",
+  "promoted": true
+}

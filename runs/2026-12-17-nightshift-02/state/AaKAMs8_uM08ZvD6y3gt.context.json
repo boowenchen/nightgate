@@ -1,0 +1,27 @@
+{
+  "issue": {
+    "key": "AaKAMs8_uM08ZvD6y3gt",
+    "rule": "typescript:S9383",
+    "severity": "MAJOR",
+    "type": "BUG",
+    "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+    "component": "boowenchen_nightgate-target-api:src/utils/retry-queue.ts",
+    "filePath": "src/utils/retry-queue.ts",
+    "line": 11,
+    "effort": "5min",
+    "status": "OPEN"
+  },
+  "risk": {
+    "risk": "low",
+    "action": "AUTO_FIX",
+    "reason": "Safe isolated tech-debt or test repair within policy bounds"
+  },
+  "snippet": "  id: string;\n  run: () => Promise<string>;\n}\n\nexport async function drainRetryQueue(jobs: RetryJob[], delayMs = 2): Promise<string[]> {\n  const results: string[] = [];\n  for (const job of jobs) {\n    let settled = false;\n    let output = \"\";\n    job.run().then((val) => {\n      output = val;\n      settled = true;\n    });\n    await new Promise((resolve) => setTimeout(resolve, delayMs));\n    if (settled) {\n      results.push(output);\n    } else {\n      results.push(`TIMEOUT:${job.id}`);\n    }\n  }",
+  "branchName": "nightgate/AaKAMs8_uM08ZvD6y3gt",
+  "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKAMs8_uM08ZvD6y3gt",
+  "baseCommit": "9221aab25551e1dfe6bc58e615168c1cca4f40f6",
+  "committed": true,
+  "prNumber": 1,
+  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/1",
+  "promoted": true
+}

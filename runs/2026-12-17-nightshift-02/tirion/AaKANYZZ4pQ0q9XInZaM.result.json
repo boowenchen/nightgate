@@ -1,0 +1,519 @@
+{
+  "schema_version": 1,
+  "session_id": "sess_b5ab5c9216eb603a",
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "turn_ids": [
+    "turn-1"
+  ],
+  "final_text": "I have fixed the SonarQube `typescript:S1763` issue (\"Unreachable code\") in `src/orders/order-validator.ts`.\n\n### Summary of Changes:\n- Removed the unreachable statement `const deadFlag = statusLabel;` after the `if ... else` return block in `validateOrder`.\n- Ran unit tests (`npm test`), which passed successfully.\n- Verified that the diff is minimal, affects only `src/orders/order-validator.ts`, and complies with all patch rules.",
+  "stop_reason": "end_turn",
+  "tools": {
+    "calls": 5,
+    "successes": 4,
+    "errors": 1,
+    "denials": 0
+  },
+  "permissions": {
+    "mode": "allow-and-record",
+    "auto_approved": 0,
+    "denied": 0
+  },
+  "usage": {
+    "pricing_status": [
+      {
+        "provider": "openai_compatible",
+        "provider_profile": "openai_compatible",
+        "model": "gemini-3.6-flash",
+        "pricing": {
+          "origin": "unattributed",
+          "estimate_only": false,
+          "accounting_unavailable": true
+        },
+        "unpriced_reason": "the response has no provider bill or complete usable rate",
+        "accounting_available": false,
+        "pin_rate_config_path": [
+          "base_model_facts",
+          "openai_compatible:gemini-3.6-flash"
+        ]
+      }
+    ],
+    "turn": {
+      "input_tokens": 57539,
+      "output_tokens": 701,
+      "reasoning_output_tokens": 216,
+      "cached_input_tokens": 35564,
+      "cache_write_input_tokens": null,
+      "estimated_usd_micros": null,
+      "pricing": [
+        {
+          "origin": "unattributed",
+          "estimate_only": false,
+          "accounting_unavailable": true
+        }
+      ],
+      "unpriced_provider_calls": 5,
+      "pricing_coverage_unknown": true,
+      "provider_request_attempts": 5,
+      "provider_tool_items_raw": 8,
+      "provider_tool_calls_effective": 4,
+      "provider_tool_aliases_reconciled": 4,
+      "provider_requests": [
+        {
+          "process_scope_id": "1aad4fb414b74802d0f41672427f25fe",
+          "sequence": 1,
+          "logical_request_sequence": 1,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "openai_compatible",
+          "provider_profile": "openai_compatible",
+          "requested_model": "gemini-3.6-flash",
+          "wire_protocol": "open_ai_responses",
+          "reasoning_effort": "low",
+          "requested_service_tier": "standard",
+          "served_model": "gemini-3.6-flash",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 10663,
+          "cached_input_tokens": 0,
+          "output_tokens": 297,
+          "reasoning_output_tokens": 216,
+          "estimated_input_tokens": 12287,
+          "gate_input_tokens": 8794,
+          "context_limit_unavailable_reason": "raw_context_window_unknown",
+          "requested_output_tokens": 0,
+          "pricing": [
+            {
+              "origin": "unattributed",
+              "estimate_only": false,
+              "accounting_unavailable": true
+            }
+          ],
+          "cost_unavailable_reason": "pricing_unavailable",
+          "service_tier": "standard",
+          "service_tier_source": "requested",
+          "provider_tool_items_raw": 2,
+          "provider_tool_calls_effective": 1,
+          "provider_tool_aliases_reconciled": 1
+        },
+        {
+          "process_scope_id": "1aad4fb414b74802d0f41672427f25fe",
+          "sequence": 2,
+          "logical_request_sequence": 2,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "openai_compatible",
+          "provider_profile": "openai_compatible",
+          "requested_model": "gemini-3.6-flash",
+          "wire_protocol": "open_ai_responses",
+          "reasoning_effort": "low",
+          "requested_service_tier": "standard",
+          "served_model": "gemini-3.6-flash",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 11185,
+          "cached_input_tokens": 7492,
+          "output_tokens": 169,
+          "reasoning_output_tokens": 0,
+          "estimated_input_tokens": 12352,
+          "gate_input_tokens": 11872,
+          "context_limit_unavailable_reason": "raw_context_window_unknown",
+          "requested_output_tokens": 0,
+          "pricing": [
+            {
+              "origin": "unattributed",
+              "estimate_only": false,
+              "accounting_unavailable": true
+            }
+          ],
+          "cost_unavailable_reason": "pricing_unavailable",
+          "service_tier": "standard",
+          "service_tier_source": "requested",
+          "provider_tool_items_raw": 2,
+          "provider_tool_calls_effective": 1,
+          "provider_tool_aliases_reconciled": 1
+        },
+        {
+          "process_scope_id": "1aad4fb414b74802d0f41672427f25fe",
+          "sequence": 3,
+          "logical_request_sequence": 3,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "openai_compatible",
+          "provider_profile": "openai_compatible",
+          "requested_model": "gemini-3.6-flash",
+          "wire_protocol": "open_ai_responses",
+          "reasoning_effort": "low",
+          "requested_service_tier": "standard",
+          "served_model": "gemini-3.6-flash",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 11753,
+          "cached_input_tokens": 9372,
+          "output_tokens": 61,
+          "reasoning_output_tokens": 0,
+          "estimated_input_tokens": 11920,
+          "gate_input_tokens": 11797,
+          "context_limit_unavailable_reason": "raw_context_window_unknown",
+          "requested_output_tokens": 0,
+          "pricing": [
+            {
+              "origin": "unattributed",
+              "estimate_only": false,
+              "accounting_unavailable": true
+            }
+          ],
+          "cost_unavailable_reason": "pricing_unavailable",
+          "service_tier": "standard",
+          "service_tier_source": "requested",
+          "provider_tool_items_raw": 2,
+          "provider_tool_calls_effective": 1,
+          "provider_tool_aliases_reconciled": 1
+        },
+        {
+          "process_scope_id": "1aad4fb414b74802d0f41672427f25fe",
+          "sequence": 4,
+          "logical_request_sequence": 4,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "openai_compatible",
+          "provider_profile": "openai_compatible",
+          "requested_model": "gemini-3.6-flash",
+          "wire_protocol": "open_ai_responses",
+          "reasoning_effort": "low",
+          "requested_service_tier": "standard",
+          "served_model": "gemini-3.6-flash",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 11850,
+          "cached_input_tokens": 9354,
+          "output_tokens": 62,
+          "reasoning_output_tokens": 0,
+          "estimated_input_tokens": 12076,
+          "gate_input_tokens": 11963,
+          "context_limit_unavailable_reason": "raw_context_window_unknown",
+          "requested_output_tokens": 0,
+          "pricing": [
+            {
+              "origin": "unattributed",
+              "estimate_only": false,
+              "accounting_unavailable": true
+            }
+          ],
+          "cost_unavailable_reason": "pricing_unavailable",
+          "service_tier": "standard",
+          "service_tier_source": "requested",
+          "provider_tool_items_raw": 2,
+          "provider_tool_calls_effective": 1,
+          "provider_tool_aliases_reconciled": 1
+        },
+        {
+          "process_scope_id": "1aad4fb414b74802d0f41672427f25fe",
+          "sequence": 5,
+          "logical_request_sequence": 5,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "openai_compatible",
+          "provider_profile": "openai_compatible",
+          "requested_model": "gemini-3.6-flash",
+          "wire_protocol": "open_ai_responses",
+          "reasoning_effort": "low",
+          "requested_service_tier": "standard",
+          "served_model": "gemini-3.6-flash",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 12088,
+          "cached_input_tokens": 9346,
+          "output_tokens": 112,
+          "reasoning_output_tokens": 0,
+          "estimated_input_tokens": 12242,
+          "gate_input_tokens": 12135,
+          "context_limit_unavailable_reason": "raw_context_window_unknown",
+          "requested_output_tokens": 0,
+          "pricing": [
+            {
+              "origin": "unattributed",
+              "estimate_only": false,
+              "accounting_unavailable": true
+            }
+          ],
+          "cost_unavailable_reason": "pricing_unavailable",
+          "service_tier": "standard",
+          "service_tier_source": "requested"
+        }
+      ]
+    },
+    "session": {
+      "input_tokens": 59778,
+      "output_tokens": 879,
+      "reasoning_output_tokens": 393,
+      "cached_input_tokens": 35564,
+      "cache_write_input_tokens": null,
+      "estimated_usd_micros": null,
+      "pricing": [
+        {
+          "origin": "unattributed",
+          "estimate_only": false,
+          "accounting_unavailable": true
+        }
+      ],
+      "unpriced_provider_calls": 6,
+      "pricing_coverage_unknown": true,
+      "provider_request_attempts": 6,
+      "provider_tool_items_raw": 8,
+      "provider_tool_calls_effective": 4,
+      "provider_tool_aliases_reconciled": 4,
+      "provider_requests": [
+        {
+          "process_scope_id": "1aad4fb414b74802d0f41672427f25fe",
+          "sequence": 1,
+          "logical_request_sequence": 1,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "openai_compatible",
+          "provider_profile": "openai_compatible",
+          "requested_model": "gemini-3.6-flash",
+          "wire_protocol": "open_ai_responses",
+          "reasoning_effort": "low",
+          "requested_service_tier": "standard",
+          "served_model": "gemini-3.6-flash",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 10663,
+          "cached_input_tokens": 0,
+          "output_tokens": 297,
+          "reasoning_output_tokens": 216,
+          "estimated_input_tokens": 12287,
+          "gate_input_tokens": 8794,
+          "context_limit_unavailable_reason": "raw_context_window_unknown",
+          "requested_output_tokens": 0,
+          "pricing": [
+            {
+              "origin": "unattributed",
+              "estimate_only": false,
+              "accounting_unavailable": true
+            }
+          ],
+          "cost_unavailable_reason": "pricing_unavailable",
+          "service_tier": "standard",
+          "service_tier_source": "requested",
+          "provider_tool_items_raw": 2,
+          "provider_tool_calls_effective": 1,
+          "provider_tool_aliases_reconciled": 1
+        },
+        {
+          "process_scope_id": "1aad4fb414b74802d0f41672427f25fe",
+          "sequence": 2,
+          "logical_request_sequence": 2,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "openai_compatible",
+          "provider_profile": "openai_compatible",
+          "requested_model": "gemini-3.6-flash",
+          "wire_protocol": "open_ai_responses",
+          "reasoning_effort": "low",
+          "requested_service_tier": "standard",
+          "served_model": "gemini-3.6-flash",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 11185,
+          "cached_input_tokens": 7492,
+          "output_tokens": 169,
+          "reasoning_output_tokens": 0,
+          "estimated_input_tokens": 12352,
+          "gate_input_tokens": 11872,
+          "context_limit_unavailable_reason": "raw_context_window_unknown",
+          "requested_output_tokens": 0,
+          "pricing": [
+            {
+              "origin": "unattributed",
+              "estimate_only": false,
+              "accounting_unavailable": true
+            }
+          ],
+          "cost_unavailable_reason": "pricing_unavailable",
+          "service_tier": "standard",
+          "service_tier_source": "requested",
+          "provider_tool_items_raw": 2,
+          "provider_tool_calls_effective": 1,
+          "provider_tool_aliases_reconciled": 1
+        },
+        {
+          "process_scope_id": "1aad4fb414b74802d0f41672427f25fe",
+          "sequence": 3,
+          "logical_request_sequence": 3,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "openai_compatible",
+          "provider_profile": "openai_compatible",
+          "requested_model": "gemini-3.6-flash",
+          "wire_protocol": "open_ai_responses",
+          "reasoning_effort": "low",
+          "requested_service_tier": "standard",
+          "served_model": "gemini-3.6-flash",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 11753,
+          "cached_input_tokens": 9372,
+          "output_tokens": 61,
+          "reasoning_output_tokens": 0,
+          "estimated_input_tokens": 11920,
+          "gate_input_tokens": 11797,
+          "context_limit_unavailable_reason": "raw_context_window_unknown",
+          "requested_output_tokens": 0,
+          "pricing": [
+            {
+              "origin": "unattributed",
+              "estimate_only": false,
+              "accounting_unavailable": true
+            }
+          ],
+          "cost_unavailable_reason": "pricing_unavailable",
+          "service_tier": "standard",
+          "service_tier_source": "requested",
+          "provider_tool_items_raw": 2,
+          "provider_tool_calls_effective": 1,
+          "provider_tool_aliases_reconciled": 1
+        },
+        {
+          "process_scope_id": "1aad4fb414b74802d0f41672427f25fe",
+          "sequence": 4,
+          "logical_request_sequence": 4,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "openai_compatible",
+          "provider_profile": "openai_compatible",
+          "requested_model": "gemini-3.6-flash",
+          "wire_protocol": "open_ai_responses",
+          "reasoning_effort": "low",
+          "requested_service_tier": "standard",
+          "served_model": "gemini-3.6-flash",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 11850,
+          "cached_input_tokens": 9354,
+          "output_tokens": 62,
+          "reasoning_output_tokens": 0,
+          "estimated_input_tokens": 12076,
+          "gate_input_tokens": 11963,
+          "context_limit_unavailable_reason": "raw_context_window_unknown",
+          "requested_output_tokens": 0,
+          "pricing": [
+            {
+              "origin": "unattributed",
+              "estimate_only": false,
+              "accounting_unavailable": true
+            }
+          ],
+          "cost_unavailable_reason": "pricing_unavailable",
+          "service_tier": "standard",
+          "service_tier_source": "requested",
+          "provider_tool_items_raw": 2,
+          "provider_tool_calls_effective": 1,
+          "provider_tool_aliases_reconciled": 1
+        },
+        {
+          "process_scope_id": "1aad4fb414b74802d0f41672427f25fe",
+          "sequence": 5,
+          "logical_request_sequence": 5,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "openai_compatible",
+          "provider_profile": "openai_compatible",
+          "requested_model": "gemini-3.6-flash",
+          "wire_protocol": "open_ai_responses",
+          "reasoning_effort": "low",
+          "requested_service_tier": "standard",
+          "served_model": "gemini-3.6-flash",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 12088,
+          "cached_input_tokens": 9346,
+          "output_tokens": 112,
+          "reasoning_output_tokens": 0,
+          "estimated_input_tokens": 12242,
+          "gate_input_tokens": 12135,
+          "context_limit_unavailable_reason": "raw_context_window_unknown",
+          "requested_output_tokens": 0,
+          "pricing": [
+            {
+              "origin": "unattributed",
+              "estimate_only": false,
+              "accounting_unavailable": true
+            }
+          ],
+          "cost_unavailable_reason": "pricing_unavailable",
+          "service_tier": "standard",
+          "service_tier_source": "requested"
+        },
+        {
+          "process_scope_id": "1aad4fb414b74802d0f41672427f25fe",
+          "sequence": 6,
+          "logical_request_sequence": 6,
+          "attempt": 1,
+          "lane": "memory_extraction",
+          "requested_provider": "openai_compatible",
+          "provider_profile": "openai_compatible",
+          "requested_model": "gemini-3.6-flash",
+          "wire_protocol": "open_ai_responses",
+          "requested_service_tier": "standard",
+          "served_model": "gemini-3.6-flash",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 2239,
+          "cached_input_tokens": 0,
+          "output_tokens": 178,
+          "reasoning_output_tokens": 177,
+          "estimated_input_tokens": 2385,
+          "context_limit_unavailable_reason": "raw_context_window_unknown",
+          "requested_output_tokens": 2048,
+          "pricing": [
+            {
+              "origin": "unattributed",
+              "estimate_only": false,
+              "accounting_unavailable": true
+            }
+          ],
+          "cost_unavailable_reason": "pricing_unavailable",
+          "service_tier": "standard",
+          "service_tier_source": "requested"
+        }
+      ]
+    }
+  },
+  "provider": "openai_compatible",
+  "configured_model": "gemini-3.6-flash",
+  "effective_model": "gemini-3.6-flash",
+  "memory_extraction_route": {
+    "provider": "openai_compatible",
+    "model": "gemini-3.6-flash"
+  },
+  "model_steps": 5,
+  "sandbox_degraded": true,
+  "approval_bypass": false
+}

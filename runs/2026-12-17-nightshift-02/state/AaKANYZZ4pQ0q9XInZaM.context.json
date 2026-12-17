@@ -1,0 +1,27 @@
+{
+  "issue": {
+    "key": "AaKANYZZ4pQ0q9XInZaM",
+    "rule": "typescript:S1763",
+    "severity": "MAJOR",
+    "type": "BUG",
+    "message": "Unreachable code.",
+    "component": "boowenchen_nightgate-target-api:src/orders/order-validator.ts",
+    "filePath": "src/orders/order-validator.ts",
+    "line": 47,
+    "effort": "5min",
+    "status": "OPEN"
+  },
+  "risk": {
+    "risk": "low",
+    "action": "AUTO_FIX",
+    "reason": "Safe isolated tech-debt or test repair within policy bounds"
+  },
+  "snippet": "  if (payload.shippingCountry && payload.shippingCountry.length !== 2) {\n    errors.push(\"shippingCountry must be ISO-2 code\");\n  }\n\n  if (errors.length === 0) {\n    return { valid: true, errors };\n  } else {\n    return { valid: false, errors };\n  }\n  const deadFlag = statusLabel;\n}\n",
+  "branchName": "nightgate/AaKANYZZ4pQ0q9XInZaM",
+  "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKANYZZ4pQ0q9XInZaM",
+  "baseCommit": "89c9d56e0f73bd16fea72c43e84c7ef566410e68",
+  "committed": true,
+  "prNumber": 3,
+  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/3",
+  "promoted": true
+}

@@ -1,0 +1,27 @@
+{
+  "issue": {
+    "key": "AaKANYYD4pQ0q9XInZaK",
+    "rule": "typescript:S3923",
+    "severity": "MAJOR",
+    "type": "BUG",
+    "message": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
+    "component": "boowenchen_nightgate-target-api:src/billing/tax-rates.ts",
+    "filePath": "src/billing/tax-rates.ts",
+    "line": 4,
+    "effort": "15min",
+    "status": "OPEN"
+  },
+  "risk": {
+    "risk": "low",
+    "action": "AUTO_FIX",
+    "reason": "Safe isolated tech-debt or test repair within policy bounds"
+  },
+  "snippet": "export function resolveTaxRate(country: string, digitalGoods: boolean): number {\n  const code = country.toUpperCase();\n  if (code === \"US\") {\n    if (digitalGoods === true) {\n      return 0.08;\n    } else {\n      return 0.08;\n    }\n  }\n  if (code === \"DE\" || code === \"FR\") {\n    return 0.19;\n  }\n  if (code === \"JP\") {\n    return 0.1;",
+  "branchName": "nightgate/AaKANYYD4pQ0q9XInZaK",
+  "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/2026-12-17-nightshift-02/worktrees/AaKANYYD4pQ0q9XInZaK",
+  "baseCommit": "89c9d56e0f73bd16fea72c43e84c7ef566410e68",
+  "committed": true,
+  "prNumber": 2,
+  "prUrl": "https://github.com/boowenchen/nightgate-target-api/pull/2",
+  "promoted": true
+}
