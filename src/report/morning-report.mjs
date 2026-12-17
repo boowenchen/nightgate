@@ -194,7 +194,9 @@ function summarizeBaselineSoaks(shiftLogs) {
 function resolveMainQualityGate(shiftLogs, shiftMeta) {
   const checkedEvents = shiftLogs.filter((l) => l.event === "main_quality_gate_checked");
   const gateErrorEvents = shiftLogs.filter(
-    (l) => l.event === "sonar_query_failed" && (l.stage === "main_quality_gate" || l.mainGate === true)
+    (l) =>
+      l.event === "main_quality_gate_error" ||
+      (l.event === "sonar_query_failed" && (l.stage === "main_quality_gate" || l.mainGate === true))
   );
   const latestErr = gateErrorEvents.length > 0 ? gateErrorEvents[gateErrorEvents.length - 1] : null;
 
@@ -295,7 +297,7 @@ function renderHtmlPrCell(item) {
   return "—";
 }
 
-function buildMorningActionItems({ ledgerValid = true, baselineSoak, rejectedItems, promotedItems, suppressedItems, sonarErrors }) {
+function buildMorningActionItems({ ledgerValid = true, mainGate = null, baselineSoak, rejectedItems, promotedItems, suppressedItems, sonarErrors }) {
   const actions = [];
 
   if (!ledgerValid) {
@@ -323,6 +325,14 @@ function buildMorningActionItems({ ledgerValid = true, baselineSoak, rejectedIte
     });
   }
 
+  if (mainGate?.latestCheckFailed) {
+    actions.push({
+      priority: "P1",
+      title: "Latest Main Branch Quality Gate check FAILED (stale status)",
+      detail: `${mainGate.latestError || "Main gate query failed"} — last known gate was ${mainGate.status}.`,
+    });
+  }
+
   if (sonarErrors.length > 0) {
     actions.push({
       priority: "P1",
@@ -331,15 +341,25 @@ function buildMorningActionItems({ ledgerValid = true, baselineSoak, rejectedIte
     });
   }
 
-  const realOpenPromoted = promotedItems.filter((p) => !p.isSimulated && p.prStatus !== "MERGED");
+  const realOpenPromoted = promotedItems.filter((p) => !p.isSimulated && p.prStatus === "OPEN");
+  const realUnknownPromoted = promotedItems.filter((p) => !p.isSimulated && p.prStatus === "UNKNOWN");
   if (ledgerValid && realOpenPromoted.length > 0) {
     const prList = realOpenPromoted.map((p) => (p.prNumber ? `#${p.prNumber}` : p.issueKey)).join(", ");
     actions.push({
       priority: "P2",
-      title: `Review & merge ${realOpenPromoted.length} verified PR(s): ${prList}`,
+      title: `Review & merge ${realOpenPromoted.length} verified OPEN PR(s): ${prList}`,
       detail: "Each PR passed local 3x test soak, patch scope guard, and SonarCloud PR Quality Gate.",
     });
-  } else if (ledgerValid && promotedItems.some((p) => p.isSimulated)) {
+  }
+  if (ledgerValid && realUnknownPromoted.length > 0) {
+    const unkList = realUnknownPromoted.map((p) => (p.prNumber ? `#${p.prNumber}` : p.issueKey)).join(", ");
+    actions.push({
+      priority: "P2",
+      title: `Confirm live GitHub status of ${realUnknownPromoted.length} promoted PR(s): ${unkList}`,
+      detail: "Live PR status was not recorded in this report snapshot; verify each PR is still OPEN before merging.",
+    });
+  }
+  if (ledgerValid && realOpenPromoted.length === 0 && realUnknownPromoted.length === 0 && promotedItems.some((p) => p.isSimulated)) {
     const simCount = promotedItems.filter((p) => p.isSimulated).length;
     actions.push({
       priority: "INFO",
@@ -434,6 +454,7 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
   const latestHash = ledgerReport.entries[ledgerReport.entries.length - 1]?.hash || "N/A";
   const actionItems = buildMorningActionItems({
     ledgerValid: ledgerReport.valid,
+    mainGate,
     baselineSoak,
     rejectedItems,
     promotedItems,
@@ -583,7 +604,7 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
     <div class="kpi-grid">
       <div class="kpi-card">
         <div>Main Quality Gate</div>
-        <div class="kpi-value ${gateCssClass(mainGate.status)}">${escapeHtml(mainGate.status)}</div>
+        <div class="kpi-value ${mainGate.latestCheckFailed ? "text-red" : gateCssClass(mainGate.status)}">${escapeHtml(mainGate.latestCheckFailed ? `${mainGate.status} (STALE)` : mainGate.status)}</div>
       </div>
       <div class="kpi-card">
         <div>Promoted PRs</div>
@@ -679,7 +700,7 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
   writeFileSync(resolveSafePath(safeRunDir, "morning-report.html"), htmlContent, "utf8");
 
   const slackPayload = {
-    text: `🌅 *NightGate Morning Handover* (${durationHours} hrs · Main Gate: ${mainGate.status} · Baseline Failures: ${baselineSoak.failedCyclesCount}/${baselineSoak.cyclesChecked})`,
+    text: `🌅 *NightGate Morning Handover* (${durationHours} hrs · Main Gate: ${mainGate.latestCheckFailed ? `${mainGate.status} (LATEST CHECK FAILED)` : mainGate.status} · Baseline Failures: ${baselineSoak.failedCyclesCount}/${baselineSoak.cyclesChecked})`,
     blocks: [
       {
         type: "header",

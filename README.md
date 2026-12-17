@@ -12,7 +12,7 @@ NightGate polls a target repository's SonarQube Cloud backlog overnight, blocks 
 
 ## Latest Unattended Run — Shift #3 (`v2`, 6.68 Hours)
 
-Full raw artifacts are committed in [`runs/2026-12-18-nightshift-03/`](runs/2026-12-18-nightshift-03/). *(Note: `v2.1` hardening was added after Shift #3 based on Round 2 adversarial review; Shift #3 raw logs are kept untouched as original v2 shift evidence, and all v2.1 guards are verified by unit tests & CI.)*
+Full raw artifacts are committed in [`runs/2026-12-18-nightshift-03/`](runs/2026-12-18-nightshift-03/). *(Note: `v2.1`/`v2.2` hardening was added after Shift #3 based on Round 2/3 adversarial reviews; Shift #3 raw logs are kept untouched as original v2 shift evidence, and the added hardening controls are covered by targeted unit tests and GitHub Actions CI.)*
 
 | Metric | Recorded Value (Shift #3) | Source Artifact |
 | --- | --- | --- |

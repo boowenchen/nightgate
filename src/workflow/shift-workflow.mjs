@@ -256,21 +256,38 @@ function resolveGitHead(cwd) {
   }
 }
 
-function resolveBaseStartRef(repoDir, mode) {
+function verifyIsolatedWorktree(worktreeDir, expectedBranch) {
+  if (!existsSync(worktreeDir)) {
+    throw new Error(`Expected isolated worktree does not exist: ${worktreeDir}`);
+  }
+  const topLevel = safeExecFileSync("git", ["rev-parse", "--show-toplevel"], {
+    cwd: worktreeDir,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  }).trim();
+  const currentBranch = safeExecFileSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
+    cwd: worktreeDir,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  }).trim();
+  if (resolve(topLevel) !== resolve(worktreeDir) || currentBranch !== expectedBranch) {
+    throw new Error(
+      `Isolated worktree verification failed (topLevel=${topLevel}, branch=${currentBranch}, expected=${expectedBranch})`
+    );
+  }
+}
+
+export function resolveBaseStartRef(repoDir, mode) {
   if (mode === "live") {
-    try {
-      safeExecFileSync("git", ["fetch", "origin", "main"], {
-        cwd: repoDir,
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-      safeExecFileSync("git", ["rev-parse", "--verify", "origin/main"], {
-        cwd: repoDir,
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-      return "origin/main";
-    } catch {
-      return "HEAD";
-    }
+    safeExecFileSync("git", ["fetch", "origin", "main"], {
+      cwd: repoDir,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    safeExecFileSync("git", ["rev-parse", "--verify", "origin/main"], {
+      cwd: repoDir,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    return "origin/main";
   }
   return "HEAD";
 }
@@ -634,6 +651,7 @@ export function buildIssueWorkflow({
         const issue = resolveWorkflowIssue(persisted, input, initialIssue);
 
         if (hasEffect(effectsPath, issueKey, "prepare_worktree") && persisted.worktreeDir) {
+          verifyIsolatedWorktree(persisted.worktreeDir, persisted.branchName);
           return {
             branchName: persisted.branchName,
             worktreeDir: persisted.worktreeDir,
@@ -660,21 +678,7 @@ export function buildIssueWorkflow({
           const startRef = resolveBaseStartRef(repoDir, mode);
           createIsolatedWorktree({ repoDir, branchName, worktreeDir, startRef });
         } else {
-          const topLevel = safeExecFileSync("git", ["rev-parse", "--show-toplevel"], {
-            cwd: worktreeDir,
-            encoding: "utf8",
-            stdio: ["ignore", "pipe", "pipe"],
-          }).trim();
-          const currentBranch = safeExecFileSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
-            cwd: worktreeDir,
-            encoding: "utf8",
-            stdio: ["ignore", "pipe", "pipe"],
-          }).trim();
-          if (resolve(topLevel) !== resolve(worktreeDir) || currentBranch !== branchName) {
-            throw new Error(
-              `Existing worktree verification failed (topLevel=${topLevel}, branch=${currentBranch}, expected=${branchName})`
-            );
-          }
+          verifyIsolatedWorktree(worktreeDir, branchName);
         }
 
         recordEffect(effectsPath, issueKey, "prepare_worktree");

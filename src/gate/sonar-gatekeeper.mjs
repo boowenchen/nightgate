@@ -295,7 +295,7 @@ export function promotePullRequest({
     "",
     `- **Issue Key:** \`${issue?.key || "unknown"}\``,
     `- **Branch:** \`${branchName}\``,
-    `- **Verified Commit SHA:** \`${commitDisplay}\``,
+    `- **Local Commit SHA:** \`${commitDisplay}\``,
     `- **Local Test Soak:** ${soakResult?.passed ?? 0}/${soakResult?.total ?? 0} passed`,
     `- **SonarCloud PR Quality Gate:** \`${sonarGateResult?.gateStatus || "UNKNOWN"}\` (CE Task: \`${sonarGateResult?.ceTaskId || "N/A"}\`)`,
     `- **Ledger Seq:** \`${ledgerEntry?.seq ?? "N/A"}\``,

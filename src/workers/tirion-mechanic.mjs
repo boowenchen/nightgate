@@ -366,13 +366,12 @@ export async function runTirionMechanic({
 
     await writeFile(jsonlPath, rawStdout, "utf8");
     const evidence = parseTirionEvidence(rawStdout, resultFile);
-    let outcomeOk = true;
+    const requireResultFile = mode !== "judge-sandbox";
+    let outcomeOk = !requireResultFile;
     if (existsSync(resultFile)) {
       try {
         const parsedRes = JSON.parse(readFileSync(resultFile, "utf8"));
-        if (parsedRes?.outcome?.status && parsedRes.outcome.status !== "completed") {
-          outcomeOk = false;
-        }
+        outcomeOk = parsedRes?.outcome?.status === "completed";
       } catch {
         outcomeOk = false;
       }

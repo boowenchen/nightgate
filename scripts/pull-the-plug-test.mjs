@@ -1,5 +1,5 @@
 import { tmpdir } from "node:os";
-import { rmSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { rmSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { safeExecFileSync } from "../src/utils/safe-exec.mjs";

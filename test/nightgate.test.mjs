@@ -33,7 +33,7 @@ import {
   collectTirionStats,
 } from "../src/report/morning-report.mjs";
 import {
-  runOrResumeIssueWorkflow,
+  runOrResumeIssueWorkflow, resolveBaseStartRef,
   isCheckpointTerminal,
   loadIncompleteCheckpoint,
   isIssueCompleted,
@@ -1046,5 +1046,65 @@ test("v2.1 baseline soak fails closed in live mode when origin/main fetch fails"
   } finally {
     rmSync(repo, { recursive: true, force: true });
     rmSync(run, { recursive: true, force: true });
+  }
+});
+test("v2.2 morning report surfaces runner main_quality_gate_error in MD/HTML/Slack and excludes UNKNOWN/CLOSED PRs from merge recommendations", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ng-report-v22-"));
+  try {
+    writeFileSync(
+      join(dir, "shift.jsonl"),
+      [
+        JSON.stringify({ ts: "2026-12-17T10:00:00Z", event: "shift_started", cyclesCount: 2 }),
+        JSON.stringify({ ts: "2026-12-17T10:01:00Z", event: "main_quality_gate_checked", status: "OK", checkedAt: "2026-12-17T10:01:00Z" }),
+        JSON.stringify({ ts: "2026-12-17T10:02:00Z", event: "cycle_completed", cycleId: "c1", activeMs: 1000 }),
+        JSON.stringify({ ts: "2026-12-17T10:30:00Z", event: "main_quality_gate_error", error: "503 upstream timeout" }),
+      ].join("\n") + "\n"
+    );
+
+    evaluateAndRecordPromotion({
+      runDir: dir,
+      issueKey: "PR-UNK",
+      branchName: "nightgate/PR-UNK",
+      soakResult: { ok: true, passed: 3, total: 3 },
+      sonarGateResult: { ok: true, gateStatus: "OK", ceTaskId: "ce-unk" },
+      policyCheck: { ok: true, reason: "ok" },
+      prNumber: 91,
+      prUrl: "https://github.com/example/repo/pull/91",
+    });
+    evaluateAndRecordPromotion({
+      runDir: dir,
+      issueKey: "PR-CLOSED",
+      branchName: "nightgate/PR-CLOSED",
+      soakResult: { ok: true, passed: 3, total: 3 },
+      sonarGateResult: { ok: true, gateStatus: "OK", ceTaskId: "ce-closed" },
+      policyCheck: { ok: true, reason: "ok" },
+      prNumber: 92,
+      prUrl: "https://github.com/example/repo/pull/92",
+    });
+
+    generateMorningReport({ runDir: dir, shiftMeta: { prStates: { "92": "CLOSED" } } });
+    const md = readFileSync(join(dir, "MORNING_REPORT.md"), "utf8");
+    const html = readFileSync(join(dir, "morning-report.html"), "utf8");
+    const slack = readFileSync(join(dir, "morning-slack-payload.json"), "utf8");
+
+    assert.match(md, /LATEST CHECK FAILED: 503 upstream timeout/);
+    assert.match(html, /OK \(STALE\)/);
+    assert.match(html, /Latest Main Branch Quality Gate check FAILED/);
+    assert.match(slack, /LATEST CHECK FAILED/);
+    assert.doesNotMatch(md, /Review & merge/);
+    assert.match(md, /Confirm live GitHub status of 1 promoted PR\(s\): #91/);
+    assert.doesNotMatch(md, /#92.*before merging/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("v2.2 resolveBaseStartRef fails closed in live mode when origin/main fetch fails", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ng-fetch-fail-"));
+  try {
+    assert.throws(() => resolveBaseStartRef(dir, "live"));
+    assert.equal(resolveBaseStartRef(dir, "judge-sandbox"), "HEAD");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
