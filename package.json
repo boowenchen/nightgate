@@ -1,6 +1,6 @@
 {
   "name": "nightgate",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Autonomous Overnight Tech-Debt, Flaky-Test & Quality-Gate Repair Crew powered by Tirion, SonarQube Cloud, and Omega",
   "type": "module",
   "license": "MIT",
@@ -11,14 +11,13 @@
     "test": "node --test test/*.test.mjs",
     "test:coverage": "node -e \"import('node:fs').then(fs=>fs.mkdirSync('coverage',{recursive:true}))\" && node --test --experimental-test-coverage --test-coverage-exclude='test/**' --test-coverage-exclude='scripts/**' --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout test/*.test.mjs",
     "test:pull-the-plug": "node scripts/pull-the-plug-test.mjs",
-    "shift:start": "node src/shift-runner.mjs",
-    "shift:resume": "node src/shift-runner.mjs --resume",
+    "shift:start": "node --env-file-if-exists=.env src/shift-runner.mjs",
+    "shift:resume": "node --env-file-if-exists=.env src/shift-runner.mjs --resume",
     "shift:judge-demo": "node scripts/pull-the-plug-test.mjs --interactive",
-    "report": "node src/report/morning-report.mjs"
+    "report": "node --env-file-if-exists=.env src/report/morning-report.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",
-    "@future-agi/omega-sdk": "^1.4.2",
     "@future-agi/omega-memory": "^1.4.2"
   }
 }

@@ -1,7 +1,8 @@
 /**
- * NightGate Policy Configuration & Issue Risk Classification
- * Production ESM module. SonarQube compliant.
+ * NightGate Policy Configuration & Issue Risk Classification.
  */
+
+import { basename } from "node:path";
 
 export const DEFAULT_POLICY = Object.freeze({
   protectedPaths: Object.freeze([
@@ -31,11 +32,26 @@ export function normalizeRepoPath(filePath) {
   if (typeof filePath !== "string") {
     return "";
   }
-  let normalized = filePath.replace(/\\/g, "/");
+  let normalized = filePath.replaceAll("\\", "/");
   while (normalized.startsWith("./")) {
     normalized = normalized.slice(2);
   }
   return normalized;
+}
+
+/**
+ * Extracts the basename stem (without extension or .test/.spec suffix) of a repo path.
+ * @param {string} filePath
+ * @returns {string}
+ */
+export function extractFileStem(filePath) {
+  const norm = normalizeRepoPath(filePath);
+  if (!norm) {
+    return "";
+  }
+  const base = basename(norm);
+  const dotIndex = base.indexOf(".");
+  return (dotIndex > 0 ? base.slice(0, dotIndex) : base).toLowerCase();
 }
 
 /**
@@ -75,7 +91,27 @@ export function isTestFilePath(filePath) {
 }
 
 /**
+ * Checks whether a test file corresponds to the target file's basename stem.
+ * @param {string} filePath
+ * @param {string} targetFilePath
+ * @returns {boolean}
+ */
+export function isMatchingTestFile(filePath, targetFilePath) {
+  if (!isTestFilePath(filePath)) {
+    return false;
+  }
+  const targetStem = extractFileStem(targetFilePath);
+  if (!targetStem) {
+    return false;
+  }
+  const candidateBase = basename(normalizeRepoPath(filePath)).toLowerCase();
+  const candidateStem = extractFileStem(filePath);
+  return candidateStem === targetStem || candidateBase.startsWith(`${targetStem}.`);
+}
+
+/**
  * Validates that a patch's touched files stay strictly inside policy bounds and assigned issue scope.
+ * Requires the assigned target file itself to be modified, and only permits matching test files.
  * @param {{ touchedFiles: string[], targetFilePath?: string, policy?: typeof DEFAULT_POLICY }} params
  * @returns {{ ok: boolean, reason: string, touchedFiles: string[], violations: string[] }}
  */
@@ -105,8 +141,11 @@ export function validatePatchScope({ touchedFiles = [], targetFilePath = "", pol
   }
 
   if (normalizedTarget) {
+    if (!normalizedFiles.includes(normalizedTarget)) {
+      violations.push(`missing_target_file:${normalizedTarget}`);
+    }
     const outOfScope = normalizedFiles.filter(
-      (file) => file !== normalizedTarget && !isTestFilePath(file)
+      (file) => file !== normalizedTarget && !isMatchingTestFile(file, normalizedTarget)
     );
     if (outOfScope.length > 0) {
       violations.push(`scope_creep:${outOfScope.join(",")}`);

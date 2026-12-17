@@ -1,6 +1,5 @@
 /**
- * NightGate SonarQube / SonarCloud Connector & Vortex Status Inspection
- * Production ESM module. SonarQube compliant.
+ * NightGate SonarQube / SonarCloud Connector & Vortex Status Inspection.
  */
 
 import { safeExecFileSync } from "../utils/safe-exec.mjs";
@@ -152,7 +151,6 @@ export async function fetchCeActivity({
 
 /**
  * Fetches Quality Gate status for a project, branch, or pull request.
- * On SonarCloud Free tier, pullRequest queries are free while non-main branch queries are paid.
  * @param {{ projectKey: string, token: string, baseUrl?: string, branch?: string, pullRequest?: string | number }} options
  */
 export async function fetchQualityGateStatus({
@@ -280,6 +278,8 @@ export async function waitForBranchQualityGate({
           gateStatus: gate.status,
           ceTaskId: targetTask.id,
           ceStatus: targetTask.status,
+          analysisId: targetTask.analysisId ?? null,
+          commitSha: targetTask.commitSha ?? null,
           pullRequest: pullRequest ? String(pullRequest) : null,
           conditions: gate.conditions,
         };
@@ -291,6 +291,8 @@ export async function waitForBranchQualityGate({
           gateStatus: "ERROR",
           ceTaskId: targetTask.id,
           ceStatus: targetTask.status,
+          analysisId: targetTask.analysisId ?? null,
+          commitSha: targetTask.commitSha ?? null,
           pullRequest: pullRequest ? String(pullRequest) : null,
           conditions: [],
         };
@@ -305,8 +307,7 @@ export async function waitForBranchQualityGate({
 }
 
 /**
- * Waits for a SonarCloud Pull Request CE task to complete and returns the PR Quality Gate status (FREE tier).
- * @param {{ projectKey: string, token: string, baseUrl?: string, pullRequest: string | number, minSubmittedAt?: string | number, pollIntervalMs?: number, timeoutMs?: number }} options
+ * Waits for a SonarCloud Pull Request CE task to complete and returns the PR Quality Gate status.
  */
 export async function waitForPullRequestQualityGate(options) {
   return waitForBranchQualityGate(options);

@@ -1,13 +1,13 @@
 /**
- * Tirion Coding Mechanic Worker (Omega Recipe 52: SubagentSupervisor wrapping headless tirion --prompt)
- * Production ESM module. SonarQube compliant.
+ * Tirion Coding Mechanic Worker (SubagentSupervisor wrapping headless tirion --prompt).
  */
 
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { resolveSafeBinary } from "../utils/safe-exec.mjs";
-import { DEFAULT_POLICY } from "../config/policy.mjs";
+import { DEFAULT_POLICY, extractFileStem } from "../config/policy.mjs";
 import {
   CommandSubagentRunner,
   SubagentSupervisor,
@@ -17,20 +17,51 @@ import {
   InMemoryTraceSink,
 } from "@future-agi/omega-core";
 
+const URL_MATCH_PATTERN = /https?:\/\/[^\s"'<>]+/gi;
+
 /**
- * Builds a strict, scope-locked Patch Contract prompt for Tirion Mechanic.
- * @param {object} issue
- * @param {typeof DEFAULT_POLICY} [policy=DEFAULT_POLICY]
+ * Redacts private *.ts.net gateway hostnames and configured secrets from worker logs.
+ * @param {string} text
+ * @param {string[]} [secrets=[]]
  * @returns {string}
  */
-export function buildPatchContractPrompt(issue, policy = DEFAULT_POLICY) {
+export function sanitizeLogOutput(text, secrets = []) {
+  if (typeof text !== "string" || !text) {
+    return "";
+  }
+  let sanitized = text.replace(URL_MATCH_PATTERN, (match) =>
+    match.toLowerCase().includes(".ts.net") ? "https://<redacted-gateway>" : match
+  );
+
+  for (const secret of secrets) {
+    if (typeof secret === "string" && secret.length >= 6) {
+      sanitized = sanitized.split(secret).join("<redacted-secret>");
+    }
+  }
+  return sanitized;
+}
+
+/**
+ * Builds a scope-locked Patch Contract prompt for Tirion Mechanic, incorporating the Omega Planner's plan.
+ * @param {object} issue
+ * @param {typeof DEFAULT_POLICY} [policy=DEFAULT_POLICY]
+ * @param {{ plannerPlan?: string }} [options={}]
+ * @returns {string}
+ */
+export function buildPatchContractPrompt(issue, policy = DEFAULT_POLICY, { plannerPlan = "" } = {}) {
   const effectivePolicy = policy ?? DEFAULT_POLICY;
   const maxFiles = effectivePolicy.maxFilesPerPatch ?? DEFAULT_POLICY.maxFilesPerPatch;
   const protectedPaths = (effectivePolicy.protectedPaths ?? DEFAULT_POLICY.protectedPaths).join(", ");
   const filePath = issue?.filePath || "unknown";
-  const retryHint = filePath.includes("retry-queue")
-    ? "\n- Determinism requirement: Ensure async job promises are properly awaited so the queue never races or times out under timing jitter (verify with NIGHTGATE_SOAK_RUN=2 npm test)."
-    : "";
+  const stem = extractFileStem(filePath);
+  const testRule = stem
+    ? `and optionally a matching unit test file whose filename starts with '${stem}.' (e.g. test/${stem}.test.ts)`
+    : "and optionally its matching unit test file if needed";
+
+  const trimmedPlan = typeof plannerPlan === "string" ? plannerPlan.trim() : "";
+  const planSection = trimmedPlan
+    ? ["", "REPAIR PLAN FROM OMEGA PLANNER:", trimmedPlan.slice(0, 2000)]
+    : [];
 
   return [
     "You are NightGate's autonomous Tirion Mechanic repairing ONE specific SonarQube issue.",
@@ -40,13 +71,15 @@ export function buildPatchContractPrompt(issue, policy = DEFAULT_POLICY) {
     `Line: ${issue?.line ?? "N/A"}`,
     `Rule: ${issue?.rule || "unknown"}`,
     `Message: ${issue?.message || "Fix reported issue"}`,
+    ...planSection,
     "",
     "STRICT PATCH CONTRACT (VIOLATION CAUSES AUTOMATIC GATE REJECTION):",
-    `- Edit ONLY the assigned target file: ${filePath} (and optionally its matching unit test file if needed).`,
+    `- Edit ONLY the assigned target file: ${filePath} (${testRule}).`,
+    `- You MUST modify ${filePath} itself.`,
     `- NEVER modify any protected path (${protectedPaths}).`,
-    `- NEVER edit unrelated files or attempt to fix other issues outside ${filePath}.`,
+    `- NEVER edit unrelated source or test files outside ${filePath}.`,
     `- Total modified files MUST stay <= ${maxFiles}.`,
-    `- Keep the diff minimal, clean, SonarQube-compliant, and run \`npm test\` before finishing.${retryHint}`,
+    "- Diagnose the root cause from the repository code and tests, keep the diff minimal and SonarQube-compliant, and run `npm test` before finishing.",
   ].join("\n");
 }
 
@@ -60,7 +93,7 @@ export function createTirionWorkerProfile({
   sonarEnv = {},
   extraEnv = {},
 }) {
-  const defaultHome = process.env.HOME ?? "/home/ubuntu";
+  const defaultHome = process.env.HOME ?? homedir();
   const defaultPath = process.env.PATH ?? "/usr/local/node24/bin:/usr/local/bin:/usr/bin:/bin";
   const defaultTirionHome = process.env.TIRION_HOME ?? join(defaultHome, ".tirion");
 
@@ -130,7 +163,7 @@ function parseJsonlEvents(jsonlText) {
     try {
       events.push(JSON.parse(trimmed));
     } catch {
-      // Ignore unparseable lines cleanly
+      // Ignore non-JSON log lines
     }
   }
   return events;
@@ -268,10 +301,10 @@ export async function runTirionMechanic({
         const calcPath = join(process.cwd(), 'src', 'calc.mjs');
         if (existsSync(calcPath)) {
           const content = readFileSync(calcPath, 'utf8');
-          const fixed = content.replace('a + b; // fixable bug fixture', 'a + b;');
+          const fixed = content.replace('return a - b;', 'return a + b;');
           writeFileSync(calcPath, fixed, 'utf8');
         }
-        const res = { status: "completed", result: "mock patch applied", model_steps: 1, usage: { turn: { input_tokens: 120, output_tokens: 45, cached_input_tokens: 0 } } };
+        const res = { status: "completed", result: "simulated mechanic patch applied", model_steps: 1, usage: { turn: { input_tokens: 120, output_tokens: 45, cached_input_tokens: 0 } } };
         if (resultFile) writeFileSync(resultFile, JSON.stringify(res));
         console.log(JSON.stringify({ type: "outcome", status: "completed", session_id: "judge-mock-session" }));
       `;
@@ -314,8 +347,21 @@ export async function runTirionMechanic({
       sessionResult = startRes;
     }
 
-    const rawStdout = sessionResult?.result?.stdout ?? sessionResult?.output ?? sessionResult?.stdout ?? "";
-    const stderr = sessionResult?.result?.stderr ?? sessionResult?.stderr ?? "";
+    const secretsToRedact = [
+      process.env.SONAR_TOKEN,
+      process.env.OPENAI_API_KEY,
+      process.env.TIRION_VORTEX_TOKEN,
+      sonarEnv?.SONAR_TOKEN,
+    ].filter(Boolean);
+
+    const rawStdout = sanitizeLogOutput(
+      sessionResult?.result?.stdout ?? sessionResult?.output ?? sessionResult?.stdout ?? "",
+      secretsToRedact
+    );
+    const stderr = sanitizeLogOutput(
+      sessionResult?.result?.stderr ?? sessionResult?.stderr ?? "",
+      secretsToRedact
+    );
     const exitCode = sessionResult?.result?.exitCode ?? sessionResult?.exitCode ?? 0;
 
     await writeFile(jsonlPath, rawStdout, "utf8");

@@ -1,11 +1,11 @@
 {
-  "text": "🌅 *NightGate Overnight Shift Summary* (0.0 hrs)",
+  "text": "🌅 *NightGate Morning Handover* (0.00 hrs · Main Gate: UNKNOWN · Baseline Failures: 0/0)",
   "blocks": [
     {
       "type": "header",
       "text": {
         "type": "plain_text",
-        "text": "🌅 NightGate Executive Morning Handover"
+        "text": "🌅 NightGate Morning Handover"
       }
     },
     {
@@ -13,21 +13,36 @@
       "fields": [
         {
           "type": "mrkdwn",
-          "text": "*Main Quality Gate:*\n✅ PASSED"
+          "text": "*Main Quality Gate:*\n⚠️ UNKNOWN"
         },
         {
           "type": "mrkdwn",
-          "text": "*PRs Ready:* 1"
+          "text": "*Promoted PRs:* 1"
         },
         {
           "type": "mrkdwn",
-          "text": "*Handbrake Escalations:* 0"
+          "text": "*Quarantined:* 0"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Baseline Failures:* 0/0"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Suppressed Duplicates:* 0"
         },
         {
           "type": "mrkdwn",
           "text": "*Ledger Chain:* VALID"
         }
       ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*First Thing This Morning:*\n• [P2] Review & merge 1 verified PR(s): BUG-101"
+      }
     }
   ]
 }

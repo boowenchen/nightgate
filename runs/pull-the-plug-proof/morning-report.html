@@ -2,44 +2,58 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>NightGate Morning Shift Dashboard</title>
+  <title>NightGate Morning Handover Report</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #0d1117; color: #c9d1d9; margin: 0; padding: 20px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #0d1117; color: #c9d1d9; margin: 0; padding: 24px; }
     h1, h2, h3 { color: #f0f6fc; }
-    .container { max-width: 1100px; margin: 0 auto; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px; }
-    .kpi-card { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 15px; text-align: center; }
-    .kpi-value { font-size: 28px; font-weight: bold; margin-top: 5px; }
+    .container { max-width: 1140px; margin: 0 auto; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 22px; }
+    .kpi-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 14px; text-align: center; }
+    .kpi-value { font-size: 24px; font-weight: 700; margin-top: 6px; }
     .text-green { color: #3fb950; }
     .text-red { color: #f85149; }
+    .text-amber { color: #d29922; }
     .text-blue { color: #58a6ff; }
-    .alert-card { background: #271010; border: 1px solid #f85149; border-radius: 6px; padding: 15px; margin-bottom: 15px; }
+    .handover-box { background: #161b22; border-left: 4px solid #58a6ff; border-radius: 6px; padding: 16px 20px; margin-bottom: 22px; }
+    .alert-card { background: #271010; border: 1px solid #f85149; border-radius: 6px; padding: 14px; margin-bottom: 12px; }
     .stats-bar { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-    th, td { border: 1px solid #30363d; padding: 10px; text-align: left; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; margin-bottom: 24px; }
+    th, td { border: 1px solid #30363d; padding: 10px; text-align: left; font-size: 14px; }
     th { background-color: #161b22; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
     .badge-green { background: #238636; color: #fff; }
     .badge-red { background: #da3633; color: #fff; }
+    .badge-amber { background: #9e6a03; color: #fff; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>🌅 NightGate Executive Morning Dashboard</h1>
-    <p>Shift Run: <code>/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof</code> | Duration: <strong>0.0 hrs</strong> | Cycles: <strong>1 / 14</strong></p>
+    <h1>🌅 NightGate Morning Handover Report</h1>
+    <p>Run: <code>/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof</code> &middot; Duration: <strong>0.00 hrs</strong> (0s active / 3s wait) &middot; Cycles: <strong>0</strong></p>
+
+    <div class="handover-box">
+      <h2 style="margin-top:0">🎯 First Thing to Handle This Morning</h2>
+      <ul>
+        <li><strong>[P2] Review &amp; merge 1 verified PR(s): BUG-101</strong> — Each PR passed local 3x test soak, patch scope guard, and SonarCloud PR Quality Gate.</li>
+      </ul>
+    </div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
         <div>Main Quality Gate</div>
-        <div class="kpi-value text-green">PASSED</div>
+        <div class="kpi-value text-amber">UNKNOWN</div>
       </div>
       <div class="kpi-card">
-        <div>PRs Ready to Merge</div>
+        <div>Promoted PRs</div>
         <div class="kpi-value text-green">1</div>
       </div>
       <div class="kpi-card">
-        <div>Blocked for Human</div>
+        <div>Quarantined</div>
         <div class="kpi-value text-red">0</div>
+      </div>
+      <div class="kpi-card">
+        <div>Baseline Failures</div>
+        <div class="kpi-value text-green">0/0</div>
       </div>
       <div class="kpi-card">
         <div>Ledger Hash Chain</div>
@@ -48,33 +62,39 @@
     </div>
 
     <div class="stats-bar">
-      <strong>Tirion Worker Telemetry:</strong> 1 sessions &middot; 0 model steps &middot; 0 tool calls &middot; 0 tokens (0 in / 0 cached / 0 out)
+      <strong>Tirion Telemetry:</strong> 1 session(s) &middot; 0 model steps &middot; 0 tool calls &middot; 0 tokens &middot; <strong>Suppressed duplicate-file issues:</strong> 0
     </div>
 
-    <h2>🚨 Handbrake Escalations (Blocked / High Risk)</h2>
-    <p>No high-risk blocks or test failures encountered.</p>
+    <h2>🚨 Quarantined & Blocked Items</h2>
+    <p>No policy blocks or verification rejections recorded.</p>
 
-    <h2>✅ Ready to Merge (All Passed 3x Tests & Sonar PR Quality Gate)</h2>
+    <h2>🧪 Baseline Soak Health</h2>
+    <p>No idle baseline soak cycles recorded</p>
+    
+
+    <h2>✅ Promoted Pull Requests</h2>
     <table>
       <thead>
         <tr>
           <th>Issue Key</th>
+          <th>File</th>
           <th>PR</th>
-          <th>Branch</th>
-          <th>Soak Test</th>
-          <th>Quality Gate</th>
-          <th>Status</th>
+          <th>PR State</th>
+          <th>Soak</th>
+          <th>PR Gate</th>
+          <th>Ledger Seq</th>
         </tr>
       </thead>
       <tbody>
         
           <tr>
             <td><code>BUG-101</code></td>
+            <td><code>src/calc.mjs</code></td>
             <td>—</td>
-            <td><code>nightgate/BUG-101</code></td>
-            <td>3/3 Passed</td>
+            <td>N/A</td>
+            <td>3/3</td>
             <td>OK</td>
-            <td><span class="badge badge-green">PROMOTED</span></td>
+            <td><code>0</code></td>
           </tr>
       </tbody>
     </table>

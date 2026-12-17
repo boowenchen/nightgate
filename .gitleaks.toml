@@ -4,7 +4,10 @@ title = "NightGate gitleaks configuration"
 useDefault = true
 
 [[allowlists]]
-description = "Public SonarQube Cloud issue keys (20-char AaK... identifiers)"
+description = "Public SonarQube Cloud issue keys (20-char AaK... identifiers) in archived shift evidence"
+paths = [
+  '''^runs/'''
+]
 regexTarget = "secret"
 regexes = [
   '''^AaK[A-Za-z0-9_-]{17}$'''

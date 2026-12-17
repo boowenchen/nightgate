@@ -1,6 +1,5 @@
 /**
  * NightGate Memory Store backed by @future-agi/omega-memory FileMemoryStore.
- * Production ESM module. SonarQube compliant.
  */
 
 import { mkdirSync } from "node:fs";
@@ -12,6 +11,7 @@ const QUARANTINE_STATUSES = new Set([
   "BLOCKED_FOR_HUMAN",
   "PROMOTED",
   "FAILED_ERROR",
+  "SUPERSEDED_BY_OPEN_PR",
 ]);
 
 const TERMINAL_STATUSES = new Set([
@@ -162,13 +162,13 @@ export class NightGateMemoryStore {
 
   /**
    * Aggregates summary counts across stored records.
-   * @returns {Promise<{ totalRecords: number, promotedCount: number, blockedCount: number, rejectedCount: number, flakeObservations: number }>}
    */
   async getSummary() {
     const allRecords = await this.store.list();
     let promotedCount = 0;
     let blockedCount = 0;
     let rejectedCount = 0;
+    let suppressedCount = 0;
     let flakeObservations = 0;
 
     for (const rec of allRecords) {
@@ -180,6 +180,9 @@ export class NightGateMemoryStore {
       }
       if (status === "BLOCKED_FOR_HUMAN" || tags.includes("BLOCKED_FOR_HUMAN")) {
         blockedCount += 1;
+      }
+      if (status === "SUPERSEDED_BY_OPEN_PR" || tags.includes("SUPERSEDED_BY_OPEN_PR")) {
+        suppressedCount += 1;
       }
       if (
         status === "REJECTED" ||
@@ -199,6 +202,7 @@ export class NightGateMemoryStore {
       promotedCount,
       blockedCount,
       rejectedCount,
+      suppressedCount,
       flakeObservations,
     };
   }

@@ -1,6 +1,5 @@
 /**
  * Shift Workflow Runner with Omega AgentWorkflowRunner & Atomic Disk Checkpointing.
- * Production ESM module. SonarQube compliant.
  */
 
 import { mkdirSync, writeFileSync, renameSync, existsSync, readFileSync } from "node:fs";
@@ -22,12 +21,13 @@ import {
   echoModel,
 } from "@future-agi/omega-core";
 
-import { classifyIssueRisk } from "../config/policy.mjs";
+import { DEFAULT_POLICY, classifyIssueRisk } from "../config/policy.mjs";
 import { NightGateMemoryStore } from "../memory/store.mjs";
 import { buildPatchContractPrompt, runTirionMechanic } from "../workers/tirion-mechanic.mjs";
 import {
   runTestSoak,
   inspectWorktreeScope,
+  computeWorktreeDiffHash,
   createOrFindDraftPr,
   promotePullRequest,
   blockPullRequest,
@@ -37,7 +37,6 @@ import {
 
 /**
  * Appends a JSON-serializable object as a single line to a file.
- * Creates parent directory recursively if missing.
  * @param {string} filePath
  * @param {object} obj
  */
@@ -48,6 +47,33 @@ export function appendJsonLine(filePath, obj) {
   }
   const line = JSON.stringify(obj) + "\n";
   writeFileSync(filePath, line, { flag: "a", encoding: "utf8" });
+}
+
+/**
+ * Returns true if an effect for (issueKey, stepName) is already recorded in effects.jsonl.
+ * @param {string} effectsPath
+ * @param {string} issueKey
+ * @param {string} stepName
+ * @returns {boolean}
+ */
+export function hasEffect(effectsPath, issueKey, stepName) {
+  if (!effectsPath || !existsSync(effectsPath)) {
+    return false;
+  }
+  try {
+    const lines = readFileSync(effectsPath, "utf8").split("\n");
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const entry = JSON.parse(trimmed);
+      if (entry.issueKey === issueKey && (entry.effect === stepName || entry.step === stepName)) {
+        return true;
+      }
+    }
+  } catch {
+    return false;
+  }
+  return false;
 }
 
 /**
@@ -68,11 +94,40 @@ export function isCheckpointTerminal(cp) {
   return Array.isArray(cp.completedNodeIds) && cp.completedNodeIds.includes("final");
 }
 
+function saveStepContext(runDir, issueKey, data) {
+  const safeKey = issueKey.replace(/[^a-zA-Z0-9_-]/g, "_");
+  const ctxPath = join(runDir, "state", `${safeKey}.context.json`);
+  mkdirSync(dirname(ctxPath), { recursive: true });
+  let existing = {};
+  if (existsSync(ctxPath)) {
+    try {
+      existing = JSON.parse(readFileSync(ctxPath, "utf8"));
+    } catch {
+      existing = {};
+    }
+  }
+  const merged = { ...existing, ...data };
+  const tmp = `${ctxPath}.tmp`;
+  writeFileSync(tmp, JSON.stringify(merged, null, 2), "utf8");
+  renameSync(tmp, ctxPath);
+}
+
+function loadStepContext(runDir, issueKey) {
+  const safeKey = issueKey.replace(/[^a-zA-Z0-9_-]/g, "_");
+  const ctxPath = join(runDir, "state", `${safeKey}.context.json`);
+  if (existsSync(ctxPath)) {
+    try {
+      return JSON.parse(readFileSync(ctxPath, "utf8"));
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
 /**
  * Creates an event handler for AgentWorkflowRunner atomic checkpoint saving.
- * @param {string} runDir
- * @param {string} issueKey
- * @returns {(event: any) => void}
+ * Also persists planner output into step context for resume-safe Planner -> Tirion wiring.
  */
 export function createAtomicCheckpointSaver(runDir, issueKey) {
   const checkpointsDir = join(runDir, "checkpoints");
@@ -95,6 +150,11 @@ export function createAtomicCheckpointSaver(runDir, issueKey) {
       writeFileSync(cpTmpPath, JSON.stringify(cpData, null, 2), "utf8");
       renameSync(cpTmpPath, cpPath);
 
+      const planContent = event.checkpoint?.state?.nodes?.plan_patch?.content;
+      if (typeof planContent === "string" && planContent.trim()) {
+        saveStepContext(runDir, issueKey, { plannerPlan: planContent.trim() });
+      }
+
       appendJsonLine(jsonlPath, {
         ts: savedAt,
         issueKey,
@@ -109,9 +169,6 @@ export function createAtomicCheckpointSaver(runDir, issueKey) {
 
 /**
  * Loads an incomplete checkpoint for an issue if it exists and is not terminal.
- * @param {string} runDir
- * @param {string} issueKey
- * @returns {object | null}
  */
 export function loadIncompleteCheckpoint(runDir, issueKey) {
   const cpPath = join(runDir, "checkpoints", `${issueKey}.checkpoint.json`);
@@ -126,16 +183,13 @@ export function loadIncompleteCheckpoint(runDir, issueKey) {
       return parsed;
     }
   } catch {
-    // Return null if invalid JSON
+    return null;
   }
   return null;
 }
 
 /**
  * Checks whether an issue already has a completed checkpoint or promotion ledger entry in runDir.
- * @param {string} runDir
- * @param {string} issueKey
- * @returns {boolean}
  */
 export function isIssueCompleted(runDir, issueKey) {
   const cpPath = join(runDir, "checkpoints", `${issueKey}.checkpoint.json`);
@@ -174,45 +228,13 @@ export function isIssueCompleted(runDir, issueKey) {
   return false;
 }
 
-function saveStepContext(runDir, issueKey, data) {
-  const safeKey = issueKey.replace(/[^a-zA-Z0-9_-]/g, "_");
-  const ctxPath = join(runDir, "state", `${safeKey}.context.json`);
-  mkdirSync(dirname(ctxPath), { recursive: true });
-  let existing = {};
-  if (existsSync(ctxPath)) {
-    try {
-      existing = JSON.parse(readFileSync(ctxPath, "utf8"));
-    } catch {
-      existing = {};
-    }
-  }
-  const merged = { ...existing, ...data };
-  const tmp = `${ctxPath}.tmp`;
-  writeFileSync(tmp, JSON.stringify(merged, null, 2), "utf8");
-  renameSync(tmp, ctxPath);
-}
-
-function loadStepContext(runDir, issueKey) {
-  const safeKey = issueKey.replace(/[^a-zA-Z0-9_-]/g, "_");
-  const ctxPath = join(runDir, "state", `${safeKey}.context.json`);
-  if (existsSync(ctxPath)) {
-    try {
-      return JSON.parse(readFileSync(ctxPath, "utf8"));
-    } catch {
-      return {};
-    }
-  }
-  return {};
-}
-
 function resolveWorkflowIssue(persisted, input, initialIssue) {
   if (persisted?.issue?.filePath) return persisted.issue;
   if (input?.issue?.filePath) return input.issue;
   return initialIssue || persisted?.issue || input;
 }
 
-function recordEffect(runDir, issueKey, stepName) {
-  const effectsPath = join(runDir, "effects.jsonl");
+function recordEffect(effectsPath, issueKey, stepName) {
   appendJsonLine(effectsPath, {
     ts: new Date().toISOString(),
     issueKey,
@@ -258,9 +280,16 @@ function resolveFailureReason({ policyCheck, soakResult, sonarGateResult }) {
     return policyCheck.reason;
   }
   if (!soakResult.ok) {
-    return `Failed local 3x test soak (${soakResult.passed}/${soakResult.total})`;
+    return `Failed local test soak (${soakResult.passed}/${soakResult.total})`;
   }
   return `Failed SonarCloud PR Quality Gate (${sonarGateResult?.gateStatus || "ERROR"})`;
+}
+
+function extractFailingTestName(soakResult, fallbackFile) {
+  const firstFail = (soakResult?.results || []).find((r) => !r.ok);
+  const text = firstFail?.outputTail || "";
+  const match = /(test\/[^\s:)]+)/.exec(text);
+  return match ? match[1] : (fallbackFile || "unknown-test");
 }
 
 function setupDraftPrForLiveMode({ mode, policyCheck, soakResult, worktreeDir, branchName, issue }) {
@@ -304,10 +333,21 @@ function resolveMockGateOverride(mode, prSetupError) {
   return null;
 }
 
-function syncGitHubPrOutcome({ mode, prNumber, worktreeDir, issue, branchName, result, soakResult, policyCheck }) {
+function syncGitHubPrOutcome({
+  runDir,
+  mode,
+  prNumber,
+  worktreeDir,
+  issue,
+  branchName,
+  result,
+  soakResult,
+  policyCheck,
+}) {
   if (mode !== "live" || !prNumber) {
-    return;
+    return { synced: false, skipped: true };
   }
+  const ledgerEntry = result.ledgerEntry || result.entry;
   try {
     if (result.promoted) {
       promotePullRequest({
@@ -315,9 +355,10 @@ function syncGitHubPrOutcome({ mode, prNumber, worktreeDir, issue, branchName, r
         prNumber,
         issue,
         branchName,
-        ledgerEntry: result.entry,
+        ledgerEntry,
         soakResult,
         sonarGateResult: result.sonarGateResult,
+        verifiedCommitSha: result.verifiedCommitSha,
       });
     } else {
       const reason = resolveFailureReason({
@@ -330,12 +371,21 @@ function syncGitHubPrOutcome({ mode, prNumber, worktreeDir, issue, branchName, r
         prNumber,
         issue,
         branchName,
-        ledgerEntry: result.entry,
+        ledgerEntry,
         reason,
       });
     }
-  } catch {
-    // Do not fail ledger persistence if GitHub PR edit/comment fails
+    return { synced: true };
+  } catch (err) {
+    const errorMsg = err?.message || String(err);
+    appendJsonLine(join(runDir, "shift.jsonl"), {
+      ts: new Date().toISOString(),
+      event: "pr_sync_error",
+      issueKey: issue?.key || "unknown",
+      prNumber,
+      error: errorMsg,
+    });
+    return { synced: false, error: errorMsg };
   }
 }
 
@@ -362,8 +412,13 @@ function resolveLatestPromotionFromLedger(runDir, issueKey) {
         return {
           promoted,
           decision: entry.decision || entry,
+          ledgerEntry: entry,
+          seq: entry.seq ?? null,
+          hash: entry.hash ?? null,
           prNumber: meta.prNumber ?? null,
           prUrl: meta.prUrl ?? null,
+          diffSha256: meta.diffSha256 ?? null,
+          verifiedCommitSha: meta.verifiedCommitSha ?? null,
           ...entry,
         };
       }
@@ -374,9 +429,105 @@ function resolveLatestPromotionFromLedger(runDir, issueKey) {
   return null;
 }
 
+function createIsolatedWorktree({ repoDir, branchName, worktreeDir, startRef }) {
+  try {
+    safeExecFileSync("git", ["worktree", "add", "-b", branchName, worktreeDir, startRef], {
+      cwd: repoDir,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    return;
+  } catch (firstErr) {
+    try {
+      safeExecFileSync("git", ["worktree", "add", worktreeDir, branchName], {
+        cwd: repoDir,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      return;
+    } catch (secondErr) {
+      const reason = secondErr?.stderr?.toString()?.trim() || firstErr?.stderr?.toString()?.trim() || secondErr?.message || "git worktree add failed";
+      throw new Error(`WORKTREE_ISOLATION_FAILED: Refusing to fall back to main repo (${reason})`);
+    }
+  }
+}
+
+function commitWorktreeChanges(worktreeDir, issueKey) {
+  if (!existsSync(join(worktreeDir, ".git"))) {
+    return { committed: false, commitError: "Worktree is not a valid git repository" };
+  }
+  try {
+    const status = safeExecFileSync("git", ["status", "--porcelain"], {
+      cwd: worktreeDir,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    if (!status.trim()) {
+      return { committed: false, commitError: null };
+    }
+    safeExecFileSync("git", ["add", "-A"], { cwd: worktreeDir, stdio: ["ignore", "pipe", "pipe"] });
+    safeExecFileSync(
+      "git",
+      ["commit", "-m", `fix(nightgate): repair SonarQube issue ${issueKey}`],
+      { cwd: worktreeDir, stdio: ["ignore", "pipe", "pipe"] }
+    );
+    return { committed: true, commitError: null };
+  } catch (err) {
+    const errText = err?.stderr?.toString()?.trim() || err?.message || String(err);
+    return { committed: false, commitError: `git commit failed: ${errText}` };
+  }
+}
+
+function evaluateVerificationPolicy({ worktreeDir, baseCommit, issue, persisted, diffSha256, knownDiffHashes }) {
+  if (persisted.workerOk === false) {
+    return {
+      ok: false,
+      reason: `Tirion mechanic failed with exit code ${persisted.workerExitCode ?? "non-zero"}`,
+      touchedFiles: [],
+      violations: ["worker_failed"],
+    };
+  }
+  if (persisted.commitError) {
+    return {
+      ok: false,
+      reason: persisted.commitError,
+      touchedFiles: [],
+      violations: ["commit_failed"],
+    };
+  }
+  if (!existsSync(join(worktreeDir, ".git"))) {
+    return {
+      ok: false,
+      reason: "Worktree is not a valid git repository (fail-closed scope check)",
+      touchedFiles: [],
+      violations: ["not_a_git_repo"],
+    };
+  }
+  if (diffSha256 && knownDiffHashes && knownDiffHashes.has(diffSha256)) {
+    return {
+      ok: false,
+      reason: `Duplicate patch diff detected (sha256:${diffSha256.slice(0, 12)}) matches an existing PR in this shift`,
+      touchedFiles: [],
+      violations: ["duplicate_diff"],
+    };
+  }
+  return inspectWorktreeScope({
+    worktreeDir,
+    baseCommit,
+    targetFilePath: issue.filePath || "",
+  });
+}
+
+function resolvePlannerPlan(input, persisted) {
+  if (typeof input?.plannerPlan === "string") {
+    const trimmed = input.plannerPlan.trim();
+    if (trimmed && !trimmed.includes("{{nodes.")) {
+      return trimmed;
+    }
+  }
+  return typeof persisted?.plannerPlan === "string" ? persisted.plannerPlan.trim() : "";
+}
+
 /**
  * Builds issue repair workflow using Omega defineWorkflow.
- * @param {object} param0
  */
 export function buildIssueWorkflow({
   runDir,
@@ -387,6 +538,7 @@ export function buildIssueWorkflow({
   modelConfig = {},
   hooks = {},
   initialIssue = null,
+  knownDiffHashes = null,
 }) {
   const providerReg = new ProviderRegistry();
   const toolReg = new ToolRegistry();
@@ -409,7 +561,6 @@ export function buildIssueWorkflow({
   const memoryStore = new NightGateMemoryStore(join(runDir, "memory.json"));
   const effectsPath = join(runDir, "effects.jsonl");
 
-  // Tool 1: fetch_issue_context
   toolReg.register(
     tool({
       id: "fetch_issue_context",
@@ -422,8 +573,22 @@ export function buildIssueWorkflow({
         const issue = { ...(initialIssue || {}), ...(persisted.issue || {}), ...(input.issue || {}), ...(input.filePath ? input : {}) };
         if (!issue.key) issue.key = rawKey;
         const issueKey = issue.key;
-        recordEffect(runDir, issueKey, "fetch_issue_context");
 
+        if (hasEffect(effectsPath, issueKey, "fetch_issue_context") && persisted.risk) {
+          return {
+            issueKey,
+            issue,
+            filePath: issue.filePath,
+            line: issue.line,
+            rule: issue.rule,
+            message: issue.message,
+            risk: persisted.risk,
+            snippet: persisted.snippet || "",
+            skippedDuplicateEffect: true,
+          };
+        }
+
+        recordEffect(effectsPath, issueKey, "fetch_issue_context");
         const risk = classifyIssueRisk(issue);
         const history = await memoryStore.getIssueHistory(issueKey);
 
@@ -441,7 +606,8 @@ export function buildIssueWorkflow({
           }
         }
 
-        const res = {
+        saveStepContext(runDir, issueKey, { issue, risk, snippet });
+        return {
           issueKey,
           issue,
           filePath: issue.filePath,
@@ -452,25 +618,30 @@ export function buildIssueWorkflow({
           history,
           snippet,
         };
-
-        saveStepContext(runDir, issueKey, { issue, risk, snippet });
-        return res;
       },
     })
   );
 
-  // Tool 2: prepare_worktree
   toolReg.register(
     tool({
       id: "prepare_worktree",
       name: "prepare_worktree",
-      description: "Creates or reuses isolated git worktree branch nightgate/<sanitizedKey>",
+      description: "Creates or reuses isolated git worktree branch nightgate/<sanitizedKey> (fail-closed)",
       inputSchema: { type: "object", additionalProperties: true },
       async execute(input) {
         const issueKey = input.issueKey || input.issue?.key || "unknown-issue";
         const persisted = loadStepContext(runDir, issueKey);
         const issue = resolveWorkflowIssue(persisted, input, initialIssue);
-        recordEffect(runDir, issueKey, "prepare_worktree");
+
+        if (hasEffect(effectsPath, issueKey, "prepare_worktree") && persisted.worktreeDir) {
+          return {
+            branchName: persisted.branchName,
+            worktreeDir: persisted.worktreeDir,
+            baseCommit: persisted.baseCommit || null,
+            alreadyExists: true,
+            skippedDuplicateEffect: true,
+          };
+        }
 
         const risk = input.fetch_issue_context?.risk || persisted.risk || classifyIssueRisk(issue);
         const sanitizedKey = issueKey.replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -478,79 +649,62 @@ export function buildIssueWorkflow({
         const worktreeDir = join(runDir, "worktrees", sanitizedKey);
 
         if (risk.action === "BLOCKED_FOR_HUMAN") {
-          const res = {
-            skipped: true,
-            reason: "BLOCKED_FOR_HUMAN",
-            branchName,
-            worktreeDir: repoDir,
-          };
-          saveStepContext(runDir, issueKey, { branchName, worktreeDir: repoDir });
-          return res;
+          recordEffect(effectsPath, issueKey, "prepare_worktree");
+          saveStepContext(runDir, issueKey, { branchName, worktreeDir: null });
+          return { skipped: true, reason: "BLOCKED_FOR_HUMAN", branchName, worktreeDir: null };
         }
 
         mkdirSync(dirname(worktreeDir), { recursive: true });
 
-        if (existsSync(worktreeDir)) {
-          const baseCommit = persisted.baseCommit || resolveGitHead(worktreeDir);
-          const res = { branchName, worktreeDir, baseCommit, alreadyExists: true };
-          saveStepContext(runDir, issueKey, { branchName, worktreeDir, baseCommit });
-          return res;
+        if (!existsSync(worktreeDir)) {
+          const startRef = resolveBaseStartRef(repoDir, mode);
+          createIsolatedWorktree({ repoDir, branchName, worktreeDir, startRef });
         }
 
-        const startRef = resolveBaseStartRef(repoDir, mode);
-        try {
-          safeExecFileSync("git", ["worktree", "add", "-b", branchName, worktreeDir, startRef], {
-            cwd: repoDir,
-            stdio: ["ignore", "pipe", "pipe"],
-          });
-        } catch {
-          try {
-            safeExecFileSync("git", ["worktree", "add", worktreeDir, branchName], {
-              cwd: repoDir,
-              stdio: ["ignore", "pipe", "pipe"],
-            });
-          } catch {
-            const baseCommit = resolveGitHead(repoDir);
-            const res = { branchName, worktreeDir: repoDir, baseCommit, fallback: true };
-            saveStepContext(runDir, issueKey, { branchName, worktreeDir: repoDir, baseCommit });
-            return res;
-          }
-        }
-
-        const baseCommit = resolveGitHead(worktreeDir);
-        const res = { branchName, worktreeDir, baseCommit };
+        recordEffect(effectsPath, issueKey, "prepare_worktree");
+        const baseCommit = persisted.baseCommit || resolveGitHead(worktreeDir);
         saveStepContext(runDir, issueKey, { branchName, worktreeDir, baseCommit });
-        return res;
+        return { branchName, worktreeDir, baseCommit };
       },
     })
   );
 
-  // Tool 3: invoke_tirion_mechanic
   toolReg.register(
     tool({
       id: "invoke_tirion_mechanic",
       name: "invoke_tirion_mechanic",
-      description: "Runs Tirion coding worker subagent with strict patch scope contract",
+      description: "Runs Tirion coding worker subagent with Omega Planner plan and strict patch contract",
       inputSchema: { type: "object", additionalProperties: true },
       async execute(input) {
         const issueKey = input.issueKey || input.issue?.key || "unknown-issue";
         const persisted = loadStepContext(runDir, issueKey);
         const issue = resolveWorkflowIssue(persisted, input, initialIssue);
-        const worktreeDir = input.prepare_worktree?.worktreeDir || persisted.worktreeDir || repoDir;
+        const worktreeDir = input.prepare_worktree?.worktreeDir || persisted.worktreeDir;
         const branchName = input.prepare_worktree?.branchName || persisted.branchName || `nightgate/${issueKey}`;
+
+        if (hasEffect(effectsPath, issueKey, "invoke_tirion_mechanic") && persisted.workerCompleted) {
+          return {
+            workerResult: persisted.workerResult || { ok: persisted.workerOk },
+            committed: Boolean(persisted.committed),
+            worktreeDir,
+            branchName,
+            skippedDuplicateEffect: true,
+          };
+        }
 
         if (typeof hooks.onBeforeMechanic === "function") {
           await hooks.onBeforeMechanic({ issueKey, worktreeDir, branchName });
         }
 
-        recordEffect(runDir, issueKey, "invoke_tirion_mechanic");
+        recordEffect(effectsPath, issueKey, "invoke_tirion_mechanic");
 
         const risk = input.fetch_issue_context?.risk || persisted.risk || classifyIssueRisk(issue);
         if (risk.action === "BLOCKED_FOR_HUMAN") {
           return { skipped: true, reason: "BLOCKED_FOR_HUMAN" };
         }
 
-        const promptText = buildPatchContractPrompt(issue);
+        const plannerPlan = resolvePlannerPlan(input, persisted);
+        const promptText = buildPatchContractPrompt(issue, DEFAULT_POLICY, { plannerPlan });
 
         const workerResult = await runTirionMechanic({
           runDir,
@@ -561,23 +715,34 @@ export function buildIssueWorkflow({
           mode,
         });
 
-        let committed = false;
-        try {
-          const status = safeExecFileSync("git", ["status", "--porcelain"], { cwd: worktreeDir, encoding: "utf8" });
-          if (status.trim()) {
-            safeExecFileSync("git", ["add", "-A"], { cwd: worktreeDir });
-            safeExecFileSync("git", ["commit", "-m", `fix(nightgate): repair SonarQube issue ${issueKey}`], { cwd: worktreeDir });
-            committed = true;
-          }
-        } catch {
-          // Ignore git errors in non-git unit test sandboxes
-        }
+        const commitRes = workerResult.ok
+          ? commitWorktreeChanges(worktreeDir, issueKey)
+          : { committed: false, commitError: null };
 
-        saveStepContext(runDir, issueKey, { committed });
+        const headCommitSha = resolveGitHead(worktreeDir);
+        const diffSha256 = computeWorktreeDiffHash({
+          worktreeDir,
+          baseCommit: persisted.baseCommit || null,
+        });
+
+        saveStepContext(runDir, issueKey, {
+          committed: commitRes.committed,
+          commitError: commitRes.commitError,
+          workerOk: workerResult.ok,
+          workerExitCode: workerResult.exitCode,
+          workerCompleted: true,
+          headCommitSha,
+          diffSha256,
+          plannerPlanUsed: Boolean(plannerPlan),
+        });
 
         return {
           workerResult,
-          committed,
+          committed: commitRes.committed,
+          commitError: commitRes.commitError,
+          headCommitSha,
+          diffSha256,
+          plannerPlanUsed: Boolean(plannerPlan),
           worktreeDir,
           branchName,
         };
@@ -585,7 +750,6 @@ export function buildIssueWorkflow({
     })
   );
 
-  // Tool 4: verify_tests_and_sonar_gate
   toolReg.register(
     tool({
       id: "verify_tests_and_sonar_gate",
@@ -596,10 +760,18 @@ export function buildIssueWorkflow({
         const issueKey = input.issueKey || input.issue?.key || "unknown-issue";
         const persisted = loadStepContext(runDir, issueKey);
         const issue = resolveWorkflowIssue(persisted, input, initialIssue);
-        recordEffect(runDir, issueKey, "verify_tests_and_sonar_gate");
+
+        if (hasEffect(effectsPath, issueKey, "verify_tests_and_sonar_gate")) {
+          const existingPromo = resolveLatestPromotionFromLedger(runDir, issueKey);
+          if (existingPromo) {
+            return { ...existingPromo, skippedDuplicateEffect: true };
+          }
+        }
+
+        recordEffect(effectsPath, issueKey, "verify_tests_and_sonar_gate");
 
         const risk = input.fetch_issue_context?.risk || persisted.risk || classifyIssueRisk(issue);
-        const worktreeDir = input.prepare_worktree?.worktreeDir || persisted.worktreeDir || repoDir;
+        const worktreeDir = input.prepare_worktree?.worktreeDir || persisted.worktreeDir;
         const branchName = input.prepare_worktree?.branchName || persisted.branchName || `nightgate/${issueKey}`;
         const baseCommit = input.prepare_worktree?.baseCommit || persisted.baseCommit || null;
 
@@ -626,16 +798,29 @@ export function buildIssueWorkflow({
           return result;
         }
 
-        const isGitRepo = existsSync(join(worktreeDir, ".git"));
-        const policyCheck = isGitRepo
-          ? inspectWorktreeScope({
-              worktreeDir,
-              baseCommit,
-              targetFilePath: issue.filePath || "",
-            })
-          : { ok: true, reason: "Policy checks passed (sandbox)", touchedFiles: [], violations: [] };
+        const diffSha256 = persisted.diffSha256 || computeWorktreeDiffHash({ worktreeDir, baseCommit });
+        const headCommitSha = persisted.headCommitSha || resolveGitHead(worktreeDir);
+        const policyCheck = evaluateVerificationPolicy({
+          worktreeDir,
+          baseCommit,
+          issue,
+          persisted,
+          diffSha256,
+          knownDiffHashes,
+        });
 
-        const soakResult = runTestSoak({ worktreeDir, runs: 3 });
+        const soakResult = policyCheck.ok
+          ? runTestSoak({ worktreeDir, runs: 3 })
+          : { ok: false, passed: 0, total: 3, results: [], skippedReason: policyCheck.reason };
+
+        if (policyCheck.ok && !soakResult.ok && soakResult.passed > 0) {
+          await memoryStore.recordFlakeObservation({
+            testFile: extractFailingTestName(soakResult, issue.filePath),
+            passedRuns: soakResult.passed,
+            totalRuns: soakResult.total,
+            cycleId: input.cycleId,
+          });
+        }
 
         const { prNumber, prUrl, minSubmittedAt, prSetupError } = setupDraftPrForLiveMode({
           mode,
@@ -664,11 +849,14 @@ export function buildIssueWorkflow({
           prUrl,
           filePath: issue.filePath ?? null,
           touchedFiles: policyCheck.touchedFiles ?? [],
+          verifiedCommitSha: headCommitSha,
+          diffSha256,
           minSubmittedAt,
           mockGateResult,
         });
 
         syncGitHubPrOutcome({
+          runDir,
           mode,
           prNumber,
           worktreeDir,
@@ -679,7 +867,10 @@ export function buildIssueWorkflow({
           policyCheck,
         });
 
-        const status = result.promoted ? "PROMOTED" : "DO_NOT_RETRY_TONIGHT";
+        const isDuplicateDiff = policyCheck.violations?.includes("duplicate_diff");
+        const status = result.promoted
+          ? "PROMOTED"
+          : (isDuplicateDiff ? "SUPERSEDED_BY_OPEN_PR" : "DO_NOT_RETRY_TONIGHT");
         const outcomeReason = result.promoted
           ? `Passed policy, 3x soak & SonarCloud PR #${prNumber ?? "sandbox"} gate`
           : resolveFailureReason({
@@ -698,7 +889,13 @@ export function buildIssueWorkflow({
           cycleId: input.cycleId,
         });
 
-        saveStepContext(runDir, issueKey, { prNumber, prUrl, promoted: result.promoted });
+        saveStepContext(runDir, issueKey, {
+          prNumber,
+          prUrl,
+          promoted: result.promoted,
+          diffSha256,
+          verifiedCommitSha: headCommitSha,
+        });
         return result;
       },
     })
@@ -707,7 +904,7 @@ export function buildIssueWorkflow({
   const plannerAgent = {
     id: "planner",
     name: "Repair Planner",
-    instructions: "Analyze the fetched issue context and produce a brief patch plan.",
+    instructions: "Analyze the fetched issue context and produce a concise, concrete repair plan specifying exact changes and tests for Tirion Mechanic.",
     model: "nightgate-model",
     maxTurns: 2,
     inline: true,
@@ -730,7 +927,12 @@ export function buildIssueWorkflow({
       toolStep("fetch_issue_context", "fetch_issue_context", { arguments: { issueKey: "{{input.issue.key}}" } }),
       agentStep("plan_patch", plannerAgent, { inline: true }),
       toolStep("prepare_worktree", "prepare_worktree", { arguments: { issueKey: "{{input.issue.key}}" } }),
-      toolStep("invoke_tirion_mechanic", "invoke_tirion_mechanic", { arguments: { issueKey: "{{input.issue.key}}" } }),
+      toolStep("invoke_tirion_mechanic", "invoke_tirion_mechanic", {
+        arguments: {
+          issueKey: "{{input.issue.key}}",
+          plannerPlan: "{{nodes.plan_patch.content}}",
+        },
+      }),
       toolStep("verify_tests_and_sonar_gate", "verify_tests_and_sonar_gate", { arguments: { issueKey: "{{input.issue.key}}" } }),
       agentStep("gatekeeper_verdict", gatekeeperAgent, { inline: true }),
       outputStep("final"),
@@ -753,6 +955,7 @@ export async function runOrResumeIssueWorkflow({
   mode = "live",
   modelConfig = {},
   hooks = {},
+  knownDiffHashes = null,
 }) {
   const issueKey = issue.key || issue.issueKey;
   saveStepContext(runDir, issueKey, { issue });
@@ -767,6 +970,7 @@ export async function runOrResumeIssueWorkflow({
     modelConfig,
     hooks,
     initialIssue: issue,
+    knownDiffHashes,
   });
 
   const onEvent = createAtomicCheckpointSaver(runDir, issueKey);
@@ -805,6 +1009,11 @@ export async function runOrResumeIssueWorkflow({
     });
 
     workflowOutput = await runner.run(wf.workflow, { input: { issue, cycleId, shiftId: basename(runDir) } });
+  }
+
+  if (workflowOutput?.status === "failed") {
+    const errMsg = workflowOutput?.output?.error || "Omega workflow execution failed";
+    throw new Error(errMsg);
   }
 
   const completedNodeIds = workflowOutput?.completedNodeIds || [];

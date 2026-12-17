@@ -1,8 +1,8 @@
 /**
- * Independent Verifier + Omega Cookbook 59 Promotion Kernel
- * Production ESM module. SonarQube compliant.
+ * Independent Verifier and Omega Promotion Ledger Gatekeeper.
  */
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve, dirname, basename } from "node:path";
 import { safeExecFileSync, validateRunDir, resolveSafePath } from "../utils/safe-exec.mjs";
@@ -21,7 +21,7 @@ import {
 } from "../connectors/sonarqube.mjs";
 
 /**
- * Runs test soak sequence to check for stability.
+ * Runs test soak sequence to check for stability. Rejects runs < 1 (fail-closed).
  */
 export function runTestSoak({
   worktreeDir,
@@ -30,21 +30,31 @@ export function runTestSoak({
   testArgs = ["test"],
   timeoutMs = 60000,
 }) {
+  const numericRuns = Number(runs);
+  if (!Number.isFinite(numericRuns) || numericRuns < 1) {
+    return {
+      ok: false,
+      passed: 0,
+      total: 0,
+      results: [],
+      error: "Minimum soak run count is 1",
+    };
+  }
+
   const results = [];
   let passed = 0;
 
-  for (let i = 0; i < runs; i += 1) {
+  for (let i = 0; i < numericRuns; i += 1) {
     const start = Date.now();
     let ok = false;
     let outputTail = "";
 
     try {
+      const soakEnv = { ...process.env, NIGHTGATE_SOAK_RUN: String(i + 1) };
+      soakEnv.NODE_TEST_CONTEXT = undefined;
       const stdout = safeExecFileSync(testCommand, testArgs, {
         cwd: worktreeDir,
-        env: {
-          ...process.env,
-          NIGHTGATE_SOAK_RUN: String(i + 1),
-        },
+        env: soakEnv,
         timeout: timeoutMs,
         encoding: "utf8",
         stdio: ["ignore", "pipe", "pipe"],
@@ -69,9 +79,9 @@ export function runTestSoak({
   }
 
   return {
-    ok: passed === runs,
+    ok: passed === numericRuns,
     passed,
-    total: runs,
+    total: numericRuns,
     results,
   };
 }
@@ -111,7 +121,7 @@ export function getWorktreeTouchedFiles({ worktreeDir, baseCommit = null }) {
       if (norm) files.add(norm);
     }
   } catch {
-    // Ignore if worktree is not a git repo or has no HEAD
+    // Ignore if worktree has no HEAD
   }
 
   try {
@@ -137,8 +147,30 @@ export function getWorktreeTouchedFiles({ worktreeDir, baseCommit = null }) {
 }
 
 /**
+ * Computes a deterministic SHA-256 hash of the unified git diff in a worktree.
+ * @param {{ worktreeDir: string, baseCommit?: string | null }} params
+ * @returns {string | null}
+ */
+export function computeWorktreeDiffHash({ worktreeDir, baseCommit = null }) {
+  try {
+    const args = baseCommit ? ["diff", "--no-color", `${baseCommit}..HEAD`] : ["diff", "--no-color", "HEAD"];
+    const diffText = safeExecFileSync("git", args, {
+      cwd: worktreeDir,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const normalized = diffText.trim();
+    if (!normalized) {
+      return null;
+    }
+    return createHash("sha256").update(normalized, "utf8").digest("hex");
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Inspects git diff inside a worktree and validates touched files against NightGate policy.
- * @param {{ worktreeDir: string, baseCommit?: string | null, targetFilePath?: string, policy?: typeof DEFAULT_POLICY }} params
  */
 export function inspectWorktreeScope({
   worktreeDir,
@@ -238,6 +270,7 @@ export function promotePullRequest({
   ledgerEntry,
   soakResult,
   sonarGateResult,
+  verifiedCommitSha = null,
   execFn = safeExecFileSync,
 }) {
   if (!prNumber) {
@@ -268,13 +301,15 @@ export function promotePullRequest({
     stdio: ["ignore", "pipe", "pipe"],
   });
 
+  const commitDisplay = verifiedCommitSha || sonarGateResult?.commitSha || "N/A";
   const receiptBody = [
-    "### ✅ NightGate Promotion Receipt (Ready to Merge)",
+    "### NightGate Promotion Receipt (Ready for Human Review)",
     "",
     `- **Issue Key:** \`${issue?.key || "unknown"}\``,
     `- **Branch:** \`${branchName}\``,
+    `- **Verified Commit SHA:** \`${commitDisplay}\``,
     `- **Local Test Soak:** ${soakResult?.passed ?? 0}/${soakResult?.total ?? 0} passed`,
-    `- **SonarCloud PR Quality Gate:** \`${sonarGateResult?.gateStatus || "OK"}\` (CE Task: \`${sonarGateResult?.ceTaskId || "N/A"}\`)`,
+    `- **SonarCloud PR Quality Gate:** \`${sonarGateResult?.gateStatus || "UNKNOWN"}\` (CE Task: \`${sonarGateResult?.ceTaskId || "N/A"}\`)`,
     `- **Ledger Seq:** \`${ledgerEntry?.seq ?? "N/A"}\``,
     `- **Ledger SHA-256 Hash:** \`${ledgerEntry?.hash || "N/A"}\``,
   ].join("\n");
@@ -319,12 +354,13 @@ export function blockPullRequest({
   });
 
   const blockBody = [
-    "### 🚨 NightGate Handbrake Activated (Draft Blocked)",
+    "### NightGate Handbrake Activated (Draft Blocked)",
     "",
     `- **Issue Key:** \`${issue?.key || "unknown"}\``,
     `- **Branch:** \`${branchName}\``,
     `- **Reason:** ${reason || "Failed verification gate"}`,
-    `- **Quarantine:** Added to \`DO_NOT_RETRY_TONIGHT\``,
+    "- **Quarantine:** Added to `DO_NOT_RETRY_TONIGHT`",
+    `- **Ledger Seq:** \`${ledgerEntry?.seq ?? "N/A"}\``,
     `- **Ledger SHA-256 Hash:** \`${ledgerEntry?.hash || "N/A"}\``,
   ].join("\n");
 
@@ -350,7 +386,51 @@ export function createNightGateContract() {
 }
 
 /**
- * Evaluates Ground Truth receipts and appends promotion decision to ledger.
+ * Safely reads and verifies promotions.jsonl ledger file. Fails closed on malformed JSONL lines.
+ */
+export function verifyLedgerFile(ledgerPath) {
+  if (!ledgerPath || typeof ledgerPath !== "string") {
+    return { valid: false, entryCount: 0, entries: [], verification: { valid: false, reason: "Invalid ledger file path" } };
+  }
+
+  const safeLedgerPath = resolveSafePath(dirname(resolve(ledgerPath)), basename(ledgerPath));
+  if (!existsSync(safeLedgerPath)) {
+    return { valid: false, entryCount: 0, entries: [], verification: { valid: false, reason: "Ledger file does not exist" } };
+  }
+
+  const raw = readFileSync(safeLedgerPath, "utf8");
+  const lines = raw.split("\n");
+  const entries = [];
+  for (let idx = 0; idx < lines.length; idx += 1) {
+    const trimmed = lines[idx].trim();
+    if (!trimmed) continue;
+    try {
+      entries.push(JSON.parse(trimmed));
+    } catch (err) {
+      return {
+        valid: false,
+        entryCount: entries.length,
+        entries,
+        verification: {
+          valid: false,
+          reason: `Malformed JSONL line at line ${idx + 1}: ${err?.message || "parse error"}`,
+        },
+      };
+    }
+  }
+
+  const verification = verifyPromotionChain(entries);
+
+  return {
+    valid: Boolean(verification.valid),
+    entryCount: entries.length,
+    entries,
+    verification,
+  };
+}
+
+/**
+ * Evaluates Ground Truth receipts, appends promotion decision to ledger, and verifies chain integrity.
  */
 export function evaluateAndRecordPromotion({
   runDir,
@@ -365,6 +445,8 @@ export function evaluateAndRecordPromotion({
   prUrl = null,
   filePath = null,
   touchedFiles = [],
+  verifiedCommitSha = null,
+  diffSha256 = null,
 }) {
   const safeRunDir = validateRunDir(runDir);
   const ledgerPath = resolveSafePath(safeRunDir, "promotions.jsonl");
@@ -375,26 +457,33 @@ export function evaluateAndRecordPromotion({
   );
 
   const contract = createNightGateContract();
+  const soakPassed = Number(soakResult?.passed ?? 0);
+  const soakTotal = Number(soakResult?.total ?? 0);
+  const soakFloorOk = Boolean(soakResult?.ok) && soakTotal >= 1 && soakPassed === soakTotal;
+  const gateOk = Boolean(sonarGateResult?.ok && sonarGateResult?.gateStatus === "OK");
+  const commitSha = verifiedCommitSha || sonarGateResult?.commitSha || null;
 
   const checks = [
     {
-      id: "local-test-soak-3x",
-      status: soakResult.ok ? "passed" : "failed",
+      id: "local-test-soak",
+      status: soakFloorOk ? "passed" : "failed",
       oracleKind: "execution",
       trustTier: "strong",
-      summary: `Test soak passed ${soakResult.passed}/${soakResult.total} runs`,
+      summary: soakTotal < 1
+        ? "Soak floor violation: 0 test runs executed (minimum 1 required)"
+        : `Test soak passed ${soakPassed}/${soakTotal} runs`,
       assertions: [
-        `soak_runs_complete: ${soakResult.passed}/${soakResult.total} passed`,
+        `soak_runs_complete: ${soakPassed}/${soakTotal} passed`,
       ],
     },
     {
       id: "sonarqube-cloud-quality-gate",
-      status: sonarGateResult.ok && sonarGateResult.gateStatus === "OK" ? "passed" : "failed",
+      status: gateOk ? "passed" : "failed",
       oracleKind: "execution",
       trustTier: "strong",
-      summary: `SonarQube quality gate status: ${sonarGateResult.gateStatus || "UNKNOWN"}`,
+      summary: `SonarQube quality gate status: ${sonarGateResult?.gateStatus || "UNKNOWN"}`,
       assertions: [
-        `gate_status_ok: ${sonarGateResult.gateStatus || "UNKNOWN"}`,
+        `gate_status_ok: ${sonarGateResult?.gateStatus || "UNKNOWN"}`,
       ],
     },
     {
@@ -404,7 +493,7 @@ export function evaluateAndRecordPromotion({
       trustTier: "strong",
       summary: policyCheck.reason || "Policy boundary check",
       assertions: [
-        `policy_check_ok: ${policyCheck.ok}`,
+        `policy_check_ok: ${Boolean(policyCheck.ok)}`,
       ],
     },
   ];
@@ -422,7 +511,7 @@ export function evaluateAndRecordPromotion({
       kind: "execution",
       trustTier: "strong",
       independent: true,
-      version: "nightgate/1.0.0",
+      version: "nightgate/2.0.0",
     },
     checks,
   });
@@ -450,71 +539,49 @@ export function evaluateAndRecordPromotion({
       touchedFiles,
       prNumber,
       prUrl,
-      gateStatus: sonarGateResult.gateStatus,
-      ceTaskId: sonarGateResult.ceTaskId ?? null,
-      soakPassed: soakResult.passed,
-      soakTotal: soakResult.total,
+      verifiedCommitSha: commitSha,
+      diffSha256,
+      gateStatus: sonarGateResult?.gateStatus ?? "UNKNOWN",
+      ceTaskId: sonarGateResult?.ceTaskId ?? null,
+      soakPassed,
+      soakTotal,
       policyOk: Boolean(policyCheck.ok),
       policyReason: policyCheck.reason || "",
     },
   });
 
-  const entry = ledger.record(decision);
+  const recordedDecision = ledger.record(decision);
   const chain = ledger.verifyChain();
+  const ledgerReport = verifyLedgerFile(ledgerPath);
+  const persistedEntry = ledgerReport.entries.length > 0
+    ? ledgerReport.entries[ledgerReport.entries.length - 1]
+    : null;
 
   const promoted =
     promotionDecisionAllowsPromotion(decision) &&
-    Boolean(sonarGateResult.ok && sonarGateResult.gateStatus === "OK") &&
-    Boolean(soakResult.ok) &&
-    Boolean(policyCheck.ok);
+    gateOk &&
+    soakFloorOk &&
+    Boolean(policyCheck.ok) &&
+    Boolean(chain?.valid) &&
+    Boolean(ledgerReport.valid);
 
   return {
     promoted,
     decision,
-    entry,
+    entry: persistedEntry || recordedDecision,
+    ledgerEntry: persistedEntry,
+    seq: persistedEntry?.seq ?? null,
+    hash: persistedEntry?.hash ?? null,
     receipt,
     chain,
+    ledgerReport,
     soakResult,
     sonarGateResult,
     policyCheck,
     prNumber,
     prUrl,
-  };
-}
-
-/**
- * Safely reads and verifies promotions.jsonl ledger file.
- */
-export function verifyLedgerFile(ledgerPath) {
-  if (!ledgerPath || typeof ledgerPath !== "string") {
-    return { valid: false, entryCount: 0, entries: [], verification: { valid: false, reason: "Invalid ledger file path" } };
-  }
-
-  const safeLedgerPath = resolveSafePath(dirname(resolve(ledgerPath)), basename(ledgerPath));
-  if (!existsSync(safeLedgerPath)) {
-    return { valid: false, entryCount: 0, entries: [], verification: { valid: false, reason: "Ledger file does not exist" } };
-  }
-
-  const raw = readFileSync(safeLedgerPath, "utf8");
-  const lines = raw.split("\n");
-  const entries = [];
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-    try {
-      entries.push(JSON.parse(trimmed));
-    } catch {
-      // Skip unparseable lines
-    }
-  }
-
-  const verification = verifyPromotionChain(entries);
-
-  return {
-    valid: Boolean(verification.valid),
-    entryCount: entries.length,
-    entries,
-    verification,
+    verifiedCommitSha: commitSha,
+    diffSha256,
   };
 }
 
@@ -533,7 +600,7 @@ async function resolveSonarGate({
   if (!policyCheck.ok) {
     return { ok: false, gateStatus: "BLOCKED_POLICY" };
   }
-  if (!soakResult.ok) {
+  if (!soakResult.ok || Number(soakResult.total || 0) < 1) {
     return { ok: false, gateStatus: "SKIPPED_SOAK_FAILED" };
   }
   try {
@@ -574,6 +641,8 @@ export async function verifyPatchWithGate({
   prUrl = null,
   filePath = null,
   touchedFiles = [],
+  verifiedCommitSha = null,
+  diffSha256 = null,
   minSubmittedAt = null,
   mockGateResult = null,
 }) {
@@ -605,5 +674,7 @@ export async function verifyPatchWithGate({
     prUrl,
     filePath,
     touchedFiles,
+    verifiedCommitSha,
+    diffSha256,
   });
 }

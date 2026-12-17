@@ -53,6 +53,11 @@ export function safeExecFileSync(binaryName, args = [], options = {}) {
     ...(options.env || {}),
     PATH: SAFE_FIXED_PATH,
   };
+  for (const [k, v] of Object.entries(combinedEnv)) {
+    if (v === undefined) {
+      delete combinedEnv[k];
+    }
+  }
   return execFileSync(binaryPath, args, {
     ...options,
     env: combinedEnv,
