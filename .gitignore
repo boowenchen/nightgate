@@ -3,4 +3,8 @@ node_modules/
 *.tmp
 tmp/
 *.key
+**/memory.json.key
+**/*.encrypted
+.nightgate-launch.sh
+runs/*/worktrees/
 coverage/

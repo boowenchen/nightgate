@@ -13,7 +13,7 @@ export const DEFAULT_POLICY = Object.freeze({
     ".env",
   ]),
   highRiskRules: Object.freeze(["S2068", "S6418", "S5659", "S4830"]),
-  maxFilesPerPatch: 4,
+  maxFilesPerPatch: 3,
   maxRetriesPerIssue: 2,
   soakRuns: 3,
   sonarGatePollIntervalMs: 10000,
@@ -54,6 +54,80 @@ export function isProtectedPath(filePath, policy = DEFAULT_POLICY) {
     const normalizedPrefix = normalizeRepoPath(prefix);
     return norm === normalizedPrefix || norm.startsWith(normalizedPrefix);
   });
+}
+
+/**
+ * Checks whether a repo file path is a unit/integration test file.
+ * @param {string} filePath
+ * @returns {boolean}
+ */
+export function isTestFilePath(filePath) {
+  const norm = normalizeRepoPath(filePath);
+  if (!norm) {
+    return false;
+  }
+  return (
+    norm.startsWith("test/") ||
+    norm.startsWith("tests/") ||
+    norm.includes(".test.") ||
+    norm.includes(".spec.")
+  );
+}
+
+/**
+ * Validates that a patch's touched files stay strictly inside policy bounds and assigned issue scope.
+ * @param {{ touchedFiles: string[], targetFilePath?: string, policy?: typeof DEFAULT_POLICY }} params
+ * @returns {{ ok: boolean, reason: string, touchedFiles: string[], violations: string[] }}
+ */
+export function validatePatchScope({ touchedFiles = [], targetFilePath = "", policy = DEFAULT_POLICY }) {
+  const effectivePolicy = policy ?? DEFAULT_POLICY;
+  const maxFiles = effectivePolicy.maxFilesPerPatch ?? DEFAULT_POLICY.maxFilesPerPatch;
+  const normalizedFiles = [...new Set(touchedFiles.map(normalizeRepoPath).filter(Boolean))];
+  const normalizedTarget = normalizeRepoPath(targetFilePath);
+  const violations = [];
+
+  if (normalizedFiles.length === 0) {
+    return {
+      ok: false,
+      reason: "Patch produced no file modifications",
+      touchedFiles: normalizedFiles,
+      violations: ["empty_diff"],
+    };
+  }
+
+  const protectedTouched = normalizedFiles.filter((file) => isProtectedPath(file, effectivePolicy));
+  if (protectedTouched.length > 0) {
+    violations.push(`protected_paths:${protectedTouched.join(",")}`);
+  }
+
+  if (normalizedFiles.length > maxFiles) {
+    violations.push(`max_files_exceeded:${normalizedFiles.length}>${maxFiles}`);
+  }
+
+  if (normalizedTarget) {
+    const outOfScope = normalizedFiles.filter(
+      (file) => file !== normalizedTarget && !isTestFilePath(file)
+    );
+    if (outOfScope.length > 0) {
+      violations.push(`scope_creep:${outOfScope.join(",")}`);
+    }
+  }
+
+  if (violations.length > 0) {
+    return {
+      ok: false,
+      reason: `Policy scope violation (${violations.join("; ")})`,
+      touchedFiles: normalizedFiles,
+      violations,
+    };
+  }
+
+  return {
+    ok: true,
+    reason: `Patch scope verified (${normalizedFiles.length}/${maxFiles} file(s): ${normalizedFiles.join(", ")})`,
+    touchedFiles: normalizedFiles,
+    violations: [],
+  };
 }
 
 /**

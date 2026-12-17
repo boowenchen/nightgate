@@ -17,11 +17,11 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*PRs Ready:* 0"
+          "text": "*PRs Ready:* 1"
         },
         {
           "type": "mrkdwn",
-          "text": "*Handbrake Escalations:* 1"
+          "text": "*Handbrake Escalations:* 0"
         },
         {
           "type": "mrkdwn",

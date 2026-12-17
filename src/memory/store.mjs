@@ -7,6 +7,18 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { FileMemoryStore } from "@future-agi/omega-memory";
 
+const QUARANTINE_STATUSES = new Set([
+  "DO_NOT_RETRY_TONIGHT",
+  "BLOCKED_FOR_HUMAN",
+  "PROMOTED",
+  "FAILED_ERROR",
+]);
+
+const TERMINAL_STATUSES = new Set([
+  ...QUARANTINE_STATUSES,
+  "REJECTED",
+]);
+
 export class NightGateMemoryStore {
   /**
    * @param {string} filePath
@@ -75,7 +87,7 @@ export class NightGateMemoryStore {
   /**
    * Retrieves all records and status history for a given issue key.
    * @param {string} issueKey
-   * @returns {Promise<{ attempts: number, quarantined: boolean, lastStatus: string | null, records: any[] }>}
+   * @returns {Promise<{ attempts: number, quarantined: boolean, processed: boolean, lastStatus: string | null, records: any[] }>}
    */
   async getIssueHistory(issueKey) {
     const allRecords = await this.store.list();
@@ -87,6 +99,7 @@ export class NightGateMemoryStore {
 
     let maxAttempts = 0;
     let quarantined = false;
+    let processed = false;
     let lastStatus = null;
 
     for (const rec of records) {
@@ -101,19 +114,18 @@ export class NightGateMemoryStore {
         maxAttempts = recAttempts;
       }
 
-      if (
-        status === "DO_NOT_RETRY_TONIGHT" ||
-        status === "BLOCKED_FOR_HUMAN" ||
-        status === "PROMOTED" ||
-        recAttempts >= 2
-      ) {
+      if (QUARANTINE_STATUSES.has(status) || recAttempts >= 2) {
         quarantined = true;
+      }
+      if (TERMINAL_STATUSES.has(status)) {
+        processed = true;
       }
     }
 
     return {
       attempts: maxAttempts,
       quarantined,
+      processed,
       lastStatus,
       records,
     };
@@ -128,10 +140,10 @@ export class NightGateMemoryStore {
   async shouldSkipIssue(issueKey, maxRetries = 2) {
     const history = await this.getIssueHistory(issueKey);
 
-    if (history.quarantined) {
+    if (history.quarantined || history.processed) {
       return {
         skip: true,
-        reason: `Issue ${issueKey} is quarantined (lastStatus: ${history.lastStatus}, attempts: ${history.attempts})`,
+        reason: `Issue ${issueKey} already processed/quarantined (lastStatus: ${history.lastStatus}, attempts: ${history.attempts})`,
       };
     }
 

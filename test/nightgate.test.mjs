@@ -555,3 +555,370 @@ test("classifyIssueRisk SECURITY_HOTSPOT and high-risk rules", () => {
     "Rule 'typescript:S2068' matches high-risk security rule 'S2068'"
   );
 });
+
+import { validatePatchScope, isTestFilePath } from "../src/config/policy.mjs";
+import { buildPatchContractPrompt } from "../src/workers/tirion-mechanic.mjs";
+import { waitForPullRequestQualityGate } from "../src/connectors/sonarqube.mjs";
+import {
+  inspectWorktreeScope,
+  ensureGitHubLabel,
+  createOrFindDraftPr,
+  promotePullRequest,
+  blockPullRequest,
+} from "../src/gate/sonar-gatekeeper.mjs";
+import {
+  isCheckpointTerminal,
+  loadIncompleteCheckpoint,
+  isIssueCompleted,
+} from "../src/workflow/shift-workflow.mjs";
+import { prioritizeCandidateIssues } from "../src/shift-runner.mjs";
+import { isPromotedLedgerEntry, collectTirionStats } from "../src/report/morning-report.mjs";
+
+test("validatePatchScope enforces protected paths, maxFilesPerPatch, and target file isolation", () => {
+  assert.equal(isTestFilePath("test/billing.test.ts"), true);
+  assert.equal(isTestFilePath("src/billing/tax-rates.ts"), false);
+  assert.equal(isTestFilePath(""), false);
+
+  const empty = validatePatchScope({ touchedFiles: [], targetFilePath: "src/billing/tax-rates.ts" });
+  assert.equal(empty.ok, false);
+
+  const okSingle = validatePatchScope({
+    touchedFiles: ["./src/billing/tax-rates.ts", "test/billing.test.ts"],
+    targetFilePath: "src/billing/tax-rates.ts",
+  });
+  assert.equal(okSingle.ok, true);
+
+  const protectedFail = validatePatchScope({
+    touchedFiles: ["src/billing/tax-rates.ts", "src/auth/jwt-middleware.ts"],
+    targetFilePath: "src/billing/tax-rates.ts",
+  });
+  assert.equal(protectedFail.ok, false);
+  assert.ok(protectedFail.reason.includes("protected_paths"));
+
+  const creepFail = validatePatchScope({
+    touchedFiles: ["src/billing/tax-rates.ts", "src/orders/order-validator.ts"],
+    targetFilePath: "src/billing/tax-rates.ts",
+  });
+  assert.equal(creepFail.ok, false);
+  assert.ok(creepFail.reason.includes("scope_creep"));
+
+  const maxFail = validatePatchScope({
+    touchedFiles: ["a.test.ts", "b.test.ts", "c.test.ts", "src/billing/tax-rates.ts"],
+    targetFilePath: "src/billing/tax-rates.ts",
+  });
+  assert.equal(maxFail.ok, false);
+  assert.ok(maxFail.reason.includes("max_files_exceeded"));
+});
+
+test("buildPatchContractPrompt and parseTirionEvidence extract real result.json usage and model steps", (t) => {
+  const tmpDir = join(tmpdir(), "test-tirion-metrics-" + Date.now());
+  t.after(() => rmSync(tmpDir, { recursive: true, force: true }));
+  mkdirSync(tmpDir, { recursive: true });
+
+  const prompt = buildPatchContractPrompt({
+    key: "RETRY-1",
+    filePath: "src/utils/retry-queue.ts",
+    line: 11,
+    rule: "typescript:S9383",
+    message: "Await promise",
+  });
+  assert.ok(prompt.includes("STRICT PATCH CONTRACT"));
+  assert.ok(prompt.includes("NIGHTGATE_SOAK_RUN=2"));
+
+  const resultPath = join(tmpDir, "RETRY-1.result.json");
+  writeFileSync(
+    resultPath,
+    JSON.stringify({
+      session_id: "sess-real-1",
+      effective_model: "gemini-3.6-flash",
+      model_steps: 12,
+      tools: { calls: 15 },
+      outcome: { status: "completed" },
+      usage: {
+        turn: {
+          input_tokens: 120000,
+          output_tokens: 1500,
+          cached_input_tokens: 90000,
+          reasoning_output_tokens: 50,
+        },
+      },
+    })
+  );
+
+  const jsonl = [
+    JSON.stringify({ type: "started" }),
+    JSON.stringify({ type: "started" }),
+    JSON.stringify({ type: "tool_call_started", data: { call_id: "t1", name: "read_file" } }),
+    JSON.stringify({
+      type: "completed",
+      data: {
+        effective_model: "gemini-3.6-flash",
+        cost: { input_tokens: 120000, output_tokens: 1500, cached_input_tokens: 90000 },
+      },
+    }),
+  ].join("\n");
+
+  const ev = parseTirionEvidence(jsonl, resultPath);
+  assert.equal(ev.sessionId, "sess-real-1");
+  assert.equal(ev.model, "gemini-3.6-flash");
+  assert.equal(ev.modelSteps, 12);
+  assert.equal(ev.toolCallCount, 15);
+  assert.equal(ev.inputTokens, 120000);
+  assert.equal(ev.outputTokens, 1500);
+  assert.equal(ev.cachedInputTokens, 90000);
+  assert.equal(ev.totalTokens, 121500);
+
+  // Also test JSONL-only completed.data.cost fallback when result.json is absent
+  const evNoResult = parseTirionEvidence(jsonl, null);
+  assert.equal(evNoResult.inputTokens, 120000);
+  assert.equal(evNoResult.modelSteps, 2);
+});
+
+test("waitForPullRequestQualityGate handles PR OK and FAILED CE tasks", async () => {
+  const origFetch = globalThis.fetch;
+  let mode = "ok";
+  globalThis.fetch = async (url) => {
+    if (url.includes("/api/ce/component")) {
+      return {
+        ok: true,
+        json: async () => ({
+          queue: [],
+          current: {
+            id: "ce-pr-1",
+            pullRequest: "7",
+            status: mode === "ok" ? "SUCCESS" : "FAILED",
+            submittedAt: new Date().toISOString(),
+          },
+        }),
+      };
+    }
+    if (url.includes("/api/ce/activity")) {
+      return { ok: true, json: async () => ({ tasks: [] }) };
+    }
+    if (url.includes("/api/qualitygates/project_status") && url.includes("pullRequest=7")) {
+      return { ok: true, json: async () => ({ projectStatus: { status: "OK", conditions: [] } }) };
+    }
+    return { ok: false, status: 404, statusText: "Not Found" };
+  };
+
+  try {
+    const okRes = await waitForPullRequestQualityGate({
+      projectKey: "pk",
+      token: "tok",
+      pullRequest: 7,
+      pollIntervalMs: 1,
+      timeoutMs: 1000,
+    });
+    assert.equal(okRes.ok, true);
+    assert.equal(okRes.pullRequest, "7");
+
+    mode = "failed";
+    const failRes = await waitForPullRequestQualityGate({
+      projectKey: "pk",
+      token: "tok",
+      pullRequest: 7,
+      pollIntervalMs: 1,
+      timeoutMs: 1000,
+    });
+    assert.equal(failRes.ok, false);
+    assert.equal(failRes.ceStatus, "FAILED");
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+
+test("inspectWorktreeScope and GitHub PR lifecycle helpers", async (t) => {
+  const tmpRepo = join(tmpdir(), "test-scope-repo-" + Date.now());
+  const tmpRun = join(tmpdir(), "test-scope-run-" + Date.now());
+  t.after(() => {
+    rmSync(tmpRepo, { recursive: true, force: true });
+    rmSync(tmpRun, { recursive: true, force: true });
+  });
+  mkdirSync(join(tmpRepo, "src", "billing"), { recursive: true });
+  mkdirSync(join(tmpRepo, "src", "auth"), { recursive: true });
+  mkdirSync(tmpRun, { recursive: true });
+
+  safeExecFileSync("git", ["init"], { cwd: tmpRepo });
+  safeExecFileSync("git", ["config", "user.name", "Tester"], { cwd: tmpRepo });
+  safeExecFileSync("git", ["config", "user.email", "tester@local"], { cwd: tmpRepo });
+  writeFileSync(join(tmpRepo, "src", "billing", "tax.ts"), "export const t = 1;\n");
+  writeFileSync(join(tmpRepo, "src", "auth", "jwt.ts"), "export const a = 1;\n");
+  safeExecFileSync("git", ["add", "."], { cwd: tmpRepo });
+  safeExecFileSync("git", ["commit", "-m", "init"], { cwd: tmpRepo });
+  const baseCommit = safeExecFileSync("git", ["rev-parse", "HEAD"], { cwd: tmpRepo, encoding: "utf8" }).trim();
+
+  // Valid scoped edit
+  writeFileSync(join(tmpRepo, "src", "billing", "tax.ts"), "export const t = 2;\n");
+  const okScope = inspectWorktreeScope({
+    worktreeDir: tmpRepo,
+    baseCommit,
+    targetFilePath: "src/billing/tax.ts",
+  });
+  assert.equal(okScope.ok, true);
+
+  // Scope creep into protected auth file
+  writeFileSync(join(tmpRepo, "src", "auth", "jwt.ts"), "export const a = 2;\n");
+  const badScope = inspectWorktreeScope({
+    worktreeDir: tmpRepo,
+    baseCommit,
+    targetFilePath: "src/billing/tax.ts",
+  });
+  assert.equal(badScope.ok, false);
+
+  // verifyPatchWithGate rejects when policyCheck fails without calling remote Sonar
+  const blockedGate = await verifyPatchWithGate({
+    runDir: tmpRun,
+    issueKey: "SCOPE-1",
+    worktreeDir: tmpRepo,
+    branchName: "nightgate/SCOPE-1",
+    soakRuns: 0,
+    policyCheck: badScope,
+  });
+  assert.equal(blockedGate.promoted, false);
+
+  // Mock gh CLI for PR creation, promotion, and blocking
+  const calls = [];
+  const mockExec = (bin, args) => {
+    calls.push([bin, ...args]);
+    if (args[0] === "pr" && args[1] === "list") return "[]";
+    if (args[0] === "pr" && args[1] === "create") return "https://github.com/boowenchen/nightgate-target-api/pull/42\n";
+    return "";
+  };
+
+  assert.equal(ensureGitHubLabel({ repoDir: tmpRepo, name: "nightgate-ready", execFn: mockExec }), true);
+
+  const created = createOrFindDraftPr({
+    repoDir: tmpRepo,
+    branchName: "nightgate/RETRY-1",
+    issue: { key: "RETRY-1", filePath: "src/utils/retry-queue.ts", line: 11, rule: "S9383", message: "Await" },
+    execFn: mockExec,
+  });
+  assert.equal(created.prNumber, 42);
+  assert.equal(created.created, true);
+
+  const existing = createOrFindDraftPr({
+    repoDir: tmpRepo,
+    branchName: "nightgate/RETRY-1",
+    issue: { key: "RETRY-1" },
+    execFn: () => JSON.stringify([{ number: 42, url: "https://github.com/boowenchen/nightgate-target-api/pull/42" }]),
+  });
+  assert.equal(existing.prNumber, 42);
+  assert.equal(existing.created, false);
+
+  assert.equal(
+    promotePullRequest({
+      repoDir: tmpRepo,
+      prNumber: 42,
+      issue: { key: "RETRY-1" },
+      branchName: "nightgate/RETRY-1",
+      ledgerEntry: { seq: 1, hash: "abc123" },
+      soakResult: { passed: 3, total: 3 },
+      sonarGateResult: { gateStatus: "OK", ceTaskId: "ce-1" },
+      execFn: mockExec,
+    }),
+    true
+  );
+
+  assert.equal(
+    blockPullRequest({
+      repoDir: tmpRepo,
+      prNumber: 42,
+      issue: { key: "RETRY-1" },
+      branchName: "nightgate/RETRY-1",
+      ledgerEntry: { seq: 2, hash: "def456" },
+      reason: "Policy violation",
+      execFn: mockExec,
+    }),
+    true
+  );
+  assert.equal(promotePullRequest({ repoDir: tmpRepo, prNumber: null, execFn: mockExec }), false);
+  assert.equal(blockPullRequest({ repoDir: tmpRepo, prNumber: null, execFn: mockExec }), false);
+  assert.ok(calls.some((c) => c.includes("ready")));
+  assert.ok(calls.some((c) => c.includes("nightgate-ready")));
+  assert.ok(calls.some((c) => c.includes("nightgate-blocked")));
+});
+
+test("terminal checkpoints, issue prioritization, multi-cycle skip, and morning report PR URLs", async (t) => {
+  const tmpRun = join(tmpdir(), "test-loop-fix-run-" + Date.now());
+  const tmpRepo = join(tmpdir(), "test-loop-fix-repo-" + Date.now());
+  t.after(() => {
+    rmSync(tmpRun, { recursive: true, force: true });
+    rmSync(tmpRepo, { recursive: true, force: true });
+  });
+  mkdirSync(join(tmpRun, "checkpoints"), { recursive: true });
+  mkdirSync(join(tmpRun, "tirion"), { recursive: true });
+  mkdirSync(tmpRepo, { recursive: true });
+  safeExecFileSync("git", ["init"], { cwd: tmpRepo });
+
+  // Terminal checkpoint (phase: "finished") must NOT be returned by loadIncompleteCheckpoint
+  assert.equal(isCheckpointTerminal({ phase: "finished" }), true);
+  assert.equal(isCheckpointTerminal({ phase: "running", nextNodeIds: ["step2"], completedNodeIds: ["start"] }), false);
+
+  writeFileSync(
+    join(tmpRun, "checkpoints", "DONE-1.checkpoint.json"),
+    JSON.stringify({ checkpoint: { phase: "finished", nextNodeIds: [], completedNodeIds: ["start", "final"] } })
+  );
+  assert.equal(loadIncompleteCheckpoint(tmpRun, "DONE-1"), null);
+  assert.equal(isIssueCompleted(tmpRun, "DONE-1"), true);
+
+  // Prioritization: protected first, retry-queue second, other bugs third, code smells last
+  const ordered = prioritizeCandidateIssues([
+    { key: "SMELL-1", filePath: "src/utils/currency.ts", type: "CODE_SMELL" },
+    { key: "BUG-1", filePath: "src/billing/tax-rates.ts", type: "BUG" },
+    { key: "RETRY-1", filePath: "src/utils/retry-queue.ts", type: "BUG" },
+    { key: "AUTH-1", filePath: "src/auth/jwt-middleware.ts", type: "VULNERABILITY" },
+  ]);
+  assert.deepEqual(
+    ordered.map((x) => x.key),
+    ["AUTH-1", "RETRY-1", "BUG-1", "SMELL-1"]
+  );
+
+  // Multi-cycle shift must NOT repeat an already-processed issue
+  const seen = [];
+  await runNightShift({
+    runDir: tmpRun,
+    repoDir: tmpRepo,
+    cycles: 2,
+    intervalMinutes: 0,
+    mode: "judge-sandbox",
+    candidateIssues: [
+      { key: "RETRY-1", filePath: "src/utils/retry-queue.ts", type: "BUG", rule: "S9383", message: "Await" },
+      { key: "BUG-2", filePath: "src/billing/tax-rates.ts", type: "BUG", rule: "S3923", message: "Dup branch" },
+    ],
+    workflowRunner: async ({ issue }) => {
+      seen.push(issue.key);
+      const promo = evaluateAndRecordPromotion({
+        runDir: tmpRun,
+        issueKey: issue.key,
+        branchName: `nightgate/${issue.key}`,
+        soakResult: { ok: true, passed: 3, total: 3, results: [] },
+        sonarGateResult: { ok: true, gateStatus: "OK" },
+        policyCheck: { ok: true, reason: "ok" },
+        prNumber: seen.length,
+        prUrl: `https://github.com/boowenchen/nightgate-target-api/pull/${seen.length}`,
+      });
+      return { verification: promo };
+    },
+  });
+  assert.deepEqual(seen, ["RETRY-1", "BUG-2"]);
+
+  // Verify morning report counts promoted entries (decision === "promote") and renders PR URL + real Tirion stats
+  writeFileSync(join(tmpRun, "tirion", "RETRY-1.jsonl"), JSON.stringify({ type: "started" }) + "\n");
+  writeFileSync(
+    join(tmpRun, "tirion", "RETRY-1.result.json"),
+    JSON.stringify({ model_steps: 4, tools: { calls: 5 }, usage: { turn: { input_tokens: 5000, output_tokens: 300, cached_input_tokens: 2000 } } })
+  );
+
+  const tStats = collectTirionStats(join(tmpRun, "tirion"));
+  assert.equal(tStats.totalTokens, 5300);
+  assert.equal(tStats.modelSteps, 4);
+  assert.equal(tStats.toolCalls, 5);
+
+  const report = generateMorningReport({ runDir: tmpRun });
+  assert.equal(report.stats.promotedCount, 2);
+  assert.ok(report.mdContent.includes("[#1](https://github.com/boowenchen/nightgate-target-api/pull/1)"));
+  assert.ok(report.htmlContent.includes("https://github.com/boowenchen/nightgate-target-api/pull/2"));
+  assert.ok(report.mdContent.includes("5,300 tokens"));
+  assert.equal(isPromotedLedgerEntry({ decision: { decision: "promote" } }), true);
+  assert.equal(isPromotedLedgerEntry({ decision: { decision: "reject" } }), false);
+});

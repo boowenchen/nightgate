@@ -4,14 +4,14 @@
  */
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { join, basename } from "node:path";
+import { join } from "node:path";
 import { safeExecFileSync } from "./utils/safe-exec.mjs";
 
 import { DEFAULT_POLICY, classifyIssueRisk } from "./config/policy.mjs";
 import { NightGateMemoryStore } from "./memory/store.mjs";
 import { checkVortexStatus, fetchOpenIssues, fetchSecurityHotspots } from "./connectors/sonarqube.mjs";
 import { runTestSoak, verifyLedgerFile, evaluateAndRecordPromotion } from "./gate/sonar-gatekeeper.mjs";
-import { runOrResumeIssueWorkflow, appendJsonLine } from "./workflow/shift-workflow.mjs";
+import { runOrResumeIssueWorkflow, isIssueCompleted, appendJsonLine } from "./workflow/shift-workflow.mjs";
 import { generateMorningReport } from "./report/morning-report.mjs";
 
 /**
@@ -34,11 +34,33 @@ function parseArgs() {
   return options;
 }
 
-/**
- * Sleep helper.
- */
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function getIssuePriorityRank(issue) {
+  const risk = classifyIssueRisk(issue);
+  if (risk.action === "BLOCKED_FOR_HUMAN") {
+    return 0;
+  }
+  const fp = String(issue?.filePath || "").toLowerCase();
+  const msg = String(issue?.message || "").toLowerCase();
+  if (fp.includes("retry-queue") || fp.includes("flak") || msg.includes("retry-queue")) {
+    return 1;
+  }
+  if (issue?.type === "BUG" || issue?.type === "VULNERABILITY") {
+    return 2;
+  }
+  return 3;
+}
+
+/**
+ * Sorts candidate issues so protected items quarantine immediately and flaky/retry-queue fixes run first.
+ * @param {object[]} issues
+ * @returns {object[]}
+ */
+export function prioritizeCandidateIssues(issues) {
+  return [...issues].sort((a, b) => getIssuePriorityRank(a) - getIssuePriorityRank(b));
 }
 
 function defaultCreatePr({ repoDir, pickedIssue }) {
@@ -49,6 +71,62 @@ function defaultCreatePr({ repoDir, pickedIssue }) {
     ["pr", "create", "--title", `fix(nightgate): repair issue ${pickedIssue.key}`, "--body", `Automated NightGate repair for ${pickedIssue.key}`, "--head", branchName],
     { cwd: repoDir, stdio: ["ignore", "pipe", "pipe"] }
   );
+}
+
+async function selectNextIssue({
+  candidateIssues,
+  memoryStore,
+  runDir,
+  epochId,
+  shiftJsonl,
+}) {
+  const ordered = prioritizeCandidateIssues(candidateIssues);
+
+  for (const iss of ordered) {
+    const issueKey = iss.key;
+    const skipCheck = await memoryStore.shouldSkipIssue(issueKey);
+    if (skipCheck.skip || isIssueCompleted(runDir, issueKey)) {
+      continue;
+    }
+
+    const risk = classifyIssueRisk(iss);
+    if (risk.action === "BLOCKED_FOR_HUMAN") {
+      evaluateAndRecordPromotion({
+        runDir,
+        issueKey,
+        branchName: "quarantined/no-branch",
+        producerId: "nightgate-planner",
+        soakResult: { ok: true, passed: 0, total: 0 },
+        sonarGateResult: { ok: false, gateStatus: "BLOCKED_POLICY" },
+        policyCheck: { ok: false, reason: risk.reason },
+        filePath: iss.filePath ?? null,
+      });
+
+      const escPath = join(runDir, "escalations", `${issueKey}.md`);
+      const escContent = `# 🚨 NightGate Escalation: Issue ${issueKey}\n\n**Reason:** ${risk.reason}\n**File:** ${iss.filePath}\n**Line:** ${iss.line}\n`;
+      writeFileSync(escPath, escContent, "utf8");
+
+      await memoryStore.recordIssueOutcome({
+        issueKey,
+        status: "BLOCKED_FOR_HUMAN",
+        attempts: 1,
+        reason: risk.reason,
+        cycleId: epochId,
+      });
+
+      appendJsonLine(shiftJsonl, {
+        ts: new Date().toISOString(),
+        event: "issue_quarantined_high_risk",
+        issueKey,
+        reason: risk.reason,
+      });
+      continue;
+    }
+
+    return iss;
+  }
+
+  return null;
 }
 
 /**
@@ -65,8 +143,8 @@ export async function runNightShift(customOptions = {}) {
   const projectKey = opts.projectKey || process.env.NIGHTGATE_TARGET_PROJECT || "boowenchen_nightgate-target-api";
   const sonarToken = opts.sonarToken || process.env.SONAR_TOKEN || "";
   const cyclesCount = opts.cycles || Number(process.env.NIGHTGATE_CYCLES || DEFAULT_POLICY.cycleCount);
-  const intervalMinutes = opts.intervalMinutes || Number(process.env.NIGHTGATE_INTERVAL_MINUTES || 30);
-  const runDir = opts.runDir || process.env.NIGHTGATE_RUN_DIR || join(process.cwd(), "runs", "2026-12-17-nightshift-01");
+  const intervalMinutes = opts.intervalMinutes ?? Number(process.env.NIGHTGATE_INTERVAL_MINUTES || 30);
+  const runDir = opts.runDir || process.env.NIGHTGATE_RUN_DIR || join(process.cwd(), "runs", "2026-12-17-nightshift-02");
   const mode = opts.mode || process.env.NIGHTGATE_MODE || "live";
 
   mkdirSync(runDir, { recursive: true });
@@ -77,7 +155,6 @@ export async function runNightShift(customOptions = {}) {
   const schedulePath = join(runDir, "state", "shift.schedule.json");
   const memoryStore = new NightGateMemoryStore(join(runDir, "memory.json"));
 
-  // Load or initialize shift schedule
   let schedule = {
     startedAt: new Date().toISOString(),
     completedEpochs: [],
@@ -86,8 +163,7 @@ export async function runNightShift(customOptions = {}) {
 
   if (existsSync(schedulePath)) {
     try {
-      const raw = readFileSync(schedulePath, "utf8");
-      schedule = JSON.parse(raw);
+      schedule = JSON.parse(readFileSync(schedulePath, "utf8"));
     } catch {
       // Use initial schedule
     }
@@ -103,7 +179,6 @@ export async function runNightShift(customOptions = {}) {
     pid: process.pid,
   });
 
-  // Handle SIGINT/SIGTERM gracefully
   const cleanup = () => {
     appendJsonLine(shiftJsonl, {
       ts: new Date().toISOString(),
@@ -115,19 +190,16 @@ export async function runNightShift(customOptions = {}) {
   process.on("SIGTERM", cleanup);
   process.on("SIGINT", cleanup);
 
-  // Initial baseline inspection
   if (sonarToken && mode === "live") {
     try {
-      await checkVortexStatus({ projectKey, token: sonarToken });
+      checkVortexStatus({ cwd: repoDir });
     } catch {
       // Continue safely if Vortex status fails
     }
   }
 
-  // Initial 3x baseline soak
   runTestSoak({ worktreeDir: repoDir, runs: 3 });
 
-  // Cycle loop
   for (let cycleIdx = 1; cycleIdx <= cyclesCount; cycleIdx += 1) {
     const epochId = `cycle-${String(cycleIdx).padStart(2, "0")}`;
 
@@ -157,58 +229,18 @@ export async function runNightShift(customOptions = {}) {
         liveIssues = await fetchOpenIssues({ projectKey, token: sonarToken });
         hotspots = await fetchSecurityHotspots({ projectKey, token: sonarToken });
       } catch {
-        // Fallback
+        // Fallback to empty issue list
       }
     }
 
     const allCandidateIssues = [...liveIssues, ...hotspots.map((h) => ({ ...h, type: "SECURITY_HOTSPOT" }))];
-
-    // Pick 1 issue to repair in this cycle
-    let pickedIssue = null;
-    for (const iss of allCandidateIssues) {
-      const issueKey = iss.key;
-      const history = await memoryStore.getIssueHistory(issueKey);
-      if (history.quarantined || history.lastStatus === "BLOCKED_FOR_HUMAN" || history.lastStatus === "PROMOTED") {
-        continue;
-      }
-
-      const risk = classifyIssueRisk(iss);
-      if (risk.action === "BLOCKED_FOR_HUMAN") {
-        // Quarantine & Escalate protected/high-risk issues immediately without stalling shift!
-        evaluateAndRecordPromotion({
-          runDir,
-          issueKey,
-          branchName: "quarantined/no-branch",
-          producerId: "nightgate-planner",
-          soakResult: { ok: true, passed: 0, total: 0 },
-          sonarGateResult: { ok: false, gateStatus: "BLOCKED_POLICY" },
-          policyCheck: { ok: false, reason: risk.reason },
-        });
-
-        const escPath = join(runDir, "escalations", `${issueKey}.md`);
-        const escContent = `# 🚨 NightGate Escalation: Issue ${issueKey}\n\n**Reason:** ${risk.reason}\n**File:** ${iss.filePath}\n**Line:** ${iss.line}\n`;
-        writeFileSync(escPath, escContent, "utf8");
-
-        await memoryStore.recordIssueOutcome({
-          issueKey,
-          status: "BLOCKED_FOR_HUMAN",
-          attempts: 1,
-          reason: risk.reason,
-          cycleId: epochId,
-        });
-
-        appendJsonLine(shiftJsonl, {
-          ts: new Date().toISOString(),
-          event: "issue_quarantined_high_risk",
-          issueKey,
-          reason: risk.reason,
-        });
-        continue;
-      }
-
-      pickedIssue = iss;
-      break;
-    }
+    const pickedIssue = await selectNextIssue({
+      candidateIssues: allCandidateIssues,
+      memoryStore,
+      runDir,
+      epochId,
+      shiftJsonl,
+    });
 
     if (pickedIssue) {
       try {
@@ -249,11 +281,11 @@ export async function runNightShift(customOptions = {}) {
           });
         }
 
-        if (result.verification?.promoted && mode === "live") {
+        if (result.verification?.promoted && mode === "live" && (opts.createPr || !result.verification?.prUrl)) {
           try {
             createPr({ repoDir, pickedIssue, result });
           } catch {
-            // PR creation optional if PR exists
+            // PR creation optional if PR already exists
           }
         }
       } catch (err) {
@@ -268,14 +300,13 @@ export async function runNightShift(customOptions = {}) {
 
         await memoryStore.recordIssueOutcome({
           issueKey: pickedIssue.key,
-          status: "FAILED_ERROR",
+          status: "DO_NOT_RETRY_TONIGHT",
           attempts: 1,
           reason: errorMsg,
           cycleId: epochId,
         });
       }
     } else {
-      // Verification work in cycles where all candidate issues are already processed
       const soakRes = runTestSoak({ worktreeDir: repoDir, runs: 3 });
       appendJsonLine(shiftJsonl, {
         ts: new Date().toISOString(),
@@ -293,19 +324,16 @@ export async function runNightShift(customOptions = {}) {
       });
     }
 
-    // Mark epoch as completed in shift.schedule.json
     schedule.completedEpochs.push(epochId);
     schedule.lastUpdatedAt = new Date().toISOString();
     writeFileSync(schedulePath, JSON.stringify(schedule, null, 2), "utf8");
 
-    // Generate morning report after every cycle
     generateMorningReport({ runDir, shiftMeta: schedule });
 
     if (opts.once || cycleIdx === cyclesCount) {
       break;
     }
 
-    // Interval sleep if specified
     if (intervalMinutes > 0 && mode === "live") {
       await sleep(intervalMinutes * 60 * 1000);
     }
@@ -320,7 +348,6 @@ export async function runNightShift(customOptions = {}) {
   return schedule;
 }
 
-// CLI execution if run directly
 if (process.argv[1] && process.argv[1].endsWith("shift-runner.mjs")) {
   runNightShift().catch((err) => {
     console.error("Shift runner failed:", err);

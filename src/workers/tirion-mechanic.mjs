@@ -3,9 +3,11 @@
  * Production ESM module. SonarQube compliant.
  */
 
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { resolveSafeBinary } from "../utils/safe-exec.mjs";
+import { DEFAULT_POLICY } from "../config/policy.mjs";
 import {
   CommandSubagentRunner,
   SubagentSupervisor,
@@ -14,6 +16,39 @@ import {
   createShellSubagentProfile,
   InMemoryTraceSink,
 } from "@future-agi/omega-core";
+
+/**
+ * Builds a strict, scope-locked Patch Contract prompt for Tirion Mechanic.
+ * @param {object} issue
+ * @param {typeof DEFAULT_POLICY} [policy=DEFAULT_POLICY]
+ * @returns {string}
+ */
+export function buildPatchContractPrompt(issue, policy = DEFAULT_POLICY) {
+  const effectivePolicy = policy ?? DEFAULT_POLICY;
+  const maxFiles = effectivePolicy.maxFilesPerPatch ?? DEFAULT_POLICY.maxFilesPerPatch;
+  const protectedPaths = (effectivePolicy.protectedPaths ?? DEFAULT_POLICY.protectedPaths).join(", ");
+  const filePath = issue?.filePath || "unknown";
+  const retryHint = filePath.includes("retry-queue")
+    ? "\n- Determinism requirement: Ensure async job promises are properly awaited so the queue never races or times out under timing jitter (verify with NIGHTGATE_SOAK_RUN=2 npm test)."
+    : "";
+
+  return [
+    "You are NightGate's autonomous Tirion Mechanic repairing ONE specific SonarQube issue.",
+    "",
+    `Issue Key: ${issue?.key || "unknown"}`,
+    `Target File: ${filePath}`,
+    `Line: ${issue?.line ?? "N/A"}`,
+    `Rule: ${issue?.rule || "unknown"}`,
+    `Message: ${issue?.message || "Fix reported issue"}`,
+    "",
+    "STRICT PATCH CONTRACT (VIOLATION CAUSES AUTOMATIC GATE REJECTION):",
+    `- Edit ONLY the assigned target file: ${filePath} (and optionally its matching unit test file if needed).`,
+    `- NEVER modify any protected path (${protectedPaths}).`,
+    `- NEVER edit unrelated files or attempt to fix other issues outside ${filePath}.`,
+    `- Total modified files MUST stay <= ${maxFiles}.`,
+    `- Keep the diff minimal, clean, SonarQube-compliant, and run \`npm test\` before finishing.${retryHint}`,
+  ].join("\n");
+}
 
 /**
  * Creates subagent profile configured for headless tirion worker.
@@ -63,13 +98,33 @@ export function createTirionWorkerProfile({
   });
 }
 
-/**
- * Safely parses line-by-line JSONL events and optional result JSON file evidence.
- */
-export function parseTirionEvidence(jsonlText, resultJsonPath = null) {
+function readResultJsonSafe(resultJsonPath) {
+  if (!resultJsonPath || !existsSync(resultJsonPath)) {
+    return null;
+  }
+  try {
+    return JSON.parse(readFileSync(resultJsonPath, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function extractUsageFields(obj) {
+  if (!obj || typeof obj !== "object") {
+    return { input: 0, output: 0, cached: 0, reasoning: 0, usdMicros: 0 };
+  }
+  return {
+    input: Number(obj.input_tokens ?? obj.prompt_tokens ?? 0) || 0,
+    output: Number(obj.output_tokens ?? obj.completion_tokens ?? 0) || 0,
+    cached: Number(obj.cached_input_tokens ?? obj.cached_tokens ?? 0) || 0,
+    reasoning: Number(obj.reasoning_output_tokens ?? 0) || 0,
+    usdMicros: Number(obj.estimated_usd_micros ?? obj.usd_micros ?? 0) || 0,
+  };
+}
+
+function parseJsonlEvents(jsonlText) {
   const events = [];
-  const lines = (jsonlText || "").split("\n");
-  for (const line of lines) {
+  for (const line of (jsonlText || "").split("\n")) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     try {
@@ -78,29 +133,47 @@ export function parseTirionEvidence(jsonlText, resultJsonPath = null) {
       // Ignore unparseable lines cleanly
     }
   }
+  return events;
+}
 
-  let sessionId = null;
-  let model = null;
-  let outcomeStatus = null;
-  let inputTokens = 0;
-  let outputTokens = 0;
-  let cachedInputTokens = 0;
-  let estimatedUsdMicros = 0;
+function resolveAuthoritativeUsage(resultDoc, summaryUsage, incremental) {
+  const resultUsageObj = resultDoc?.usage?.session || resultDoc?.usage?.turn || resultDoc?.usage || null;
+  const resultUsage = extractUsageFields(resultUsageObj);
+  if (resultUsage.input > 0 || resultUsage.output > 0) {
+    return resultUsage;
+  }
+  return summaryUsage || incremental;
+}
+
+/**
+ * Safely parses line-by-line JSONL events and optional result JSON file evidence.
+ */
+export function parseTirionEvidence(jsonlText, resultJsonPath = null) {
+  const events = parseJsonlEvents(jsonlText);
+  const resultDoc = readResultJsonSafe(resultJsonPath);
+
+  let sessionId = resultDoc?.session_id ?? null;
+  let model = resultDoc?.effective_model ?? resultDoc?.configured_model ?? null;
+  let outcomeStatus = resultDoc?.outcome?.status ?? resultDoc?.status ?? null;
+  const resultModelSteps = Number(resultDoc?.model_steps) || 0;
+  let startedCount = 0;
+
+  const incremental = { input: 0, output: 0, cached: 0, reasoning: 0, usdMicros: 0 };
+  let summaryUsage = null;
   const toolCalls = [];
   const vortexFindings = [];
   const vortexWarnings = [];
 
   for (const ev of events) {
-    if (ev.session_id && !sessionId) {
-      sessionId = ev.session_id;
-    }
-    if (ev.model && !model) {
-      model = ev.model;
-    }
+    if (ev.session_id && !sessionId) sessionId = ev.session_id;
+    if (ev.model && !model) model = ev.model;
+    if (ev.data?.effective_model && !model) model = ev.data.effective_model;
     if (ev.type === "pricing_status" && ev.data?.status?.model && !model) {
       model = ev.data.status.model;
     }
-
+    if (ev.type === "started") {
+      startedCount += 1;
+    }
     if (ev.type === "tool_call_started" && ev.data) {
       toolCalls.push({
         id: ev.data.call_id ?? null,
@@ -108,20 +181,21 @@ export function parseTirionEvidence(jsonlText, resultJsonPath = null) {
         arguments: ev.data.arguments ?? {},
       });
     }
+    if (ev.type === "vortex_finding" && ev.data) vortexFindings.push(ev.data);
+    if (ev.type === "vortex_warning" && ev.data) vortexWarnings.push(ev.data);
 
-    if (ev.type === "vortex_finding" && ev.data) {
-      vortexFindings.push(ev.data);
-    }
-    if (ev.type === "vortex_warning" && ev.data) {
-      vortexWarnings.push(ev.data);
-    }
-
-    if (ev.type === "usage" || ev.type === "token_usage" || ev.type === "completed") {
-      const u = ev.data || ev.usage || ev.data?.cost || {};
-      inputTokens += Number(u.input_tokens || u.prompt_tokens || 0);
-      outputTokens += Number(u.output_tokens || u.completion_tokens || 0);
-      cachedInputTokens += Number(u.cached_input_tokens || u.cached_tokens || 0);
-      estimatedUsdMicros += Number(u.estimated_usd_micros || u.usd_micros || 0);
+    if (ev.type === "usage" || ev.type === "token_usage") {
+      const u = extractUsageFields(ev.usage || ev.data?.cost || ev.data);
+      incremental.input += u.input;
+      incremental.output += u.output;
+      incremental.cached += u.cached;
+      incremental.reasoning += u.reasoning;
+      incremental.usdMicros += u.usdMicros;
+    } else if (ev.type === "completed" || ev.type === "session_usage") {
+      const u = extractUsageFields(ev.data?.cost || ev.usage || ev.data);
+      if (u.input > 0 || u.output > 0 || u.usdMicros > 0) {
+        summaryUsage = u;
+      }
     }
 
     if (ev.type === "outcome" || ev.type === "result" || ev.type === "run_outcome" || ev.outcome) {
@@ -129,14 +203,20 @@ export function parseTirionEvidence(jsonlText, resultJsonPath = null) {
     }
   }
 
+  const authoritative = resolveAuthoritativeUsage(resultDoc, summaryUsage, incremental);
+
   return {
     sessionId,
     model,
     outcomeStatus,
-    inputTokens,
-    outputTokens,
-    cachedInputTokens,
-    estimatedUsdMicros,
+    modelSteps: Math.max(resultModelSteps, startedCount),
+    toolCallCount: Math.max(toolCalls.length, Number(resultDoc?.tools?.calls) || 0),
+    inputTokens: authoritative.input,
+    outputTokens: authoritative.output,
+    cachedInputTokens: authoritative.cached,
+    reasoningOutputTokens: authoritative.reasoning,
+    totalTokens: authoritative.input + authoritative.output,
+    estimatedUsdMicros: authoritative.usdMicros,
     toolCalls,
     vortexFindings,
     vortexWarnings,
@@ -191,7 +271,7 @@ export async function runTirionMechanic({
           const fixed = content.replace('a + b; // fixable bug fixture', 'a + b;');
           writeFileSync(calcPath, fixed, 'utf8');
         }
-        const res = { status: "completed", result: "mock patch applied" };
+        const res = { status: "completed", result: "mock patch applied", model_steps: 1, usage: { turn: { input_tokens: 120, output_tokens: 45, cached_input_tokens: 0 } } };
         if (resultFile) writeFileSync(resultFile, JSON.stringify(res));
         console.log(JSON.stringify({ type: "outcome", status: "completed", session_id: "judge-mock-session" }));
       `;

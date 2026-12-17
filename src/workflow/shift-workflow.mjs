@@ -24,8 +24,16 @@ import {
 
 import { classifyIssueRisk } from "../config/policy.mjs";
 import { NightGateMemoryStore } from "../memory/store.mjs";
-import { runTirionMechanic } from "../workers/tirion-mechanic.mjs";
-import { verifyPatchWithGate, evaluateAndRecordPromotion } from "../gate/sonar-gatekeeper.mjs";
+import { buildPatchContractPrompt, runTirionMechanic } from "../workers/tirion-mechanic.mjs";
+import {
+  runTestSoak,
+  inspectWorktreeScope,
+  createOrFindDraftPr,
+  promotePullRequest,
+  blockPullRequest,
+  verifyPatchWithGate,
+  evaluateAndRecordPromotion,
+} from "../gate/sonar-gatekeeper.mjs";
 
 /**
  * Appends a JSON-serializable object as a single line to a file.
@@ -40,6 +48,24 @@ export function appendJsonLine(filePath, obj) {
   }
   const line = JSON.stringify(obj) + "\n";
   writeFileSync(filePath, line, { flag: "a", encoding: "utf8" });
+}
+
+/**
+ * Returns true if an Omega workflow checkpoint has reached a terminal state.
+ * @param {any} cp
+ * @returns {boolean}
+ */
+export function isCheckpointTerminal(cp) {
+  if (!cp || typeof cp !== "object") {
+    return false;
+  }
+  if (cp.phase === "completed" || cp.phase === "finished" || cp.phase === "failed") {
+    return true;
+  }
+  if (Array.isArray(cp.nextNodeIds) && cp.nextNodeIds.length === 0) {
+    return true;
+  }
+  return Array.isArray(cp.completedNodeIds) && cp.completedNodeIds.includes("final");
 }
 
 /**
@@ -82,7 +108,7 @@ export function createAtomicCheckpointSaver(runDir, issueKey) {
 }
 
 /**
- * Loads an incomplete checkpoint for an issue if it exists and phase !== "completed".
+ * Loads an incomplete checkpoint for an issue if it exists and is not terminal.
  * @param {string} runDir
  * @param {string} issueKey
  * @returns {object | null}
@@ -96,13 +122,56 @@ export function loadIncompleteCheckpoint(runDir, issueKey) {
     const raw = readFileSync(cpPath, "utf8");
     const parsed = JSON.parse(raw);
     const cp = parsed?.checkpoint;
-    if (cp && cp.phase !== "completed") {
+    if (cp && !isCheckpointTerminal(cp)) {
       return parsed;
     }
   } catch {
     // Return null if invalid JSON
   }
   return null;
+}
+
+/**
+ * Checks whether an issue already has a completed checkpoint or promotion ledger entry in runDir.
+ * @param {string} runDir
+ * @param {string} issueKey
+ * @returns {boolean}
+ */
+export function isIssueCompleted(runDir, issueKey) {
+  const cpPath = join(runDir, "checkpoints", `${issueKey}.checkpoint.json`);
+  if (existsSync(cpPath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(cpPath, "utf8"));
+      if (isCheckpointTerminal(parsed?.checkpoint)) {
+        return true;
+      }
+    } catch {
+      // Ignore unreadable checkpoint
+    }
+  }
+
+  const promotionsPath = join(runDir, "promotions.jsonl");
+  if (existsSync(promotionsPath)) {
+    try {
+      const lines = readFileSync(promotionsPath, "utf8").split("\n").filter((l) => l.trim());
+      for (const line of lines) {
+        const entry = JSON.parse(line);
+        const entryId =
+          entry.decision?.subject?.id ??
+          entry.subject?.id ??
+          entry.decision?.metadata?.issueKey ??
+          entry.metadata?.issueKey ??
+          entry.issueKey;
+        if (entryId === issueKey) {
+          return true;
+        }
+      }
+    } catch {
+      // Ignore unreadable promotions file
+    }
+  }
+
+  return false;
 }
 
 function saveStepContext(runDir, issueKey, data) {
@@ -136,9 +205,6 @@ function loadStepContext(runDir, issueKey) {
   return {};
 }
 
-/**
- * Helper to record tool effect for pull-the-plug & idempotency proof.
- */
 function recordEffect(runDir, issueKey, stepName) {
   const effectsPath = join(runDir, "effects.jsonl");
   appendJsonLine(effectsPath, {
@@ -148,6 +214,158 @@ function recordEffect(runDir, issueKey, stepName) {
     effect: stepName,
     pid: process.pid,
   });
+}
+
+function resolveGitHead(cwd) {
+  try {
+    return safeExecFileSync("git", ["rev-parse", "HEAD"], {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function resolveBaseStartRef(repoDir, mode) {
+  if (mode === "live") {
+    try {
+      safeExecFileSync("git", ["fetch", "origin", "main"], {
+        cwd: repoDir,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      safeExecFileSync("git", ["rev-parse", "--verify", "origin/main"], {
+        cwd: repoDir,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      return "origin/main";
+    } catch {
+      return "HEAD";
+    }
+  }
+  return "HEAD";
+}
+
+function resolveFailureReason({ policyCheck, soakResult, sonarGateResult }) {
+  if (!policyCheck.ok) {
+    return policyCheck.reason;
+  }
+  if (!soakResult.ok) {
+    return `Failed local 3x test soak (${soakResult.passed}/${soakResult.total})`;
+  }
+  return `Failed SonarCloud PR Quality Gate (${sonarGateResult?.gateStatus || "ERROR"})`;
+}
+
+function setupDraftPrForLiveMode({ mode, policyCheck, soakResult, worktreeDir, branchName, issue }) {
+  if (mode !== "live" || !policyCheck.ok || !soakResult.ok) {
+    return { prNumber: null, prUrl: null, minSubmittedAt: null, prSetupError: null };
+  }
+  const minSubmittedAt = new Date(Date.now() - 5000).toISOString();
+  try {
+    safeExecFileSync("git", ["push", "-u", "origin", branchName, "--force-with-lease"], {
+      cwd: worktreeDir,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const prInfo = createOrFindDraftPr({
+      repoDir: worktreeDir,
+      branchName,
+      issue,
+    });
+    return {
+      prNumber: prInfo.prNumber,
+      prUrl: prInfo.prUrl,
+      minSubmittedAt,
+      prSetupError: null,
+    };
+  } catch (err) {
+    return {
+      prNumber: null,
+      prUrl: null,
+      minSubmittedAt,
+      prSetupError: err?.message || String(err),
+    };
+  }
+}
+
+function resolveMockGateOverride(mode, prSetupError) {
+  if (mode === "judge-sandbox") {
+    return { ok: true, gateStatus: "OK", ceTaskId: "judge-sandbox-ce", ceStatus: "SUCCESS", conditions: [] };
+  }
+  if (prSetupError) {
+    return { ok: false, gateStatus: "PR_ERROR", error: prSetupError };
+  }
+  return null;
+}
+
+function syncGitHubPrOutcome({ mode, prNumber, worktreeDir, issue, branchName, result, soakResult, policyCheck }) {
+  if (mode !== "live" || !prNumber) {
+    return;
+  }
+  try {
+    if (result.promoted) {
+      promotePullRequest({
+        repoDir: worktreeDir,
+        prNumber,
+        issue,
+        branchName,
+        ledgerEntry: result.entry,
+        soakResult,
+        sonarGateResult: result.sonarGateResult,
+      });
+    } else {
+      const reason = resolveFailureReason({
+        policyCheck,
+        soakResult,
+        sonarGateResult: result.sonarGateResult,
+      });
+      blockPullRequest({
+        repoDir: worktreeDir,
+        prNumber,
+        issue,
+        branchName,
+        ledgerEntry: result.entry,
+        reason,
+      });
+    }
+  } catch {
+    // Do not fail ledger persistence if GitHub PR edit/comment fails
+  }
+}
+
+function resolveLatestPromotionFromLedger(runDir, issueKey) {
+  const promotionsPath = join(runDir, "promotions.jsonl");
+  if (!existsSync(promotionsPath)) {
+    return null;
+  }
+  try {
+    const raw = readFileSync(promotionsPath, "utf8");
+    const lines = raw.split("\n").filter((l) => l.trim());
+    for (let i = lines.length - 1; i >= 0; i -= 1) {
+      const entry = JSON.parse(lines[i]);
+      const entryId =
+        entry.decision?.subject?.id ??
+        entry.subject?.id ??
+        entry.decision?.metadata?.issueKey ??
+        entry.metadata?.issueKey ??
+        entry.issueKey;
+      if (entryId === issueKey) {
+        const rawDecision = entry.decision?.decision ?? entry.decision?.outcome ?? entry.outcome;
+        const promoted = rawDecision === "promote" || rawDecision === "PROMOTED";
+        const meta = entry.decision?.metadata || entry.metadata || {};
+        return {
+          promoted,
+          decision: entry.decision || entry,
+          prNumber: meta.prNumber ?? null,
+          prUrl: meta.prUrl ?? null,
+          ...entry,
+        };
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 /**
@@ -263,33 +481,35 @@ export function buildIssueWorkflow({
         mkdirSync(dirname(worktreeDir), { recursive: true });
 
         if (existsSync(worktreeDir)) {
-          const res = { branchName, worktreeDir, alreadyExists: true };
-          saveStepContext(runDir, issueKey, { branchName, worktreeDir });
+          const baseCommit = persisted.baseCommit || resolveGitHead(worktreeDir);
+          const res = { branchName, worktreeDir, baseCommit, alreadyExists: true };
+          saveStepContext(runDir, issueKey, { branchName, worktreeDir, baseCommit });
           return res;
         }
 
+        const startRef = resolveBaseStartRef(repoDir, mode);
         try {
-          safeExecFileSync("git", ["worktree", "add", "-b", branchName, worktreeDir, "HEAD"], {
+          safeExecFileSync("git", ["worktree", "add", "-b", branchName, worktreeDir, startRef], {
             cwd: repoDir,
             stdio: ["ignore", "pipe", "pipe"],
           });
         } catch {
-          // If branch already exists, checkout branch into worktree
           try {
             safeExecFileSync("git", ["worktree", "add", worktreeDir, branchName], {
               cwd: repoDir,
               stdio: ["ignore", "pipe", "pipe"],
             });
           } catch {
-            // Fallback: use repoDir if git worktree fails in test env
-            const res = { branchName, worktreeDir: repoDir, fallback: true };
-            saveStepContext(runDir, issueKey, { branchName, worktreeDir: repoDir });
+            const baseCommit = resolveGitHead(repoDir);
+            const res = { branchName, worktreeDir: repoDir, baseCommit, fallback: true };
+            saveStepContext(runDir, issueKey, { branchName, worktreeDir: repoDir, baseCommit });
             return res;
           }
         }
 
-        const res = { branchName, worktreeDir };
-        saveStepContext(runDir, issueKey, { branchName, worktreeDir });
+        const baseCommit = resolveGitHead(worktreeDir);
+        const res = { branchName, worktreeDir, baseCommit };
+        saveStepContext(runDir, issueKey, { branchName, worktreeDir, baseCommit });
         return res;
       },
     })
@@ -300,7 +520,7 @@ export function buildIssueWorkflow({
     tool({
       id: "invoke_tirion_mechanic",
       name: "invoke_tirion_mechanic",
-      description: "Runs Tirion coding worker subagent to patch the issue",
+      description: "Runs Tirion coding worker subagent with strict patch scope contract",
       inputSchema: { type: "object", additionalProperties: true },
       async execute(input) {
         const issueKey = input.issueKey || input.issue?.key || "unknown-issue";
@@ -320,13 +540,7 @@ export function buildIssueWorkflow({
           return { skipped: true, reason: "BLOCKED_FOR_HUMAN" };
         }
 
-        const promptText = `
-You are fixing SonarQube issue ${issueKey} in ${issue.filePath} line ${issue.line}.
-Rule: ${issue.rule}
-Message: ${issue.message}
-
-Please inspect the code and make minimal, clean, production-grade fixes.
-        `.trim();
+        const promptText = buildPatchContractPrompt(issue);
 
         const workerResult = await runTirionMechanic({
           runDir,
@@ -337,7 +551,6 @@ Please inspect the code and make minimal, clean, production-grade fixes.
           mode,
         });
 
-        // Commit changes in worktree if any
         let committed = false;
         try {
           const status = safeExecFileSync("git", ["status", "--porcelain"], { cwd: worktreeDir, encoding: "utf8" });
@@ -345,17 +558,12 @@ Please inspect the code and make minimal, clean, production-grade fixes.
             safeExecFileSync("git", ["add", "-A"], { cwd: worktreeDir });
             safeExecFileSync("git", ["commit", "-m", `fix(nightgate): repair SonarQube issue ${issueKey}`], { cwd: worktreeDir });
             committed = true;
-            if (mode === "live") {
-              try {
-                safeExecFileSync("git", ["push", "-u", "origin", branchName], { cwd: worktreeDir });
-              } catch {
-                // Ignore push errors in local sandbox
-              }
-            }
           }
         } catch {
-          // Ignore git errors
+          // Ignore git errors in non-git unit test sandboxes
         }
+
+        saveStepContext(runDir, issueKey, { committed });
 
         return {
           workerResult,
@@ -372,7 +580,7 @@ Please inspect the code and make minimal, clean, production-grade fixes.
     tool({
       id: "verify_tests_and_sonar_gate",
       name: "verify_tests_and_sonar_gate",
-      description: "Runs test soak, checks SonarQube quality gate, and evaluates promotion ledger",
+      description: "Enforces patch scope policy, runs 3x soak, opens Draft PR for SonarCloud PR gate, and records promotion ledger",
       inputSchema: { type: "object", additionalProperties: true },
       async execute(input) {
         const issueKey = input.issueKey || input.issue?.key || "unknown-issue";
@@ -383,6 +591,7 @@ Please inspect the code and make minimal, clean, production-grade fixes.
         const risk = input.fetch_issue_context?.risk || persisted.risk || classifyIssueRisk(issue);
         const worktreeDir = input.prepare_worktree?.worktreeDir || persisted.worktreeDir || repoDir;
         const branchName = input.prepare_worktree?.branchName || persisted.branchName || `nightgate/${issueKey}`;
+        const baseCommit = input.prepare_worktree?.baseCommit || persisted.baseCommit || null;
 
         if (risk.action === "BLOCKED_FOR_HUMAN") {
           const result = evaluateAndRecordPromotion({
@@ -392,6 +601,7 @@ Please inspect the code and make minimal, clean, production-grade fixes.
             soakResult: { ok: false, passed: 0, total: 3, results: [] },
             sonarGateResult: { ok: false, gateStatus: "BLOCKED" },
             policyCheck: { ok: false, reason: risk.reason },
+            filePath: issue.filePath ?? null,
           });
 
           await memoryStore.recordIssueOutcome({
@@ -406,7 +616,27 @@ Please inspect the code and make minimal, clean, production-grade fixes.
           return result;
         }
 
-        const mockGateResult = mode === "judge-sandbox" ? { ok: true, gateStatus: "OK", ceTaskId: "judge-sandbox-ce", ceStatus: "SUCCESS", conditions: [] } : null;
+        const isGitRepo = existsSync(join(worktreeDir, ".git"));
+        const policyCheck = isGitRepo
+          ? inspectWorktreeScope({
+              worktreeDir,
+              baseCommit,
+              targetFilePath: issue.filePath || "",
+            })
+          : { ok: true, reason: "Policy checks passed (sandbox)", touchedFiles: [], violations: [] };
+
+        const soakResult = runTestSoak({ worktreeDir, runs: 3 });
+
+        const { prNumber, prUrl, minSubmittedAt, prSetupError } = setupDraftPrForLiveMode({
+          mode,
+          policyCheck,
+          soakResult,
+          worktreeDir,
+          branchName,
+          issue,
+        });
+
+        const mockGateResult = resolveMockGateOverride(mode, prSetupError);
 
         const result = await verifyPatchWithGate({
           runDir,
@@ -418,19 +648,47 @@ Please inspect the code and make minimal, clean, production-grade fixes.
             token: sonarToken,
           },
           soakRuns: 3,
+          existingSoakResult: soakResult,
+          policyCheck,
+          pullRequest: prNumber,
+          prUrl,
+          filePath: issue.filePath ?? null,
+          touchedFiles: policyCheck.touchedFiles ?? [],
+          minSubmittedAt,
           mockGateResult,
         });
 
-        const status = result.promoted ? "PROMOTED" : "REJECTED";
+        syncGitHubPrOutcome({
+          mode,
+          prNumber,
+          worktreeDir,
+          issue,
+          branchName,
+          result,
+          soakResult,
+          policyCheck,
+        });
+
+        const status = result.promoted ? "PROMOTED" : "DO_NOT_RETRY_TONIGHT";
+        const outcomeReason = result.promoted
+          ? `Passed policy, 3x soak & SonarCloud PR #${prNumber ?? "sandbox"} gate`
+          : resolveFailureReason({
+              policyCheck,
+              soakResult,
+              sonarGateResult: result.sonarGateResult,
+            });
+
         await memoryStore.recordIssueOutcome({
           issueKey,
           status,
           attempts: 1,
-          reason: result.promoted ? "Passed 3x soak & Sonar gate" : "Failed soak or Sonar gate",
+          reason: outcomeReason,
           branch: branchName,
+          prUrl,
           cycleId: input.cycleId,
         });
 
+        saveStepContext(runDir, issueKey, { prNumber, prUrl, promoted: result.promoted });
         return result;
       },
     })
@@ -540,24 +798,7 @@ export async function runOrResumeIssueWorkflow({
   const completedNodeIds = workflowOutput?.completedNodeIds || [];
   let verification = workflowOutput?.nodeResults?.verify_tests_and_sonar_gate?.output || null;
   if (!verification) {
-    const safeKey = issueKey.replace(/[^a-zA-Z0-9_-]/g, "_");
-    const promotionsPath = join(runDir, "promotions.jsonl");
-    if (existsSync(promotionsPath)) {
-      try {
-        const raw = readFileSync(promotionsPath, "utf8");
-        const lines = raw.split("\n").filter((l) => l.trim());
-        for (let i = lines.length - 1; i >= 0; i--) {
-          const entry = JSON.parse(lines[i]);
-          if (entry.subject?.id === issueKey || entry.metadata?.issueKey === issueKey || entry.issueKey === issueKey) {
-            const promoted = entry.decision?.outcome === "PROMOTED" || entry.outcome === "PROMOTED";
-            verification = { promoted, decision: entry.decision || entry, ...entry };
-            break;
-          }
-        }
-      } catch {
-        // Fallback null
-      }
-    }
+    verification = resolveLatestPromotionFromLedger(runDir, issueKey);
   }
 
   return {

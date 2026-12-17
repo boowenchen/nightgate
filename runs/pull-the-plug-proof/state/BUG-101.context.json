@@ -1,7 +1,7 @@
 {
   "issue": {
     "issueKey": "BUG-101",
-    "callId": "tool_call_af6857b8-a353-4181-aacb-02ab71accab0"
+    "callId": "tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452"
   },
   "risk": {
     "risk": "low",
@@ -10,5 +10,10 @@
   },
   "snippet": "",
   "branchName": "nightgate/BUG-101",
-  "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/worktrees/BUG-101"
+  "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/worktrees/BUG-101",
+  "baseCommit": "5167dc53fdef7f11d18777d75b70e34ca3034306",
+  "committed": true,
+  "prNumber": null,
+  "prUrl": null,
+  "promoted": true
 }

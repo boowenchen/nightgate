@@ -117,25 +117,28 @@ export async function fetchSecurityHotspots({
 }
 
 /**
- * Fetches Compute Engine activity and component status.
- * @param {{ projectKey: string, token: string, baseUrl?: string, branch?: string }} options
+ * Fetches Compute Engine activity and component status for a branch or pull request.
+ * @param {{ projectKey: string, token: string, baseUrl?: string, branch?: string, pullRequest?: string | number }} options
  */
 export async function fetchCeActivity({
   projectKey,
   token,
   baseUrl = "https://sonarcloud.io",
   branch,
+  pullRequest,
 }) {
   const actUrl = new URL(`${baseUrl}/api/ce/activity`);
   actUrl.searchParams.set("component", projectKey);
-  actUrl.searchParams.set("ps", "5");
-  if (branch) {
+  actUrl.searchParams.set("ps", "15");
+  if (branch && !pullRequest) {
     actUrl.searchParams.set("branch", branch);
   }
 
   const compUrl = new URL(`${baseUrl}/api/ce/component`);
   compUrl.searchParams.set("component", projectKey);
-  if (branch) {
+  if (pullRequest) {
+    compUrl.searchParams.set("pullRequest", String(pullRequest));
+  } else if (branch) {
     compUrl.searchParams.set("branch", branch);
   }
 
@@ -148,18 +151,22 @@ export async function fetchCeActivity({
 }
 
 /**
- * Fetches Quality Gate status for a project or branch.
- * @param {{ projectKey: string, token: string, baseUrl?: string, branch?: string }} options
+ * Fetches Quality Gate status for a project, branch, or pull request.
+ * On SonarCloud Free tier, pullRequest queries are free while non-main branch queries are paid.
+ * @param {{ projectKey: string, token: string, baseUrl?: string, branch?: string, pullRequest?: string | number }} options
  */
 export async function fetchQualityGateStatus({
   projectKey,
   token,
   baseUrl = "https://sonarcloud.io",
   branch,
+  pullRequest,
 }) {
   const url = new URL(`${baseUrl}/api/qualitygates/project_status`);
   url.searchParams.set("projectKey", projectKey);
-  if (branch) {
+  if (pullRequest) {
+    url.searchParams.set("pullRequest", String(pullRequest));
+  } else if (branch) {
     url.searchParams.set("branch", branch);
   }
 
@@ -173,15 +180,68 @@ export async function fetchQualityGateStatus({
   };
 }
 
+function matchesCeTarget(task, { branch, pullRequest, minSubmittedTime }) {
+  if (!task) {
+    return false;
+  }
+  if (pullRequest) {
+    if (String(task.pullRequest ?? "") !== String(pullRequest)) {
+      return false;
+    }
+  } else if (branch && task.branch !== branch) {
+    return false;
+  }
+  if (minSubmittedTime > 0 && task.submittedAt) {
+    const submittedAtTime = new Date(task.submittedAt).getTime();
+    if (submittedAtTime < minSubmittedTime) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isExecutingCeStatus(status) {
+  return status === "PENDING" || status === "IN_PROGRESS";
+}
+
+function hasPendingQueueTask(component, { branch, pullRequest }) {
+  const queue = Array.isArray(component?.queue) ? component.queue : [];
+  if (queue.some((q) => matchesCeTarget(q, { branch, pullRequest, minSubmittedTime: 0 }))) {
+    return true;
+  }
+  const current = component?.current;
+  return Boolean(
+    current &&
+      isExecutingCeStatus(current.status) &&
+      matchesCeTarget(current, { branch, pullRequest, minSubmittedTime: 0 })
+  );
+}
+
+function findFinishedCeTask({ activity, component, branch, pullRequest, minSubmittedTime }) {
+  const current = component?.current;
+  if (
+    current &&
+    !isExecutingCeStatus(current.status) &&
+    matchesCeTarget(current, { branch, pullRequest, minSubmittedTime })
+  ) {
+    return current;
+  }
+  const tasks = Array.isArray(activity?.tasks) ? activity.tasks : [];
+  return tasks.find(
+    (t) => !isExecutingCeStatus(t.status) && matchesCeTarget(t, { branch, pullRequest, minSubmittedTime })
+  ) ?? null;
+}
+
 /**
- * Waits for CE task on a branch to complete, then fetches quality gate status.
- * @param {{ projectKey: string, token: string, baseUrl?: string, branch?: string, minSubmittedAt?: string | number, pollIntervalMs?: number, timeoutMs?: number }} options
+ * Waits for CE task on a branch or pull request to complete, then fetches quality gate status.
+ * @param {{ projectKey: string, token: string, baseUrl?: string, branch?: string, pullRequest?: string | number, minSubmittedAt?: string | number, pollIntervalMs?: number, timeoutMs?: number }} options
  */
 export async function waitForBranchQualityGate({
   projectKey,
   token,
   baseUrl = "https://sonarcloud.io",
   branch,
+  pullRequest,
   minSubmittedAt,
   pollIntervalMs = 10000,
   timeoutMs = 240000,
@@ -190,49 +250,66 @@ export async function waitForBranchQualityGate({
   const minSubmittedTime = minSubmittedAt ? new Date(minSubmittedAt).getTime() : 0;
 
   while (Date.now() - startTime < timeoutMs) {
-    const { activity, component } = await fetchCeActivity({ projectKey, token, baseUrl, branch });
-    const currentTask = component?.current;
-    const isComponentExecuting = currentTask && (currentTask.status === "PENDING" || currentTask.status === "IN_PROGRESS");
+    const { activity, component } = await fetchCeActivity({
+      projectKey,
+      token,
+      baseUrl,
+      branch,
+      pullRequest,
+    });
 
-    if (!isComponentExecuting) {
-      const tasks = Array.isArray(activity?.tasks) ? activity.tasks : [];
-      const branchTask = tasks.find((t) => {
-        const matchesBranch = !branch || t.branch === branch;
-        if (!matchesBranch) return false;
-        if (minSubmittedTime > 0) {
-          const submittedAtTime = new Date(t.submittedAt).getTime();
-          return submittedAtTime >= minSubmittedTime;
-        }
-        return true;
+    if (!hasPendingQueueTask(component, { branch, pullRequest })) {
+      const targetTask = findFinishedCeTask({
+        activity,
+        component,
+        branch,
+        pullRequest,
+        minSubmittedTime,
       });
 
-      if (branchTask) {
-        if (branchTask.status === "SUCCESS") {
-          const gate = await fetchQualityGateStatus({ projectKey, token, baseUrl, branch });
-          return {
-            ok: gate.status === "OK",
-            gateStatus: gate.status,
-            ceTaskId: branchTask.id,
-            ceStatus: branchTask.status,
-            conditions: gate.conditions,
-          };
-        }
-        if (branchTask.status === "FAILED" || branchTask.status === "CANCELED") {
-          return {
-            ok: false,
-            gateStatus: "ERROR",
-            ceTaskId: branchTask.id,
-            ceStatus: branchTask.status,
-            conditions: [],
-          };
-        }
+      if (targetTask?.status === "SUCCESS") {
+        const gate = await fetchQualityGateStatus({
+          projectKey,
+          token,
+          baseUrl,
+          branch,
+          pullRequest,
+        });
+        return {
+          ok: gate.status === "OK",
+          gateStatus: gate.status,
+          ceTaskId: targetTask.id,
+          ceStatus: targetTask.status,
+          pullRequest: pullRequest ? String(pullRequest) : null,
+          conditions: gate.conditions,
+        };
+      }
+
+      if (targetTask && (targetTask.status === "FAILED" || targetTask.status === "CANCELED")) {
+        return {
+          ok: false,
+          gateStatus: "ERROR",
+          ceTaskId: targetTask.id,
+          ceStatus: targetTask.status,
+          pullRequest: pullRequest ? String(pullRequest) : null,
+          conditions: [],
+        };
       }
     }
 
     await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
   }
 
-  throw new Error(`Timed out waiting for branch quality gate after ${timeoutMs}ms`);
+  const label = pullRequest ? `PR #${pullRequest}` : `branch ${branch || "main"}`;
+  throw new Error(`Timed out waiting for ${label} quality gate after ${timeoutMs}ms`);
+}
+
+/**
+ * Waits for a SonarCloud Pull Request CE task to complete and returns the PR Quality Gate status (FREE tier).
+ * @param {{ projectKey: string, token: string, baseUrl?: string, pullRequest: string | number, minSubmittedAt?: string | number, pollIntervalMs?: number, timeoutMs?: number }} options
+ */
+export async function waitForPullRequestQualityGate(options) {
+  return waitForBranchQualityGate(options);
 }
 
 /**

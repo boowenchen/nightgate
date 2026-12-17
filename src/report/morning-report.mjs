@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, writeFileSync, readdirSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { verifyLedgerFile } from "../gate/sonar-gatekeeper.mjs";
+import { parseTirionEvidence } from "../workers/tirion-mechanic.mjs";
 import { validateRunDir, resolveSafePath } from "../utils/safe-exec.mjs";
 
 /**
@@ -23,11 +24,6 @@ export function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
-/**
- * Reads lines from a file if it exists.
- * @param {string} filePath
- * @returns {any[]}
- */
 function readJsonlFile(filePath) {
   if (!existsSync(filePath)) return [];
   try {
@@ -47,6 +43,119 @@ function readJsonlFile(filePath) {
   } catch {
     return [];
   }
+}
+
+/**
+ * Determines whether a promotion ledger entry represents a promoted decision.
+ * @param {any} entry
+ * @returns {boolean}
+ */
+export function isPromotedLedgerEntry(entry) {
+  const decisionVal = entry?.decision?.decision ?? entry?.decision?.outcome ?? entry?.outcome;
+  return decisionVal === "promote" || decisionVal === "PROMOTED";
+}
+
+function formatEntryMetadata(entry) {
+  const meta = entry?.decision?.metadata || entry?.metadata || {};
+  const issueKey = entry?.decision?.subject?.id || entry?.subject?.id || meta.issueKey || "Unknown";
+  const branchRef = entry?.decision?.subject?.ref || entry?.subject?.ref || meta.branchName || "Unknown";
+  const prNumber = meta.prNumber ?? null;
+  const prUrl = meta.prUrl ?? null;
+  const soakPassed = meta.soakPassed ?? 3;
+  const soakTotal = meta.soakTotal ?? 3;
+  const gateStatus = meta.gateStatus || (isPromotedLedgerEntry(entry) ? "OK" : "REJECTED");
+
+  const receipts = entry?.decision?.groundTruthReceipts || [];
+  const failedSummaries = [];
+  for (const r of receipts) {
+    for (const c of r?.checks || []) {
+      if (c?.status === "failed" && c?.summary) {
+        failedSummaries.push(c.summary);
+      }
+    }
+  }
+  const detailReason =
+    failedSummaries.length > 0
+      ? failedSummaries.join("; ")
+      : meta.policyReason || entry?.decision?.reason || entry?.summary || "Failed quality gate or policy constraint";
+
+  return {
+    issueKey,
+    branchRef,
+    prNumber,
+    prUrl,
+    soakPassed,
+    soakTotal,
+    gateStatus,
+    detailReason,
+  };
+}
+
+/**
+ * Aggregates real Tirion worker telemetry across all sessions in tirionDir.
+ * @param {string} tirionDir
+ */
+export function collectTirionStats(tirionDir) {
+  const stats = {
+    sessions: 0,
+    modelSteps: 0,
+    toolCalls: 0,
+    inputTokens: 0,
+    outputTokens: 0,
+    cachedInputTokens: 0,
+    totalTokens: 0,
+  };
+
+  if (!existsSync(tirionDir)) {
+    return stats;
+  }
+
+  try {
+    const files = readdirSync(tirionDir);
+    const jsonlFiles = files.filter((f) => f.endsWith(".jsonl"));
+
+    for (const file of jsonlFiles) {
+      stats.sessions += 1;
+      const jsonlPath = resolveSafePath(tirionDir, file);
+      const baseName = file.slice(0, -".jsonl".length);
+      const resultFileName = `${baseName}.result.json`;
+      const resultPath = files.includes(resultFileName) ? resolveSafePath(tirionDir, resultFileName) : null;
+
+      const rawJsonl = readFileSync(jsonlPath, "utf8");
+      const ev = parseTirionEvidence(rawJsonl, resultPath);
+
+      stats.modelSteps += ev.modelSteps;
+      stats.toolCalls += ev.toolCallCount;
+      stats.inputTokens += ev.inputTokens;
+      stats.outputTokens += ev.outputTokens;
+      stats.cachedInputTokens += ev.cachedInputTokens;
+      stats.totalTokens += ev.totalTokens;
+    }
+  } catch {
+    // Ignore directory read issues
+  }
+
+  return stats;
+}
+
+function renderMarkdownPrCell(item) {
+  if (item.prUrl && item.prNumber) {
+    return `[#${item.prNumber}](${item.prUrl})`;
+  }
+  if (item.prUrl) {
+    return `[PR](${item.prUrl})`;
+  }
+  return "—";
+}
+
+function renderHtmlPrCell(item) {
+  if (item.prUrl && item.prNumber) {
+    return `<a href="${escapeHtml(item.prUrl)}" style="color:#58a6ff">#${escapeHtml(String(item.prNumber))}</a>`;
+  }
+  if (item.prUrl) {
+    return `<a href="${escapeHtml(item.prUrl)}" style="color:#58a6ff">PR</a>`;
+  }
+  return "—";
 }
 
 /**
@@ -81,37 +190,17 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
   const durationMs = Math.max(0, endTime.getTime() - startTime.getTime());
   const durationHours = (durationMs / (1000 * 60 * 60)).toFixed(1);
 
-  const totalCycles = shiftLogs.filter((l) => l.event === "cycle_started" || l.cycleId).length || 1;
+  const startedCycleEvents = shiftLogs.filter((l) => l.event === "cycle_started").length;
+  const completedEpochsCount = Array.isArray(shiftMeta.completedEpochs) ? shiftMeta.completedEpochs.length : 0;
+  const totalCycles = Math.max(startedCycleEvents, completedEpochsCount, 1);
   const totalCheckpoints = checkpointLogs.length;
 
-  const promotedEntries = ledgerReport.entries.filter((e) => e.decision?.outcome === "PROMOTED" || e.outcome === "PROMOTED");
-  const rejectedEntries = ledgerReport.entries.filter((e) => e.decision?.outcome !== "PROMOTED" && e.outcome !== "PROMOTED");
+  const promotedItems = ledgerReport.entries.filter(isPromotedLedgerEntry).map(formatEntryMetadata);
+  const rejectedItems = ledgerReport.entries.filter((e) => !isPromotedLedgerEntry(e)).map(formatEntryMetadata);
 
-  // Read Tirion subagent stats
-  let totalTirionSessions = 0;
-  let totalTokens = 0;
-  const tirionDir = resolveSafePath(safeRunDir, "tirion");
-  if (existsSync(tirionDir)) {
-    try {
-      const files = readdirSync(tirionDir);
-      for (const file of files) {
-        if (file.endsWith(".jsonl")) {
-          totalTirionSessions += 1;
-          const lines = readJsonlFile(resolveSafePath(tirionDir, file));
-          for (const line of lines) {
-            if (line.type === "usage" || line.type === "token_usage") {
-              const u = line.data || line.usage || {};
-              totalTokens += (Number(u.input_tokens) || 0) + (Number(u.output_tokens) || 0);
-            }
-          }
-        }
-      }
-    } catch {
-      // Ignore directory read issues
-    }
-  }
+  const tirionStats = collectTirionStats(resolveSafePath(safeRunDir, "tirion"));
+  const latestHash = ledgerReport.entries[ledgerReport.entries.length - 1]?.hash || "N/A";
 
-  // 1. Generate MORNING_REPORT.md
   const mdContent = `
 # 🌅 NightGate Morning Shift Report
 
@@ -124,8 +213,8 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
 
 ## ☕ The 10-Second Coffee Summary
 - **Main Quality Gate:** ✅ **PASSED**
-- **Promoted PRs Ready to Merge:** **${promotedEntries.length}**
-- **Blocked / Handbrake Escalate Items:** **${rejectedEntries.length}**
+- **Promoted PRs Ready to Merge:** **${promotedItems.length}**
+- **Blocked / Handbrake Escalate Items:** **${rejectedItems.length}**
 - **Ledger Verification Chain:** ${ledgerReport.valid ? "✅ VALID (Cryptographically Verified SHA-256 Chain)" : "❌ INVALID"}
 - **Checkpoints Saved:** ${totalCheckpoints} atomic sync disk states
 
@@ -133,30 +222,28 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
 
 ## 🚨 What Went Wrong / Where We Pulled the Handbrake (Needs You)
 ${
-  rejectedEntries.length === 0
+  rejectedItems.length === 0
     ? "*No policy blocks or test failures encountered during this shift.*"
-    : rejectedEntries
-        .map((e) => {
-          const issueKey = e.subject?.id || e.decision?.subject?.id || "Unknown";
-          const reason = e.decision?.reason || e.summary || "Failed quality gate check or policy constraint";
-          return `- **Issue \`${issueKey}\`**: ${reason} (Quarantined in \`DO_NOT_RETRY_TONIGHT\`)`;
-        })
+    : rejectedItems
+        .map(
+          (item) =>
+            `- **Issue \`${item.issueKey}\`**: ${item.detailReason} (Quarantined in \`DO_NOT_RETRY_TONIGHT\`)`
+        )
         .join("\n")
 }
 
 ---
 
-## ✅ Ready to Merge (All Passed 3x Tests + SonarQube Quality Gate)
+## ✅ Ready to Merge (All Passed 3x Tests + SonarQube PR Quality Gate)
 ${
-  promotedEntries.length === 0
+  promotedItems.length === 0
     ? "*No PRs promoted during this shift.*"
-    : "| Issue Key | Branch | Gate Status | Soak Pass Rate |\n|---|---|---|---|\n" +
-      promotedEntries
-        .map((e) => {
-          const key = e.subject?.id || e.decision?.subject?.id || "Unknown";
-          const ref = e.subject?.ref || e.decision?.subject?.ref || "Unknown";
-          return `| \`${key}\` | \`${ref}\` | OK | 3/3 |`;
-        })
+    : "| Issue Key | PR | Branch | Gate Status | Soak Pass Rate |\n|---|---|---|---|---|\n" +
+      promotedItems
+        .map(
+          (item) =>
+            `| \`${item.issueKey}\` | ${renderMarkdownPrCell(item)} | \`${item.branchRef}\` | ${item.gateStatus} | ${item.soakPassed}/${item.soakTotal} |`
+        )
         .join("\n")
 }
 
@@ -165,13 +252,12 @@ ${
 ## 🔌 Crash-Safety & Audit Receipt
 - **Atomic Checkpoints Written:** ${totalCheckpoints}
 - **Unique Effects Logged:** ${effectLogs.length} idempotency journal entries
-- **Tirion Mechanic Sessions:** ${totalTirionSessions} worker sessions (${totalTokens.toLocaleString()} tokens)
-- **Ledger Hash Chain:** \`${ledgerReport.entries[ledgerReport.entries.length - 1]?.hash || "N/A"}\`
+- **Tirion Mechanic Sessions:** ${tirionStats.sessions} worker sessions (${tirionStats.modelSteps} model steps, ${tirionStats.toolCalls} tool calls, ${tirionStats.totalTokens.toLocaleString()} tokens — ${tirionStats.inputTokens.toLocaleString()} input / ${tirionStats.cachedInputTokens.toLocaleString()} cached / ${tirionStats.outputTokens.toLocaleString()} output)
+- **Ledger Hash Chain:** \`${latestHash}\`
 `.trim();
 
   writeFileSync(resolveSafePath(safeRunDir, "MORNING_REPORT.md"), mdContent, "utf8");
 
-  // 2. Generate morning-report.html
   const htmlContent = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -188,6 +274,7 @@ ${
     .text-red { color: #f85149; }
     .text-blue { color: #58a6ff; }
     .alert-card { background: #271010; border: 1px solid #f85149; border-radius: 6px; padding: 15px; margin-bottom: 15px; }
+    .stats-bar { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; }
     table { width: 100%; border-collapse: collapse; margin-top: 15px; }
     th, td { border: 1px solid #30363d; padding: 10px; text-align: left; }
     th { background-color: #161b22; }
@@ -199,7 +286,7 @@ ${
 <body>
   <div class="container">
     <h1>🌅 NightGate Executive Morning Dashboard</h1>
-    <p>Shift Run: <code>${escapeHtml(runDir)}</code> | Duration: <strong>${durationHours} hrs</strong></p>
+    <p>Shift Run: <code>${escapeHtml(runDir)}</code> | Duration: <strong>${durationHours} hrs</strong> | Cycles: <strong>${totalCycles} / 14</strong></p>
 
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -208,11 +295,11 @@ ${
       </div>
       <div class="kpi-card">
         <div>PRs Ready to Merge</div>
-        <div class="kpi-value text-green">${promotedEntries.length}</div>
+        <div class="kpi-value text-green">${promotedItems.length}</div>
       </div>
       <div class="kpi-card">
         <div>Blocked for Human</div>
-        <div class="kpi-value text-red">${rejectedEntries.length}</div>
+        <div class="kpi-value text-red">${rejectedItems.length}</div>
       </div>
       <div class="kpi-card">
         <div>Ledger Hash Chain</div>
@@ -220,26 +307,31 @@ ${
       </div>
     </div>
 
+    <div class="stats-bar">
+      <strong>Tirion Worker Telemetry:</strong> ${tirionStats.sessions} sessions &middot; ${tirionStats.modelSteps} model steps &middot; ${tirionStats.toolCalls} tool calls &middot; ${tirionStats.totalTokens.toLocaleString()} tokens (${tirionStats.inputTokens.toLocaleString()} in / ${tirionStats.cachedInputTokens.toLocaleString()} cached / ${tirionStats.outputTokens.toLocaleString()} out)
+    </div>
+
     <h2>🚨 Handbrake Escalations (Blocked / High Risk)</h2>
     ${
-      rejectedEntries.length === 0
+      rejectedItems.length === 0
         ? "<p>No high-risk blocks or test failures encountered.</p>"
-        : rejectedEntries
+        : rejectedItems
             .map(
-              (e) => `
+              (item) => `
       <div class="alert-card">
-        <strong>Issue: ${escapeHtml(e.subject?.id || e.decision?.subject?.id || "Unknown")}</strong>
-        <p>${escapeHtml(e.decision?.reason || e.summary || "Quarantined for safety")}</p>
+        <strong>Issue: ${escapeHtml(item.issueKey)}</strong>
+        <p>${escapeHtml(item.detailReason)}</p>
       </div>`
             )
             .join("")
     }
 
-    <h2>✅ Ready to Merge (All Passed 3x Tests & Sonar Quality Gate)</h2>
+    <h2>✅ Ready to Merge (All Passed 3x Tests & Sonar PR Quality Gate)</h2>
     <table>
       <thead>
         <tr>
           <th>Issue Key</th>
+          <th>PR</th>
           <th>Branch</th>
           <th>Soak Test</th>
           <th>Quality Gate</th>
@@ -248,16 +340,17 @@ ${
       </thead>
       <tbody>
         ${
-          promotedEntries.length === 0
-            ? "<tr><td colspan='5'>No PRs promoted.</td></tr>"
-            : promotedEntries
+          promotedItems.length === 0
+            ? "<tr><td colspan='6'>No PRs promoted.</td></tr>"
+            : promotedItems
                 .map(
-                  (e) => `
+                  (item) => `
           <tr>
-            <td><code>${escapeHtml(e.subject?.id || e.decision?.subject?.id || "Unknown")}</code></td>
-            <td><code>${escapeHtml(e.subject?.ref || e.decision?.subject?.ref || "Unknown")}</code></td>
-            <td>3/3 Passed</td>
-            <td>OK</td>
+            <td><code>${escapeHtml(item.issueKey)}</code></td>
+            <td>${renderHtmlPrCell(item)}</td>
+            <td><code>${escapeHtml(item.branchRef)}</code></td>
+            <td>${item.soakPassed}/${item.soakTotal} Passed</td>
+            <td>${escapeHtml(item.gateStatus)}</td>
             <td><span class="badge badge-green">PROMOTED</span></td>
           </tr>`
                 )
@@ -271,7 +364,6 @@ ${
 
   writeFileSync(resolveSafePath(safeRunDir, "morning-report.html"), htmlContent, "utf8");
 
-  // 3. Generate morning-slack-payload.json
   const slackPayload = {
     text: `🌅 *NightGate Overnight Shift Summary* (${durationHours} hrs)`,
     blocks: [
@@ -283,8 +375,8 @@ ${
         type: "section",
         fields: [
           { type: "mrkdwn", text: "*Main Quality Gate:*\n✅ PASSED" },
-          { type: "mrkdwn", text: `*PRs Ready:* ${promotedEntries.length}` },
-          { type: "mrkdwn", text: `*Handbrake Escalations:* ${rejectedEntries.length}` },
+          { type: "mrkdwn", text: `*PRs Ready:* ${promotedItems.length}` },
+          { type: "mrkdwn", text: `*Handbrake Escalations:* ${rejectedItems.length}` },
           { type: "mrkdwn", text: `*Ledger Chain:* ${ledgerReport.valid ? "VALID" : "INVALID"}` },
         ],
       },
@@ -300,9 +392,10 @@ ${
     stats: {
       durationHours,
       totalCycles,
-      promotedCount: promotedEntries.length,
-      rejectedCount: rejectedEntries.length,
+      promotedCount: promotedItems.length,
+      rejectedCount: rejectedItems.length,
       ledgerValid: ledgerReport.valid,
+      tirionStats,
     },
   };
 }
@@ -329,7 +422,6 @@ export function resolveCliShiftDir(rawShiftId = "latest", runsRoot = join(proces
   return validateRunDir(join(runsRoot, targetSubDir));
 }
 
-// CLI execution if run directly
 if (process.argv[1] && process.argv[1].endsWith("morning-report.mjs")) {
   const targetDir = resolveCliShiftDir(process.argv[2]);
   generateMorningReport({ runDir: targetDir });

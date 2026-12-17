@@ -14,6 +14,7 @@
     .text-red { color: #f85149; }
     .text-blue { color: #58a6ff; }
     .alert-card { background: #271010; border: 1px solid #f85149; border-radius: 6px; padding: 15px; margin-bottom: 15px; }
+    .stats-bar { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; }
     table { width: 100%; border-collapse: collapse; margin-top: 15px; }
     th, td { border: 1px solid #30363d; padding: 10px; text-align: left; }
     th { background-color: #161b22; }
@@ -25,7 +26,7 @@
 <body>
   <div class="container">
     <h1>🌅 NightGate Executive Morning Dashboard</h1>
-    <p>Shift Run: <code>/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof</code> | Duration: <strong>0.0 hrs</strong></p>
+    <p>Shift Run: <code>/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof</code> | Duration: <strong>0.0 hrs</strong> | Cycles: <strong>1 / 14</strong></p>
 
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -34,11 +35,11 @@
       </div>
       <div class="kpi-card">
         <div>PRs Ready to Merge</div>
-        <div class="kpi-value text-green">0</div>
+        <div class="kpi-value text-green">1</div>
       </div>
       <div class="kpi-card">
         <div>Blocked for Human</div>
-        <div class="kpi-value text-red">1</div>
+        <div class="kpi-value text-red">0</div>
       </div>
       <div class="kpi-card">
         <div>Ledger Hash Chain</div>
@@ -46,18 +47,19 @@
       </div>
     </div>
 
-    <h2>🚨 Handbrake Escalations (Blocked / High Risk)</h2>
-    
-      <div class="alert-card">
-        <strong>Issue: BUG-101</strong>
-        <p>omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]</p>
-      </div>
+    <div class="stats-bar">
+      <strong>Tirion Worker Telemetry:</strong> 1 sessions &middot; 0 model steps &middot; 0 tool calls &middot; 0 tokens (0 in / 0 cached / 0 out)
+    </div>
 
-    <h2>✅ Ready to Merge (All Passed 3x Tests & Sonar Quality Gate)</h2>
+    <h2>🚨 Handbrake Escalations (Blocked / High Risk)</h2>
+    <p>No high-risk blocks or test failures encountered.</p>
+
+    <h2>✅ Ready to Merge (All Passed 3x Tests & Sonar PR Quality Gate)</h2>
     <table>
       <thead>
         <tr>
           <th>Issue Key</th>
+          <th>PR</th>
           <th>Branch</th>
           <th>Soak Test</th>
           <th>Quality Gate</th>
@@ -65,7 +67,15 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td colspan='5'>No PRs promoted.</td></tr>
+        
+          <tr>
+            <td><code>BUG-101</code></td>
+            <td>—</td>
+            <td><code>nightgate/BUG-101</code></td>
+            <td>3/3 Passed</td>
+            <td>OK</td>
+            <td><span class="badge badge-green">PROMOTED</span></td>
+          </tr>
       </tbody>
     </table>
   </div>
