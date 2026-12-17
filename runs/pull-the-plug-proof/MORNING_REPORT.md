@@ -1,24 +1,24 @@
 # 🌅 NightGate Morning Handover Report
 
-**Shift Period:** 2026-12-17T12:16:36.498Z to 2026-12-17T12:16:39.080Z (0.00 hrs)  
+**Shift Period:** 2026-12-17T20:03:50.460Z to 2026-12-17T20:03:52.708Z (0.00 hrs)  
 **Shift Run Directory:** `/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof`  
 **Cycles Completed:** 0  
-**Time Accounting:** 0s active work (0.0%) · 3s scheduled polling wait (100.0%)  
+**Time Accounting:** 0s active work (0.0%) · 2s scheduled polling wait (100.0%)  
 **Process Continuity:** 0 interruption(s), 1 checkpoint resume(s)
 
 ---
 
 ## 🎯 First Thing to Handle This Morning
-- **[P2] Review & merge 1 verified PR(s): BUG-101** — Each PR passed local 3x test soak, patch scope guard, and SonarCloud PR Quality Gate.
+- **[INFO] Sandbox / simulated run recorded (1 simulated promotion(s))** — No live GitHub PRs were created in this sandbox run; nothing to merge.
 
 ---
 
 ## ☕ Evidence Summary
 - **Main Branch Quality Gate (recorded):** ⚠️ **UNKNOWN** (not recorded in this run)
-- **Promoted PRs:** **1** (0 merged / 1 open or unverified)
+- **Promoted PRs:** **1** (0 merged / 1 open, simulated, or unverified)
 - **Quarantined / Blocked Issues:** **0**
 - **Suppressed Duplicate-File Issues:** **0**
-- **Baseline Soak Health:** ✅ No idle baseline soak cycles recorded
+- **Baseline Soak Health:** ⚪ NOT EXECUTED (no idle baseline soak cycles recorded)
 - **Promotion Ledger Hash Chain:** ✅ VALID (1 entries)
 
 ---
@@ -29,14 +29,14 @@
 ---
 
 ## 🧪 Baseline Health & Flake Telemetry
-- No idle baseline soak cycles recorded
+- NOT EXECUTED (no idle baseline soak cycles recorded)
 
 ---
 
 ## ✅ Promoted Pull Requests
 | Issue Key | File | PR | PR State | Soak | PR Gate | Commit | Ledger Seq |
 |---|---|---|---|---|---|---|---|
-| `BUG-101` | `src/calc.mjs` | — | N/A | 3/3 | OK | `0a0ec1b5` | `0` |
+| `BUG-101` | `src/calc.mjs` | — | SIMULATED | 3/3 | OK | `bfaa4567` | `0` |
 
 ---
 
@@ -49,4 +49,4 @@
 - **Atomic Checkpoints Recorded:** 9
 - **Recorded Side Effects:** 4 entries in `effects.jsonl`
 - **Tirion Mechanic Sessions:** 1 session(s) (0 model steps, 0 tool calls, 0 tokens — 0 in / 0 cached / 0 out)
-- **Latest Ledger SHA-256 Hash:** `ae8bb39c637039acd7e1f6b87cbdb4f22d7eee1e414ebd5765ba28741c20cb8c`
+- **Latest Ledger SHA-256 Hash:** `6d25c1d1ecd1d59b21c2fd8773e8a55c6365e9155c031627ff5f5a141dc937ef`

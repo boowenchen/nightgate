@@ -366,8 +366,19 @@ export async function runTirionMechanic({
 
     await writeFile(jsonlPath, rawStdout, "utf8");
     const evidence = parseTirionEvidence(rawStdout, resultFile);
+    let outcomeOk = true;
+    if (existsSync(resultFile)) {
+      try {
+        const parsedRes = JSON.parse(readFileSync(resultFile, "utf8"));
+        if (parsedRes?.outcome?.status && parsedRes.outcome.status !== "completed") {
+          outcomeOk = false;
+        }
+      } catch {
+        outcomeOk = false;
+      }
+    }
 
-    const ok = exitCode === 0;
+    const ok = exitCode === 0 && outcomeOk;
 
     return {
       ok,

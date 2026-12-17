@@ -106,6 +106,7 @@ console.log("        simulated Tirion mechanic & SonarCloud gate doubles");
 console.log("        for zero-secret judge replay.");
 console.log("=================================================================");
 
+const forceClean = process.argv.includes("--force-clean");
 const useTempProofDir = !opts.saveProof && !opts.runDir;
 const proofDir = opts.runDir
   ? opts.runDir
@@ -115,6 +116,9 @@ const proofDir = opts.runDir
 const tmpRepoDir = mkdtempSync(join(tmpdir(), "nightgate-pull-the-plug-repo-"));
 
 if (!useTempProofDir) {
+  if (opts.runDir && existsSync(proofDir) && readdirSync(proofDir).length > 0 && !forceClean) {
+    throw new Error(`Refusing to wipe non-empty custom --run-dir '${proofDir}' without --force-clean`);
+  }
   rmSync(proofDir, { recursive: true, force: true });
   mkdirSync(proofDir, { recursive: true });
 }

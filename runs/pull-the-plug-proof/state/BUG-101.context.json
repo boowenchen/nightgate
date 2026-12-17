@@ -13,20 +13,20 @@
     "reason": "Safe isolated tech-debt or test repair within policy bounds"
   },
   "snippet": "export function add(a, b) {\n  return a - b;\n}\n",
-  "plannerPlan": "Echo: {\"id\":\"tool_call_ef76e84f-2607-4119-9a3f-7ea6c810181c\",\"name\":\"fetch_issue_context\",\"ok\":true,\"content\":{\"issueKey\":\"BUG-101\",\"issue\":{\"key\":\"BUG-101\",\"filePath\":\"src/calc.mjs\",\"line\":2,\"rule\":\"javascript:S100\",\"message\":\"Fix arithmetic bug in add(): returns a - b instead of a + b\",\"type\":\"BUG\"},\"filePath\":\"src/calc.mjs\",\"line\":2,\"rule\":\"javascript:S100\",\"message\":\"Fix arithmetic bug in add(): returns a - b instead of a + b\",\"risk\":{\"risk\":\"low\",\"action\":\"AUTO_FIX\",\"reason\":\"Safe isolated tech-debt or test repair within policy bounds\"},\"history\":{\"attempts\":0,\"quarantined\":false,\"processed\":false,\"lastStatus\":null,\"records\":[]},\"snippet\":\"export function add(a, b) {\\n  return a - b;\\n}\\n\"},\"metadata\":{\"durationMs\":5}}",
+  "plannerPlan": "Echo: {\"id\":\"tool_call_edf84678-cdbc-47b0-9583-db3ab7cc2a63\",\"name\":\"fetch_issue_context\",\"ok\":true,\"content\":{\"issueKey\":\"BUG-101\",\"issue\":{\"key\":\"BUG-101\",\"filePath\":\"src/calc.mjs\",\"line\":2,\"rule\":\"javascript:S100\",\"message\":\"Fix arithmetic bug in add(): returns a - b instead of a + b\",\"type\":\"BUG\"},\"filePath\":\"src/calc.mjs\",\"line\":2,\"rule\":\"javascript:S100\",\"message\":\"Fix arithmetic bug in add(): returns a - b instead of a + b\",\"risk\":{\"risk\":\"low\",\"action\":\"AUTO_FIX\",\"reason\":\"Safe isolated tech-debt or test repair within policy bounds\"},\"history\":{\"attempts\":0,\"quarantined\":false,\"processed\":false,\"lastStatus\":null,\"records\":[]},\"snippet\":\"export function add(a, b) {\\n  return a - b;\\n}\\n\"},\"metadata\":{\"durationMs\":11}}",
   "branchName": "nightgate/BUG-101",
   "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/worktrees/BUG-101",
-  "baseCommit": "06913ea4c04913c14a63f39167e8f66ccdd6d847",
+  "baseCommit": "5daa4a0056bb157d22f1b18baf84b418113851a9",
   "committed": true,
   "commitError": null,
   "workerOk": true,
   "workerExitCode": 0,
   "workerCompleted": true,
-  "headCommitSha": "0a0ec1b5f725ebc6b0594b07643649a1f7be83cf",
+  "headCommitSha": "bfaa45672aa37f7394a82bc9e5c691c963c11397",
   "diffSha256": "b0785cee3100a2f8d31bcd2482c95899f740825c0b66f54d5b12d788d3f24d42",
   "plannerPlanUsed": true,
   "prNumber": null,
   "prUrl": null,
   "promoted": true,
-  "verifiedCommitSha": "0a0ec1b5f725ebc6b0594b07643649a1f7be83cf"
+  "verifiedCommitSha": "bfaa45672aa37f7394a82bc9e5c691c963c11397"
 }

@@ -41,7 +41,7 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*First Thing This Morning:*\n• [P2] Review & merge 1 verified PR(s): BUG-101"
+        "text": "*First Thing This Morning:*\n• [INFO] Sandbox / simulated run recorded (1 simulated promotion(s))"
       }
     }
   ]

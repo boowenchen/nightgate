@@ -1,7 +1,7 @@
 import { tmpdir } from "node:os";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rmSync, mkdirSync, existsSync, writeFileSync, readFileSync } from "node:fs";
+import { rmSync, mkdirSync, mkdtempSync, existsSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadEnvIfPresent } from "../src/config/env.mjs";
 import {
@@ -17,7 +17,7 @@ import {
   verifyLedgerFile,
   runTestSoak,
   verifyPatchWithGate,
-  inspectWorktreeScope,
+  inspectWorktreeScope, getWorktreeTouchedFiles,
   computeWorktreeDiffHash,
   ensureGitHubLabel,
   createOrFindDraftPr,
@@ -928,4 +928,123 @@ test("classifyIssueRisk hotspots/rules, resolveCliShiftDir, terminal checkpoints
     ordered.map((x) => x.key),
     ["AUTH-1", "BUG-1", "SMELL-1"]
   );
+});
+
+test("v2.1 morning report guards: incomplete cycle, NOT EXECUTED baseline, INVALID ledger halts merges, simulated PR, UNKNOWN state, latest gate error", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ng-report-v21-"));
+  try {
+    // 1. Tampered ledger + incomplete 2nd cycle + latest gate check error + simulated promotion
+    writeFileSync(
+      join(dir, "shift.jsonl"),
+      [
+        JSON.stringify({ ts: "2026-12-17T10:00:00Z", event: "shift_started", cyclesCount: 14 }),
+        JSON.stringify({ ts: "2026-12-17T10:00:01Z", event: "cycle_started", cycleId: "c1" }),
+        JSON.stringify({ ts: "2026-12-17T10:01:00Z", event: "main_quality_gate_checked", status: "OK", checkedAt: "2026-12-17T10:01:00Z" }),
+        JSON.stringify({ ts: "2026-12-17T10:02:00Z", event: "cycle_completed", cycleId: "c1", activeMs: 60000 }),
+        JSON.stringify({ ts: "2026-12-17T10:30:00Z", event: "cycle_started", cycleId: "c2" }),
+        JSON.stringify({ ts: "2026-12-17T10:30:05Z", event: "sonar_query_failed", stage: "main_quality_gate", error: "503 timeout" }),
+      ].join("\n") + "\n"
+    );
+
+    const promoRes = evaluateAndRecordPromotion({
+      runDir: dir,
+      issueKey: "SIM-1",
+      branchName: "nightgate/SIM-1",
+      soakResult: { ok: true, passed: 3, total: 3 },
+      sonarGateResult: { ok: true, gateStatus: "OK", ceTaskId: "judge-sandbox-ce" },
+      policyCheck: { ok: true, reason: "ok" },
+      prUrl: null,
+    });
+    assert.equal(promoRes.promoted, true);
+
+    // Valid ledger with simulated PR -> must NOT recommend merging
+    generateMorningReport({ runDir: dir });
+    const simMd = readFileSync(join(dir, "MORNING_REPORT.md"), "utf8");
+    assert.match(simMd, /\*\*Cycles Completed:\*\* 1 \/ 14/);
+    assert.match(simMd, /NOT EXECUTED/);
+    assert.match(simMd, /LATEST CHECK FAILED: 503 timeout/);
+    assert.match(simMd, /SIMULATED/);
+    assert.doesNotMatch(simMd, /Review & merge/);
+
+    // Real PR URL without live prState -> UNKNOWN (not OPEN)
+    const dir2 = mkdtempSync(join(tmpdir(), "ng-report-v21-unk-"));
+    try {
+      evaluateAndRecordPromotion({
+        runDir: dir2,
+        issueKey: "REAL-1",
+        branchName: "nightgate/REAL-1",
+        soakResult: { ok: true, passed: 3, total: 3 },
+        sonarGateResult: { ok: true, gateStatus: "OK", ceTaskId: "ce-real-1" },
+        policyCheck: { ok: true, reason: "ok" },
+        prNumber: 99,
+        prUrl: "https://github.com/example/repo/pull/99",
+      });
+      generateMorningReport({ runDir: dir2 });
+      const unkMd = readFileSync(join(dir2, "MORNING_REPORT.md"), "utf8");
+      assert.match(unkMd, /\| \[#99\]\(https:\/\/github\.com\/example\/repo\/pull\/99\) \| UNKNOWN \|/);
+
+      // Tamper promotions.jsonl -> INVALID ledger must HALT merges
+      const rawLedger = readFileSync(join(dir2, "promotions.jsonl"), "utf8").replace("REAL-1", "REAL-X");
+      writeFileSync(join(dir2, "promotions.jsonl"), rawLedger, "utf8");
+      generateMorningReport({ runDir: dir2 });
+      const badMd = readFileSync(join(dir2, "MORNING_REPORT.md"), "utf8");
+      assert.match(badMd, /HALT MERGES/);
+      assert.match(badMd, /INVALID/);
+      assert.doesNotMatch(badMd, /Review & merge/);
+    } finally {
+      rmSync(dir2, { recursive: true, force: true });
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("v2.1 gatekeeper commit SHA verification and fail-closed git scope query", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ng-gate-v21-"));
+  try {
+    // Mismatching local vs Sonar commitSha -> fail closed
+    const mismatch = evaluateAndRecordPromotion({
+      runDir: dir,
+      issueKey: "SHA-MISMATCH",
+      branchName: "nightgate/SHA-MISMATCH",
+      soakResult: { ok: true, passed: 3, total: 3 },
+      sonarGateResult: { ok: true, gateStatus: "OK", commitSha: "bbbbbbbbbbbbbbbb" },
+      policyCheck: { ok: true, reason: "ok" },
+      verifiedCommitSha: "aaaaaaaaaaaaaaaa",
+    });
+    assert.equal(mismatch.promoted, false);
+    assert.equal(mismatch.decision.metadata.commitBindingVerified, false);
+
+    // Matching local vs Sonar commitSha -> promoted & commitBindingVerified === true
+    const matched = evaluateAndRecordPromotion({
+      runDir: dir,
+      issueKey: "SHA-MATCH",
+      branchName: "nightgate/SHA-MATCH",
+      soakResult: { ok: true, passed: 3, total: 3 },
+      sonarGateResult: { ok: true, gateStatus: "OK", commitSha: "cccccccccccccccc" },
+      policyCheck: { ok: true, reason: "ok" },
+      verifiedCommitSha: "cccccccccccccccc",
+    });
+    assert.equal(matched.promoted, true);
+    assert.equal(matched.decision.metadata.commitBindingVerified, true);
+
+    // getWorktreeTouchedFiles on non-git dir throws (fail closed)
+    assert.throws(() => getWorktreeTouchedFiles({ worktreeDir: dir }));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("v2.1 baseline soak fails closed in live mode when origin/main fetch fails", () => {
+  const repo = mkdtempSync(join(tmpdir(), "ng-base-fail-"));
+  const run = mkdtempSync(join(tmpdir(), "ng-base-run-"));
+  try {
+    const res = runOriginMainBaselineSoak({ repoDir: repo, runDir: run, epochId: "e1", mode: "live" });
+    assert.equal(res.ok, false);
+    assert.equal(res.fetchFailed, true);
+    assert.equal(res.passed, 0);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+    rmSync(run, { recursive: true, force: true });
+  }
 });

@@ -67,13 +67,12 @@ function formatEntryMetadata(entry, prStates = {}) {
   const seq = entry?.seq ?? null;
   const hash = entry?.hash ?? null;
 
-  let prStatus = "N/A";
+  const isSimulated = !prUrl || meta.ceTaskId === "judge-sandbox-ce";
+  let prStatus = isSimulated ? "SIMULATED" : "UNKNOWN";
   if (prNumber && prStates[String(prNumber)]) {
     prStatus = prStates[String(prNumber)];
   } else if (meta.prState) {
     prStatus = meta.prState;
-  } else if (prUrl) {
-    prStatus = "OPEN";
   }
 
   const receipts = entry?.decision?.groundTruthReceipts || [];
@@ -97,6 +96,7 @@ function formatEntryMetadata(entry, prStates = {}) {
     prNumber,
     prUrl,
     prStatus,
+    isSimulated,
     soakPassed,
     soakTotal,
     gateStatus,
@@ -193,26 +193,34 @@ function summarizeBaselineSoaks(shiftLogs) {
 
 function resolveMainQualityGate(shiftLogs, shiftMeta) {
   const checkedEvents = shiftLogs.filter((l) => l.event === "main_quality_gate_checked");
+  const gateErrorEvents = shiftLogs.filter(
+    (l) => l.event === "sonar_query_failed" && (l.stage === "main_quality_gate" || l.mainGate === true)
+  );
+  const latestErr = gateErrorEvents.length > 0 ? gateErrorEvents[gateErrorEvents.length - 1] : null;
+
+  let base = { status: "UNKNOWN", checkedAt: null, projectKey: null, latestCheckFailed: false };
   if (checkedEvents.length > 0) {
     const latest = checkedEvents[checkedEvents.length - 1];
-    return {
+    base = {
       status: latest.status || "UNKNOWN",
       checkedAt: latest.checkedAt || latest.ts || null,
       projectKey: latest.projectKey || null,
+      latestCheckFailed: false,
     };
-  }
-  if (shiftMeta?.mainQualityGate?.status) {
-    return {
+  } else if (shiftMeta?.mainQualityGate?.status) {
+    base = {
       status: shiftMeta.mainQualityGate.status,
       checkedAt: shiftMeta.mainQualityGate.checkedAt || null,
       projectKey: shiftMeta.mainQualityGate.projectKey || null,
+      latestCheckFailed: false,
     };
   }
-  return {
-    status: "UNKNOWN",
-    checkedAt: null,
-    projectKey: null,
-  };
+
+  if (latestErr && (!base.checkedAt || (latestErr.ts && latestErr.ts > base.checkedAt))) {
+    base.latestCheckFailed = true;
+    base.latestError = latestErr.error || "Latest main gate query failed";
+  }
+  return base;
 }
 
 function computeTimingBreakdown(shiftLogs, durationMs) {
@@ -287,8 +295,16 @@ function renderHtmlPrCell(item) {
   return "—";
 }
 
-function buildMorningActionItems({ baselineSoak, rejectedItems, promotedItems, suppressedItems, sonarErrors }) {
+function buildMorningActionItems({ ledgerValid = true, baselineSoak, rejectedItems, promotedItems, suppressedItems, sonarErrors }) {
   const actions = [];
+
+  if (!ledgerValid) {
+    actions.push({
+      priority: "P0",
+      title: "HALT MERGES — Promotion Ledger integrity check FAILED",
+      detail: "promotions.jsonl hash chain is INVALID. Do not merge any PR until the ledger tampering or corruption is investigated.",
+    });
+  }
 
   if (baselineSoak.failedCyclesCount > 0) {
     const cyclesList = baselineSoak.failedCycles.map((c) => `${c.cycleId} (${c.passed}/${c.total})`).join(", ");
@@ -315,13 +331,20 @@ function buildMorningActionItems({ baselineSoak, rejectedItems, promotedItems, s
     });
   }
 
-  const openPromoted = promotedItems.filter((p) => p.prStatus !== "MERGED");
-  if (openPromoted.length > 0) {
-    const prList = openPromoted.map((p) => (p.prNumber ? `#${p.prNumber}` : p.issueKey)).join(", ");
+  const realOpenPromoted = promotedItems.filter((p) => !p.isSimulated && p.prStatus !== "MERGED");
+  if (ledgerValid && realOpenPromoted.length > 0) {
+    const prList = realOpenPromoted.map((p) => (p.prNumber ? `#${p.prNumber}` : p.issueKey)).join(", ");
     actions.push({
       priority: "P2",
-      title: `Review & merge ${openPromoted.length} verified PR(s): ${prList}`,
+      title: `Review & merge ${realOpenPromoted.length} verified PR(s): ${prList}`,
       detail: "Each PR passed local 3x test soak, patch scope guard, and SonarCloud PR Quality Gate.",
+    });
+  } else if (ledgerValid && promotedItems.some((p) => p.isSimulated)) {
+    const simCount = promotedItems.filter((p) => p.isSimulated).length;
+    actions.push({
+      priority: "INFO",
+      title: `Sandbox / simulated run recorded (${simCount} simulated promotion(s))`,
+      detail: "No live GitHub PRs were created in this sandbox run; nothing to merge.",
     });
   }
 
@@ -387,10 +410,9 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
   const durationMs = hasTimeEvidence ? Math.max(0, endTime.getTime() - startTime.getTime()) : 0;
   const durationHours = (durationMs / (1000 * 60 * 60)).toFixed(2);
 
-  const startedCycleEvents = shiftLogs.filter((l) => l.event === "cycle_started").length;
   const completedCycleEvents = shiftLogs.filter((l) => l.event === "cycle_completed").length;
   const completedEpochsCount = Array.isArray(shiftMeta.completedEpochs) ? shiftMeta.completedEpochs.length : 0;
-  const completedCycles = Math.max(completedCycleEvents, completedEpochsCount, startedCycleEvents);
+  const completedCycles = Math.max(completedCycleEvents, completedEpochsCount);
   const shiftStartedEvent = shiftLogs.find((l) => l.event === "shift_started");
   const plannedCycles = Number(shiftMeta.cyclesCount || shiftStartedEvent?.cyclesCount || completedCycles || 0);
 
@@ -411,6 +433,7 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
   const tirionStats = collectTirionStats(resolveSafePath(safeRunDir, "tirion"));
   const latestHash = ledgerReport.entries[ledgerReport.entries.length - 1]?.hash || "N/A";
   const actionItems = buildMorningActionItems({
+    ledgerValid: ledgerReport.valid,
     baselineSoak,
     rejectedItems,
     promotedItems,
@@ -422,9 +445,13 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
     ? `${startTime.toISOString()} to ${endTime.toISOString()} (${durationHours} hrs)`
     : "UNKNOWN (no shift timestamps recorded)";
   const cyclesLabel = plannedCycles > 0 ? `${completedCycles} / ${plannedCycles}` : `${completedCycles}`;
+  const baselineIcon = baselineSoak.cyclesChecked === 0 ? "⚪" : (baselineSoak.failedCyclesCount > 0 ? "❌" : "✅");
   const baselineLabel = baselineSoak.cyclesChecked === 0
-    ? "No idle baseline soak cycles recorded"
+    ? "NOT EXECUTED (no idle baseline soak cycles recorded)"
     : `${baselineSoak.passedRuns}/${baselineSoak.totalRuns} runs passed across ${baselineSoak.cyclesChecked} cycle(s) (${baselineSoak.failedCyclesCount} failing cycle(s))`;
+  const mainGateSuffix = mainGate.latestCheckFailed
+    ? ` (last known: ${mainGate.checkedAt || "unknown"}; LATEST CHECK FAILED: ${mainGate.latestError})`
+    : (mainGate.checkedAt ? ` (checked ${mainGate.checkedAt})` : " (not recorded in this run)");
 
   const mdContent = [
     "# 🌅 NightGate Morning Handover Report",
@@ -443,11 +470,11 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
     "---",
     "",
     "## ☕ Evidence Summary",
-    `- **Main Branch Quality Gate (recorded):** ${gateIcon(mainGate.status)} **${mainGate.status}**${mainGate.checkedAt ? ` (checked ${mainGate.checkedAt})` : " (not recorded in this run)"}`,
-    `- **Promoted PRs:** **${promotedItems.length}** (${promotedItems.filter((p) => p.prStatus === "MERGED").length} merged / ${promotedItems.filter((p) => p.prStatus !== "MERGED").length} open or unverified)`,
+    `- **Main Branch Quality Gate (recorded):** ${gateIcon(mainGate.status)} **${mainGate.status}**${mainGateSuffix}`,
+    `- **Promoted PRs:** **${promotedItems.length}** (${promotedItems.filter((p) => p.prStatus === "MERGED").length} merged / ${promotedItems.filter((p) => p.prStatus !== "MERGED").length} open, simulated, or unverified)`,
     `- **Quarantined / Blocked Issues:** **${rejectedItems.length}**`,
     `- **Suppressed Duplicate-File Issues:** **${suppressedItems.length}**`,
-    `- **Baseline Soak Health:** ${baselineSoak.failedCyclesCount > 0 ? "❌" : "✅"} ${baselineLabel}`,
+    `- **Baseline Soak Health:** ${baselineIcon} ${baselineLabel}`,
     `- **Promotion Ledger Hash Chain:** ${ledgerReport.valid ? "✅ VALID" : "❌ INVALID"} (${ledgerReport.entryCount} entries)`,
     "",
     "---",
@@ -568,7 +595,7 @@ export function generateMorningReport({ runDir, shiftMeta = {} }) {
       </div>
       <div class="kpi-card">
         <div>Baseline Failures</div>
-        <div class="kpi-value ${baselineSoak.failedCyclesCount > 0 ? "text-red" : "text-green"}">${baselineSoak.failedCyclesCount}/${baselineSoak.cyclesChecked}</div>
+        <div class="kpi-value ${baselineSoak.cyclesChecked === 0 ? "text-amber" : (baselineSoak.failedCyclesCount > 0 ? "text-red" : "text-green")}">${baselineSoak.cyclesChecked === 0 ? "N/A" : `${baselineSoak.failedCyclesCount}/${baselineSoak.cyclesChecked}`}</div>
       </div>
       <div class="kpi-card">
         <div>Ledger Hash Chain</div>

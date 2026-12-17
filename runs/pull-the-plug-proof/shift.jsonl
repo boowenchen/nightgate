@@ -1,2 +1,2 @@
-{"ts":"2026-12-17T12:16:36.498Z","event":"started_workflow","issueKey":"BUG-101","cycleId":"cycle-01","pid":1958133}
-{"ts":"2026-12-17T12:16:39.080Z","event":"resumed_from_checkpoint","issueKey":"BUG-101","resumed_from_superstep":3,"skipped_completed_nodes":["start","fetch_issue_context","plan_patch","prepare_worktree"],"pid":1958206}
+{"ts":"2026-12-17T20:03:50.460Z","event":"started_workflow","issueKey":"BUG-101","cycleId":"cycle-01","pid":2620959}
+{"ts":"2026-12-17T20:03:52.708Z","event":"resumed_from_checkpoint","issueKey":"BUG-101","resumed_from_superstep":3,"skipped_completed_nodes":["start","fetch_issue_context","plan_patch","prepare_worktree"],"pid":2621016}

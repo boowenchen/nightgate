@@ -95,52 +95,40 @@ export function getWorktreeTouchedFiles({ worktreeDir, baseCommit = null }) {
   const files = new Set();
 
   if (baseCommit) {
-    try {
-      const committed = safeExecFileSync("git", ["diff", "--name-only", `${baseCommit}..HEAD`], {
-        cwd: worktreeDir,
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-      for (const line of committed.split("\n")) {
-        const norm = normalizeRepoPath(line.trim());
-        if (norm) files.add(norm);
-      }
-    } catch {
-      // Ignore if baseCommit cannot be diffed
-    }
-  }
-
-  try {
-    const unstaged = safeExecFileSync("git", ["diff", "--name-only", "HEAD"], {
+    const committed = safeExecFileSync("git", ["diff", "--name-only", `${baseCommit}..HEAD`], {
       cwd: worktreeDir,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     });
-    for (const line of unstaged.split("\n")) {
+    for (const line of committed.split("\n")) {
       const norm = normalizeRepoPath(line.trim());
       if (norm) files.add(norm);
     }
-  } catch {
-    // Ignore if worktree has no HEAD
   }
 
-  try {
-    const porcelain = safeExecFileSync("git", ["status", "--porcelain"], {
-      cwd: worktreeDir,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    for (const line of porcelain.split("\n")) {
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-      const filePart = trimmed.slice(2).trim();
-      const arrowIdx = filePart.lastIndexOf(" -> ");
-      const target = arrowIdx >= 0 ? filePart.slice(arrowIdx + 4) : filePart;
-      const norm = normalizeRepoPath(target);
-      if (norm) files.add(norm);
-    }
-  } catch {
-    // Ignore if git status unavailable
+  const unstaged = safeExecFileSync("git", ["diff", "--name-only", "HEAD"], {
+    cwd: worktreeDir,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  for (const line of unstaged.split("\n")) {
+    const norm = normalizeRepoPath(line.trim());
+    if (norm) files.add(norm);
+  }
+
+  const porcelain = safeExecFileSync("git", ["status", "--porcelain"], {
+    cwd: worktreeDir,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  for (const line of porcelain.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const filePart = trimmed.slice(2).trim();
+    const arrowIdx = filePart.lastIndexOf(" -> ");
+    const target = arrowIdx >= 0 ? filePart.slice(arrowIdx + 4) : filePart;
+    const norm = normalizeRepoPath(target);
+    if (norm) files.add(norm);
   }
 
   return [...files];
@@ -460,8 +448,12 @@ export function evaluateAndRecordPromotion({
   const soakPassed = Number(soakResult?.passed ?? 0);
   const soakTotal = Number(soakResult?.total ?? 0);
   const soakFloorOk = Boolean(soakResult?.ok) && soakTotal >= 1 && soakPassed === soakTotal;
-  const gateOk = Boolean(sonarGateResult?.ok && sonarGateResult?.gateStatus === "OK");
-  const commitSha = verifiedCommitSha || sonarGateResult?.commitSha || null;
+  const localSha = verifiedCommitSha || null;
+  const sonarSha = sonarGateResult?.commitSha || null;
+  const commitShaMismatch = Boolean(localSha && sonarSha && localSha !== sonarSha);
+  const commitBindingVerified = Boolean(localSha && sonarSha && localSha === sonarSha);
+  const gateOk = Boolean(sonarGateResult?.ok && sonarGateResult?.gateStatus === "OK") && !commitShaMismatch;
+  const commitSha = localSha || sonarSha || null;
 
   const checks = [
     {
@@ -481,9 +473,12 @@ export function evaluateAndRecordPromotion({
       status: gateOk ? "passed" : "failed",
       oracleKind: "execution",
       trustTier: "strong",
-      summary: `SonarQube quality gate status: ${sonarGateResult?.gateStatus || "UNKNOWN"}`,
+      summary: commitShaMismatch
+        ? `SonarQube commit mismatch: local=${localSha.slice(0, 8)} != sonar=${sonarSha.slice(0, 8)}`
+        : `SonarQube quality gate status: ${sonarGateResult?.gateStatus || "UNKNOWN"}`,
       assertions: [
         `gate_status_ok: ${sonarGateResult?.gateStatus || "UNKNOWN"}`,
+        `commit_binding_verified: ${commitBindingVerified}`,
       ],
     },
     {
@@ -540,6 +535,8 @@ export function evaluateAndRecordPromotion({
       prNumber,
       prUrl,
       verifiedCommitSha: commitSha,
+      sonarCommitSha: sonarSha,
+      commitBindingVerified,
       diffSha256,
       gateStatus: sonarGateResult?.gateStatus ?? "UNKNOWN",
       ceTaskId: sonarGateResult?.ceTaskId ?? null,

@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-17T12:16:41.562Z",
+  "timestamp": "2026-12-17T20:03:54.938Z",
   "scope": "Real Omega checkpoint/resume & OS SIGKILL; simulated Tirion mechanic & SonarCloud gate doubles",
   "mode": "automated",
-  "phase1Pid": 1958133,
+  "phase1Pid": 2620959,
   "phase1Signal": "SIGKILL",
-  "phase2Pid": 1958206,
+  "phase2Pid": 2621016,
   "pidsDifferent": true,
   "preFixTestFailed": true,
   "postFixTestPassed": true,

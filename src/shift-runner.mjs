@@ -102,8 +102,17 @@ export function runOriginMainBaselineSoak({ repoDir, runDir, epochId, mode = "li
           stdio: ["ignore", "pipe", "pipe"],
         });
         refUsed = "origin/main";
-      } catch {
-        refUsed = "HEAD";
+      } catch (err) {
+        return {
+          ok: false,
+          passed: 0,
+          total: 3,
+          results: [{ run: 1, ok: false, outputTail: `Failed to fetch origin/main: ${err.message}` }],
+          ref: "origin/main",
+          commitSha: null,
+          detachedWorktree: false,
+          fetchFailed: true,
+        };
       }
     }
 
