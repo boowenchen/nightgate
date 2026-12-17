@@ -65,7 +65,7 @@ npm run test:pull-the-plug
 # 2. Interactive mode: script prints child PID so you can send `kill -9 <PID>` manually
 npm run shift:judge-demo
 
-# 3. Full unit & integration test suite (21 tests)
+# 3. Full unit & integration test suite (23 tests)
 npm test
 
 # 4. Independently verify Shift #3 SHA-256 Promotion Ledger
