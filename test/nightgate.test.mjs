@@ -1,7 +1,7 @@
 import { tmpdir } from "node:os";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rmSync, mkdirSync, existsSync, writeFileSync } from "node:fs";
+import { rmSync, mkdirSync, existsSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { classifyIssueRisk } from "../src/config/policy.mjs";
 import { NightGateMemoryStore } from "../src/memory/store.mjs";
@@ -176,6 +176,9 @@ test("shift-workflow checkpoint persistence and resume in judge-sandbox mode", a
   });
 
   assert.equal(run1.resumed, false);
+  const ctxSaved = JSON.parse(readFileSync(join(tmpDir, "state", "BUG-30.context.json"), "utf8"));
+  assert.equal(ctxSaved.issue.filePath, "index.js");
+  assert.equal(ctxSaved.issue.rule, "javascript:S1");
 });
 
 test("workers tirion-mechanic profile and evidence parser", () => {

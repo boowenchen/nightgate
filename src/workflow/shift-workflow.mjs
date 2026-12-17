@@ -205,6 +205,12 @@ function loadStepContext(runDir, issueKey) {
   return {};
 }
 
+function resolveWorkflowIssue(persisted, input, initialIssue) {
+  if (persisted?.issue?.filePath) return persisted.issue;
+  if (input?.issue?.filePath) return input.issue;
+  return initialIssue || persisted?.issue || input;
+}
+
 function recordEffect(runDir, issueKey, stepName) {
   const effectsPath = join(runDir, "effects.jsonl");
   appendJsonLine(effectsPath, {
@@ -380,6 +386,7 @@ export function buildIssueWorkflow({
   mode = "live",
   modelConfig = {},
   hooks = {},
+  initialIssue = null,
 }) {
   const providerReg = new ProviderRegistry();
   const toolReg = new ToolRegistry();
@@ -410,8 +417,11 @@ export function buildIssueWorkflow({
       description: "Fetches issue file snippet, risk classification, and memory history",
       inputSchema: { type: "object", additionalProperties: true },
       async execute(input) {
-        const issue = input.issue || input;
-        const issueKey = issue.key || input.issueKey || "unknown-issue";
+        const rawKey = input.issue?.key || input.key || input.issueKey || initialIssue?.key || "unknown-issue";
+        const persisted = loadStepContext(runDir, rawKey);
+        const issue = { ...(initialIssue || {}), ...(persisted.issue || {}), ...(input.issue || {}), ...(input.filePath ? input : {}) };
+        if (!issue.key) issue.key = rawKey;
+        const issueKey = issue.key;
         recordEffect(runDir, issueKey, "fetch_issue_context");
 
         const risk = classifyIssueRisk(issue);
@@ -459,7 +469,7 @@ export function buildIssueWorkflow({
       async execute(input) {
         const issueKey = input.issueKey || input.issue?.key || "unknown-issue";
         const persisted = loadStepContext(runDir, issueKey);
-        const issue = input.issue || persisted.issue || input;
+        const issue = resolveWorkflowIssue(persisted, input, initialIssue);
         recordEffect(runDir, issueKey, "prepare_worktree");
 
         const risk = input.fetch_issue_context?.risk || persisted.risk || classifyIssueRisk(issue);
@@ -525,7 +535,7 @@ export function buildIssueWorkflow({
       async execute(input) {
         const issueKey = input.issueKey || input.issue?.key || "unknown-issue";
         const persisted = loadStepContext(runDir, issueKey);
-        const issue = input.issue || persisted.issue || input;
+        const issue = resolveWorkflowIssue(persisted, input, initialIssue);
         const worktreeDir = input.prepare_worktree?.worktreeDir || persisted.worktreeDir || repoDir;
         const branchName = input.prepare_worktree?.branchName || persisted.branchName || `nightgate/${issueKey}`;
 
@@ -585,7 +595,7 @@ export function buildIssueWorkflow({
       async execute(input) {
         const issueKey = input.issueKey || input.issue?.key || "unknown-issue";
         const persisted = loadStepContext(runDir, issueKey);
-        const issue = input.issue || persisted.issue || input;
+        const issue = resolveWorkflowIssue(persisted, input, initialIssue);
         recordEffect(runDir, issueKey, "verify_tests_and_sonar_gate");
 
         const risk = input.fetch_issue_context?.risk || persisted.risk || classifyIssueRisk(issue);
@@ -745,6 +755,7 @@ export async function runOrResumeIssueWorkflow({
   hooks = {},
 }) {
   const issueKey = issue.key || issue.issueKey;
+  saveStepContext(runDir, issueKey, { issue });
   const saved = loadIncompleteCheckpoint(runDir, issueKey);
 
   const { wf, runtime, providerReg, toolReg } = buildIssueWorkflow({
@@ -755,6 +766,7 @@ export async function runOrResumeIssueWorkflow({
     mode,
     modelConfig,
     hooks,
+    initialIssue: issue,
   });
 
   const onEvent = createAtomicCheckpointSaver(runDir, issueKey);

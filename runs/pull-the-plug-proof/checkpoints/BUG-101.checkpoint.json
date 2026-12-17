@@ -1,12 +1,12 @@
 {
-  "savedAt": "2026-12-17T03:14:41.682Z",
-  "workflowRunId": "workflow_run_6296f247-0437-474c-989b-ef0af44454d1",
+  "savedAt": "2026-12-17T03:20:30.953Z",
+  "workflowRunId": "workflow_run_44966168-eb33-4efa-b12e-2fdf8a6ddbf0",
   "issueKey": "BUG-101",
   "checkpoint": {
-    "id": "workflow_checkpoint_eccc6347-44f9-4c33-b7e4-34855767419c",
+    "id": "workflow_checkpoint_277a5dd9-61a8-4143-8c53-f97020b9e650",
     "phase": "finished",
     "superstep": 7,
-    "createdAt": "2026-12-17T03:14:41.681Z",
+    "createdAt": "2026-12-17T03:20:30.952Z",
     "completedNodeIds": [
       "start",
       "fetch_issue_context",
@@ -64,15 +64,23 @@
           "shiftId": "pull-the-plug-proof"
         },
         "fetch_issue_context": {
-          "id": "tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452",
+          "id": "tool_call_e344c51c-3b33-46ea-b92d-f5f01d45915f",
           "name": "fetch_issue_context",
           "ok": true,
           "content": {
             "issueKey": "BUG-101",
             "issue": {
-              "issueKey": "BUG-101",
-              "callId": "tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452"
+              "key": "BUG-101",
+              "filePath": "src/calc.mjs",
+              "line": 2,
+              "rule": "javascript:S100",
+              "message": "Fix bug in calc.mjs",
+              "type": "CODE_SMELL"
             },
+            "filePath": "src/calc.mjs",
+            "line": 2,
+            "rule": "javascript:S100",
+            "message": "Fix bug in calc.mjs",
             "risk": {
               "risk": "low",
               "action": "AUTO_FIX",
@@ -85,43 +93,43 @@
               "lastStatus": null,
               "records": []
             },
-            "snippet": ""
+            "snippet": "export function add(a, b) {\n  return a + b; // fixable bug fixture\n}\n"
           },
           "metadata": {
             "durationMs": 4
           }
         },
         "plan_patch": {
-          "id": "run_0586ca5f-14fd-4cd0-9b4c-e1ed24806867",
+          "id": "run_7a71e338-650e-4cdf-86bb-345790ddeb6d",
           "agentId": "planner",
-          "sessionId": "session_150d9d07-211c-432a-ab06-57334c079ea9",
-          "traceId": "trace_e970ffed-16c6-4cd7-8595-33360219ccea",
-          "content": "Echo: {\"id\":\"tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452\",\"name\":\"fetch_issue_context\",\"ok\":true,\"content\":{\"issueKey\":\"BUG-101\",\"issue\":{\"issueKey\":\"BUG-101\",\"callId\":\"tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452\"},\"risk\":{\"risk\":\"low\",\"action\":\"AUTO_FIX\",\"reason\":\"Safe isolated tech-debt or test repair within policy bounds\"},\"history\":{\"attempts\":0,\"quarantined\":false,\"processed\":false,\"lastStatus\":null,\"records\":[]},\"snippet\":\"\"},\"metadata\":{\"durationMs\":4}}",
+          "sessionId": "session_f61df676-989a-4c08-85a6-209ff5d6735c",
+          "traceId": "trace_e9173d32-cd8e-4f7e-9b9a-32b1e46d28ae",
+          "content": "Echo: {\"id\":\"tool_call_e344c51c-3b33-46ea-b92d-f5f01d45915f\",\"name\":\"fetch_issue_context\",\"ok\":true,\"content\":{\"issueKey\":\"BUG-101\",\"issue\":{\"key\":\"BUG-101\",\"filePath\":\"src/calc.mjs\",\"line\":2,\"rule\":\"javascript:S100\",\"message\":\"Fix bug in calc.mjs\",\"type\":\"CODE_SMELL\"},\"filePath\":\"src/calc.mjs\",\"line\":2,\"rule\":\"javascript:S100\",\"message\":\"Fix bug in calc.mjs\",\"risk\":{\"risk\":\"low\",\"action\":\"AUTO_FIX\",\"reason\":\"Safe isolated tech-debt or test repair within policy bounds\"},\"history\":{\"attempts\":0,\"quarantined\":false,\"processed\":false,\"lastStatus\":null,\"records\":[]},\"snippet\":\"export function add(a, b) {\\n  return a + b; // fixable bug fixture\\n}\\n\"},\"metadata\":{\"durationMs\":4}}",
           "toolResults": [],
           "learningItems": 0,
           "memoriesWritten": 0
         },
         "prepare_worktree": {
-          "id": "tool_call_b8a230a4-eea1-4733-bac9-b6a2f55ecd79",
+          "id": "tool_call_760ec63d-5e45-4d0c-821a-46542470e656",
           "name": "prepare_worktree",
           "ok": true,
           "content": {
             "branchName": "nightgate/BUG-101",
             "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/worktrees/BUG-101",
-            "baseCommit": "5167dc53fdef7f11d18777d75b70e34ca3034306"
+            "baseCommit": "5909994fa0f67a29c86d5ec705e5b155e8449b07"
           },
           "metadata": {
-            "durationMs": 21
+            "durationMs": 23
           }
         },
         "invoke_tirion_mechanic": {
-          "id": "tool_call_5e99018c-42a0-43ce-9be5-aaeff7b0ae5e",
+          "id": "tool_call_819e6673-c5b4-42fe-afc4-0f5c70a7a0f9",
           "name": "invoke_tirion_mechanic",
           "ok": true,
           "content": {
             "workerResult": {
               "ok": true,
-              "sessionId": "subagent_session_d064cae0-c58d-4bc2-a272-245bf48beef7",
+              "sessionId": "subagent_session_bafddec1-d1fd-4334-8d75-b1049fbd91b7",
               "exitCode": 0,
               "jsonlPath": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/tirion/BUG-101.jsonl",
               "resultFile": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/tirion/BUG-101.result.json",
@@ -148,33 +156,33 @@
             "branchName": "nightgate/BUG-101"
           },
           "metadata": {
-            "durationMs": 670
+            "durationMs": 741
           }
         },
         "verify_tests_and_sonar_gate": {
-          "id": "tool_call_5e6a308c-5a65-4f63-a625-e228f9050502",
+          "id": "tool_call_f62d9e13-9717-454f-8402-fba94a8111a2",
           "name": "verify_tests_and_sonar_gate",
           "ok": true,
           "content": {
             "promoted": true,
             "decision": {
               "protocol": "omega-promotion-decision/v0",
-              "id": "promo_65984cdf-b17c-4e96-ac9b-4531b11a9754",
+              "id": "promo_26668f93-5c8c-4c4f-a060-872764aeeb42",
               "decision": "promote",
               "subject": {
                 "kind": "code_patch",
                 "id": "BUG-101",
                 "ref": "nightgate/BUG-101"
               },
-              "decidedAt": "2026-12-17T03:14:41.467Z",
+              "decidedAt": "2026-12-17T03:20:30.714Z",
               "decidedBy": "nightgate-gatekeeper",
               "reason": "omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]",
               "groundTruthReceipts": [
                 {
                   "protocol": "omega-ground-truth-receipt/v0",
-                  "id": "gtr_2acb45db-6392-46cb-b0ea-4708360bd33f",
+                  "id": "gtr_c44de1d8-5ea3-40f2-982b-2614b361941a",
                   "status": "passed",
-                  "generatedAt": "2026-12-17T03:14:41.464Z",
+                  "generatedAt": "2026-12-17T03:20:30.711Z",
                   "subject": {
                     "kind": "code_patch",
                     "id": "BUG-101",
@@ -182,7 +190,7 @@
                   },
                   "contract": {
                     "protocol": "omega-ground-truth-contract/v0",
-                    "id": "gtc_3845456f-520c-4994-a42f-df6e8c21e25b",
+                    "id": "gtc_c5843947-f125-48f0-9c84-80605028dc7e",
                     "subjectKind": "code_patch",
                     "requiredTrustTier": "strong",
                     "allowedOracleKinds": [
@@ -235,7 +243,7 @@
               "metadata": {
                 "issueKey": "BUG-101",
                 "branchName": "nightgate/BUG-101",
-                "filePath": null,
+                "filePath": "src/calc.mjs",
                 "touchedFiles": [
                   "src/calc.mjs"
                 ],
@@ -251,7 +259,7 @@
                   "protocol": "omega-promotion-policy/v0",
                   "decision": "promote",
                   "requiredTrustTier": "strong",
-                  "evaluatedAt": "2026-12-17T03:14:41.465Z",
+                  "evaluatedAt": "2026-12-17T03:20:30.712Z",
                   "reasonCodes": [],
                   "rules": [
                     {
@@ -350,22 +358,22 @@
             },
             "entry": {
               "protocol": "omega-promotion-decision/v0",
-              "id": "promo_65984cdf-b17c-4e96-ac9b-4531b11a9754",
+              "id": "promo_26668f93-5c8c-4c4f-a060-872764aeeb42",
               "decision": "promote",
               "subject": {
                 "kind": "code_patch",
                 "id": "BUG-101",
                 "ref": "nightgate/BUG-101"
               },
-              "decidedAt": "2026-12-17T03:14:41.467Z",
+              "decidedAt": "2026-12-17T03:20:30.714Z",
               "decidedBy": "nightgate-gatekeeper",
               "reason": "omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]",
               "groundTruthReceipts": [
                 {
                   "protocol": "omega-ground-truth-receipt/v0",
-                  "id": "gtr_2acb45db-6392-46cb-b0ea-4708360bd33f",
+                  "id": "gtr_c44de1d8-5ea3-40f2-982b-2614b361941a",
                   "status": "passed",
-                  "generatedAt": "2026-12-17T03:14:41.464Z",
+                  "generatedAt": "2026-12-17T03:20:30.711Z",
                   "subject": {
                     "kind": "code_patch",
                     "id": "BUG-101",
@@ -373,7 +381,7 @@
                   },
                   "contract": {
                     "protocol": "omega-ground-truth-contract/v0",
-                    "id": "gtc_3845456f-520c-4994-a42f-df6e8c21e25b",
+                    "id": "gtc_c5843947-f125-48f0-9c84-80605028dc7e",
                     "subjectKind": "code_patch",
                     "requiredTrustTier": "strong",
                     "allowedOracleKinds": [
@@ -426,7 +434,7 @@
               "metadata": {
                 "issueKey": "BUG-101",
                 "branchName": "nightgate/BUG-101",
-                "filePath": null,
+                "filePath": "src/calc.mjs",
                 "touchedFiles": [
                   "src/calc.mjs"
                 ],
@@ -442,7 +450,7 @@
                   "protocol": "omega-promotion-policy/v0",
                   "decision": "promote",
                   "requiredTrustTier": "strong",
-                  "evaluatedAt": "2026-12-17T03:14:41.465Z",
+                  "evaluatedAt": "2026-12-17T03:20:30.712Z",
                   "reasonCodes": [],
                   "rules": [
                     {
@@ -541,9 +549,9 @@
             },
             "receipt": {
               "protocol": "omega-ground-truth-receipt/v0",
-              "id": "gtr_2acb45db-6392-46cb-b0ea-4708360bd33f",
+              "id": "gtr_c44de1d8-5ea3-40f2-982b-2614b361941a",
               "status": "passed",
-              "generatedAt": "2026-12-17T03:14:41.464Z",
+              "generatedAt": "2026-12-17T03:20:30.711Z",
               "subject": {
                 "kind": "code_patch",
                 "id": "BUG-101",
@@ -551,7 +559,7 @@
               },
               "contract": {
                 "protocol": "omega-ground-truth-contract/v0",
-                "id": "gtc_3845456f-520c-4994-a42f-df6e8c21e25b",
+                "id": "gtc_c5843947-f125-48f0-9c84-80605028dc7e",
                 "subjectKind": "code_patch",
                 "requiredTrustTier": "strong",
                 "allowedOracleKinds": [
@@ -612,20 +620,20 @@
                 {
                   "runIndex": 1,
                   "ok": true,
-                  "durationMs": 290,
-                  "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.894486ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.6474\n"
+                  "durationMs": 298,
+                  "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.838684ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75.463247\n"
                 },
                 {
                   "runIndex": 2,
                   "ok": true,
-                  "durationMs": 284,
-                  "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.867765ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.125888\n"
+                  "durationMs": 306,
+                  "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.918365ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 86.764107\n"
                 },
                 {
                   "runIndex": 3,
                   "ok": true,
-                  "durationMs": 276,
-                  "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.893366ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.65252\n"
+                  "durationMs": 334,
+                  "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.894605ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 95.039232\n"
                 }
               ]
             },
@@ -648,25 +656,25 @@
             "prUrl": null
           },
           "metadata": {
-            "durationMs": 1031
+            "durationMs": 1136
           }
         },
         "gatekeeper_verdict": {
-          "id": "run_4b9847fe-0d83-41da-a89a-549b57d86880",
+          "id": "run_dbe2b010-b1e7-4b78-8fb9-1c50eef03d64",
           "agentId": "gatekeeper",
-          "sessionId": "session_0ae5af08-4733-4b62-8e92-406df9f07709",
-          "traceId": "trace_72e79bd2-d8f0-4726-9df0-f4fd9934f36d",
-          "content": "Echo: {\"id\":\"tool_call_5e6a308c-5a65-4f63-a625-e228f9050502\",\"name\":\"verify_tests_and_sonar_gate\",\"ok\":true,\"content\":{\"promoted\":true,\"decision\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_65984cdf-b17c-4e96-ac9b-4531b11a9754\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:14:41.467Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":null,\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:14:41.465Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"entry\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_65984cdf-b17c-4e96-ac9b-4531b11a9754\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:14:41.467Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":null,\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:14:41.465Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"receipt\":{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]},\"chain\":{\"valid\":true,\"checkedEntries\":1,\"legacyPrefix\":0},\"soakResult\":{\"ok\":true,\"passed\":3,\"total\":3,\"results\":[{\"runIndex\":1,\"ok\":true,\"durationMs\":290,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.894486ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 74.6474\\n\"},{\"runIndex\":2,\"ok\":true,\"durationMs\":284,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.867765ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 76.125888\\n\"},{\"runIndex\":3,\"ok\":true,\"durationMs\":276,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.893366ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 74.65252\\n\"}]},\"sonarGateResult\":{\"ok\":true,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"ceStatus\":\"SUCCESS\",\"conditions\":[]},\"policyCheck\":{\"ok\":true,\"reason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"touchedFiles\":[\"src/calc.mjs\"],\"violations\":[]},\"prNumber\":null,\"prUrl\":null},\"metadata\":{\"durationMs\":1031}}",
+          "sessionId": "session_9e5ef610-b269-4f69-9ed1-f7c38450a95c",
+          "traceId": "trace_143810b0-7523-4891-ad3b-b0ba946bad93",
+          "content": "Echo: {\"id\":\"tool_call_f62d9e13-9717-454f-8402-fba94a8111a2\",\"name\":\"verify_tests_and_sonar_gate\",\"ok\":true,\"content\":{\"promoted\":true,\"decision\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_26668f93-5c8c-4c4f-a060-872764aeeb42\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:20:30.714Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":\"src/calc.mjs\",\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:20:30.712Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"entry\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_26668f93-5c8c-4c4f-a060-872764aeeb42\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:20:30.714Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":\"src/calc.mjs\",\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:20:30.712Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"receipt\":{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]},\"chain\":{\"valid\":true,\"checkedEntries\":1,\"legacyPrefix\":0},\"soakResult\":{\"ok\":true,\"passed\":3,\"total\":3,\"results\":[{\"runIndex\":1,\"ok\":true,\"durationMs\":298,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.838684ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 75.463247\\n\"},{\"runIndex\":2,\"ok\":true,\"durationMs\":306,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.918365ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 86.764107\\n\"},{\"runIndex\":3,\"ok\":true,\"durationMs\":334,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.894605ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 95.039232\\n\"}]},\"sonarGateResult\":{\"ok\":true,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"ceStatus\":\"SUCCESS\",\"conditions\":[]},\"policyCheck\":{\"ok\":true,\"reason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"touchedFiles\":[\"src/calc.mjs\"],\"violations\":[]},\"prNumber\":null,\"prUrl\":null},\"metadata\":{\"durationMs\":1136}}",
           "toolResults": [],
           "learningItems": 0,
           "memoriesWritten": 0
         },
         "final": {
-          "id": "run_4b9847fe-0d83-41da-a89a-549b57d86880",
+          "id": "run_dbe2b010-b1e7-4b78-8fb9-1c50eef03d64",
           "agentId": "gatekeeper",
-          "sessionId": "session_0ae5af08-4733-4b62-8e92-406df9f07709",
-          "traceId": "trace_72e79bd2-d8f0-4726-9df0-f4fd9934f36d",
-          "content": "Echo: {\"id\":\"tool_call_5e6a308c-5a65-4f63-a625-e228f9050502\",\"name\":\"verify_tests_and_sonar_gate\",\"ok\":true,\"content\":{\"promoted\":true,\"decision\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_65984cdf-b17c-4e96-ac9b-4531b11a9754\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:14:41.467Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":null,\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:14:41.465Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"entry\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_65984cdf-b17c-4e96-ac9b-4531b11a9754\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:14:41.467Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":null,\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:14:41.465Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"receipt\":{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]},\"chain\":{\"valid\":true,\"checkedEntries\":1,\"legacyPrefix\":0},\"soakResult\":{\"ok\":true,\"passed\":3,\"total\":3,\"results\":[{\"runIndex\":1,\"ok\":true,\"durationMs\":290,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.894486ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 74.6474\\n\"},{\"runIndex\":2,\"ok\":true,\"durationMs\":284,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.867765ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 76.125888\\n\"},{\"runIndex\":3,\"ok\":true,\"durationMs\":276,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.893366ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 74.65252\\n\"}]},\"sonarGateResult\":{\"ok\":true,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"ceStatus\":\"SUCCESS\",\"conditions\":[]},\"policyCheck\":{\"ok\":true,\"reason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"touchedFiles\":[\"src/calc.mjs\"],\"violations\":[]},\"prNumber\":null,\"prUrl\":null},\"metadata\":{\"durationMs\":1031}}",
+          "sessionId": "session_9e5ef610-b269-4f69-9ed1-f7c38450a95c",
+          "traceId": "trace_143810b0-7523-4891-ad3b-b0ba946bad93",
+          "content": "Echo: {\"id\":\"tool_call_f62d9e13-9717-454f-8402-fba94a8111a2\",\"name\":\"verify_tests_and_sonar_gate\",\"ok\":true,\"content\":{\"promoted\":true,\"decision\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_26668f93-5c8c-4c4f-a060-872764aeeb42\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:20:30.714Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":\"src/calc.mjs\",\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:20:30.712Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"entry\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_26668f93-5c8c-4c4f-a060-872764aeeb42\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:20:30.714Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":\"src/calc.mjs\",\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:20:30.712Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"receipt\":{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]},\"chain\":{\"valid\":true,\"checkedEntries\":1,\"legacyPrefix\":0},\"soakResult\":{\"ok\":true,\"passed\":3,\"total\":3,\"results\":[{\"runIndex\":1,\"ok\":true,\"durationMs\":298,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.838684ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 75.463247\\n\"},{\"runIndex\":2,\"ok\":true,\"durationMs\":306,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.918365ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 86.764107\\n\"},{\"runIndex\":3,\"ok\":true,\"durationMs\":334,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.894605ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 95.039232\\n\"}]},\"sonarGateResult\":{\"ok\":true,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"ceStatus\":\"SUCCESS\",\"conditions\":[]},\"policyCheck\":{\"ok\":true,\"reason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"touchedFiles\":[\"src/calc.mjs\"],\"violations\":[]},\"prNumber\":null,\"prUrl\":null},\"metadata\":{\"durationMs\":1136}}",
           "toolResults": [],
           "learningItems": 0,
           "memoriesWritten": 0
@@ -678,8 +686,8 @@
           "kind": "input",
           "status": "succeeded",
           "superstep": 0,
-          "startedAt": "2026-12-17T03:14:37.678Z",
-          "endedAt": "2026-12-17T03:14:37.681Z",
+          "startedAt": "2026-12-17T03:20:26.720Z",
+          "endedAt": "2026-12-17T03:20:26.724Z",
           "input": {
             "issue": {
               "key": "BUG-101",
@@ -710,8 +718,8 @@
           "kind": "tool",
           "status": "succeeded",
           "superstep": 1,
-          "startedAt": "2026-12-17T03:14:37.683Z",
-          "endedAt": "2026-12-17T03:14:37.690Z",
+          "startedAt": "2026-12-17T03:20:26.726Z",
+          "endedAt": "2026-12-17T03:20:26.733Z",
           "input": {
             "issue": {
               "key": "BUG-101",
@@ -725,15 +733,23 @@
             "shiftId": "pull-the-plug-proof"
           },
           "output": {
-            "id": "tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452",
+            "id": "tool_call_e344c51c-3b33-46ea-b92d-f5f01d45915f",
             "name": "fetch_issue_context",
             "ok": true,
             "content": {
               "issueKey": "BUG-101",
               "issue": {
-                "issueKey": "BUG-101",
-                "callId": "tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452"
+                "key": "BUG-101",
+                "filePath": "src/calc.mjs",
+                "line": 2,
+                "rule": "javascript:S100",
+                "message": "Fix bug in calc.mjs",
+                "type": "CODE_SMELL"
               },
+              "filePath": "src/calc.mjs",
+              "line": 2,
+              "rule": "javascript:S100",
+              "message": "Fix bug in calc.mjs",
               "risk": {
                 "risk": "low",
                 "action": "AUTO_FIX",
@@ -746,7 +762,7 @@
                 "lastStatus": null,
                 "records": []
               },
-              "snippet": ""
+              "snippet": "export function add(a, b) {\n  return a + b; // fixable bug fixture\n}\n"
             },
             "metadata": {
               "durationMs": 4
@@ -758,18 +774,26 @@
           "kind": "agent",
           "status": "succeeded",
           "superstep": 2,
-          "startedAt": "2026-12-17T03:14:37.693Z",
-          "endedAt": "2026-12-17T03:14:37.752Z",
+          "startedAt": "2026-12-17T03:20:26.743Z",
+          "endedAt": "2026-12-17T03:20:26.809Z",
           "input": {
-            "id": "tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452",
+            "id": "tool_call_e344c51c-3b33-46ea-b92d-f5f01d45915f",
             "name": "fetch_issue_context",
             "ok": true,
             "content": {
               "issueKey": "BUG-101",
               "issue": {
-                "issueKey": "BUG-101",
-                "callId": "tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452"
+                "key": "BUG-101",
+                "filePath": "src/calc.mjs",
+                "line": 2,
+                "rule": "javascript:S100",
+                "message": "Fix bug in calc.mjs",
+                "type": "CODE_SMELL"
               },
+              "filePath": "src/calc.mjs",
+              "line": 2,
+              "rule": "javascript:S100",
+              "message": "Fix bug in calc.mjs",
               "risk": {
                 "risk": "low",
                 "action": "AUTO_FIX",
@@ -782,53 +806,53 @@
                 "lastStatus": null,
                 "records": []
               },
-              "snippet": ""
+              "snippet": "export function add(a, b) {\n  return a + b; // fixable bug fixture\n}\n"
             },
             "metadata": {
               "durationMs": 4
             }
           },
           "output": {
-            "id": "run_0586ca5f-14fd-4cd0-9b4c-e1ed24806867",
+            "id": "run_7a71e338-650e-4cdf-86bb-345790ddeb6d",
             "agentId": "planner",
-            "sessionId": "session_150d9d07-211c-432a-ab06-57334c079ea9",
-            "traceId": "trace_e970ffed-16c6-4cd7-8595-33360219ccea",
-            "content": "Echo: {\"id\":\"tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452\",\"name\":\"fetch_issue_context\",\"ok\":true,\"content\":{\"issueKey\":\"BUG-101\",\"issue\":{\"issueKey\":\"BUG-101\",\"callId\":\"tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452\"},\"risk\":{\"risk\":\"low\",\"action\":\"AUTO_FIX\",\"reason\":\"Safe isolated tech-debt or test repair within policy bounds\"},\"history\":{\"attempts\":0,\"quarantined\":false,\"processed\":false,\"lastStatus\":null,\"records\":[]},\"snippet\":\"\"},\"metadata\":{\"durationMs\":4}}",
+            "sessionId": "session_f61df676-989a-4c08-85a6-209ff5d6735c",
+            "traceId": "trace_e9173d32-cd8e-4f7e-9b9a-32b1e46d28ae",
+            "content": "Echo: {\"id\":\"tool_call_e344c51c-3b33-46ea-b92d-f5f01d45915f\",\"name\":\"fetch_issue_context\",\"ok\":true,\"content\":{\"issueKey\":\"BUG-101\",\"issue\":{\"key\":\"BUG-101\",\"filePath\":\"src/calc.mjs\",\"line\":2,\"rule\":\"javascript:S100\",\"message\":\"Fix bug in calc.mjs\",\"type\":\"CODE_SMELL\"},\"filePath\":\"src/calc.mjs\",\"line\":2,\"rule\":\"javascript:S100\",\"message\":\"Fix bug in calc.mjs\",\"risk\":{\"risk\":\"low\",\"action\":\"AUTO_FIX\",\"reason\":\"Safe isolated tech-debt or test repair within policy bounds\"},\"history\":{\"attempts\":0,\"quarantined\":false,\"processed\":false,\"lastStatus\":null,\"records\":[]},\"snippet\":\"export function add(a, b) {\\n  return a + b; // fixable bug fixture\\n}\\n\"},\"metadata\":{\"durationMs\":4}}",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0
           },
-          "runtimeRunId": "run_0586ca5f-14fd-4cd0-9b4c-e1ed24806867",
-          "runtimeTraceId": "trace_e970ffed-16c6-4cd7-8595-33360219ccea"
+          "runtimeRunId": "run_7a71e338-650e-4cdf-86bb-345790ddeb6d",
+          "runtimeTraceId": "trace_e9173d32-cd8e-4f7e-9b9a-32b1e46d28ae"
         },
         {
           "nodeId": "prepare_worktree",
           "kind": "tool",
           "status": "succeeded",
           "superstep": 3,
-          "startedAt": "2026-12-17T03:14:37.754Z",
-          "endedAt": "2026-12-17T03:14:37.777Z",
+          "startedAt": "2026-12-17T03:20:26.810Z",
+          "endedAt": "2026-12-17T03:20:26.834Z",
           "input": {
-            "id": "run_0586ca5f-14fd-4cd0-9b4c-e1ed24806867",
+            "id": "run_7a71e338-650e-4cdf-86bb-345790ddeb6d",
             "agentId": "planner",
-            "sessionId": "session_150d9d07-211c-432a-ab06-57334c079ea9",
-            "traceId": "trace_e970ffed-16c6-4cd7-8595-33360219ccea",
-            "content": "Echo: {\"id\":\"tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452\",\"name\":\"fetch_issue_context\",\"ok\":true,\"content\":{\"issueKey\":\"BUG-101\",\"issue\":{\"issueKey\":\"BUG-101\",\"callId\":\"tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452\"},\"risk\":{\"risk\":\"low\",\"action\":\"AUTO_FIX\",\"reason\":\"Safe isolated tech-debt or test repair within policy bounds\"},\"history\":{\"attempts\":0,\"quarantined\":false,\"processed\":false,\"lastStatus\":null,\"records\":[]},\"snippet\":\"\"},\"metadata\":{\"durationMs\":4}}",
+            "sessionId": "session_f61df676-989a-4c08-85a6-209ff5d6735c",
+            "traceId": "trace_e9173d32-cd8e-4f7e-9b9a-32b1e46d28ae",
+            "content": "Echo: {\"id\":\"tool_call_e344c51c-3b33-46ea-b92d-f5f01d45915f\",\"name\":\"fetch_issue_context\",\"ok\":true,\"content\":{\"issueKey\":\"BUG-101\",\"issue\":{\"key\":\"BUG-101\",\"filePath\":\"src/calc.mjs\",\"line\":2,\"rule\":\"javascript:S100\",\"message\":\"Fix bug in calc.mjs\",\"type\":\"CODE_SMELL\"},\"filePath\":\"src/calc.mjs\",\"line\":2,\"rule\":\"javascript:S100\",\"message\":\"Fix bug in calc.mjs\",\"risk\":{\"risk\":\"low\",\"action\":\"AUTO_FIX\",\"reason\":\"Safe isolated tech-debt or test repair within policy bounds\"},\"history\":{\"attempts\":0,\"quarantined\":false,\"processed\":false,\"lastStatus\":null,\"records\":[]},\"snippet\":\"export function add(a, b) {\\n  return a + b; // fixable bug fixture\\n}\\n\"},\"metadata\":{\"durationMs\":4}}",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0
           },
           "output": {
-            "id": "tool_call_b8a230a4-eea1-4733-bac9-b6a2f55ecd79",
+            "id": "tool_call_760ec63d-5e45-4d0c-821a-46542470e656",
             "name": "prepare_worktree",
             "ok": true,
             "content": {
               "branchName": "nightgate/BUG-101",
               "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/worktrees/BUG-101",
-              "baseCommit": "5167dc53fdef7f11d18777d75b70e34ca3034306"
+              "baseCommit": "5909994fa0f67a29c86d5ec705e5b155e8449b07"
             },
             "metadata": {
-              "durationMs": 21
+              "durationMs": 23
             }
           }
         },
@@ -837,29 +861,29 @@
           "kind": "tool",
           "status": "succeeded",
           "superstep": 4,
-          "startedAt": "2026-12-17T03:14:39.908Z",
-          "endedAt": "2026-12-17T03:14:40.584Z",
+          "startedAt": "2026-12-17T03:20:28.997Z",
+          "endedAt": "2026-12-17T03:20:29.745Z",
           "input": {
-            "id": "tool_call_b8a230a4-eea1-4733-bac9-b6a2f55ecd79",
+            "id": "tool_call_760ec63d-5e45-4d0c-821a-46542470e656",
             "name": "prepare_worktree",
             "ok": true,
             "content": {
               "branchName": "nightgate/BUG-101",
               "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/worktrees/BUG-101",
-              "baseCommit": "5167dc53fdef7f11d18777d75b70e34ca3034306"
+              "baseCommit": "5909994fa0f67a29c86d5ec705e5b155e8449b07"
             },
             "metadata": {
-              "durationMs": 21
+              "durationMs": 23
             }
           },
           "output": {
-            "id": "tool_call_5e99018c-42a0-43ce-9be5-aaeff7b0ae5e",
+            "id": "tool_call_819e6673-c5b4-42fe-afc4-0f5c70a7a0f9",
             "name": "invoke_tirion_mechanic",
             "ok": true,
             "content": {
               "workerResult": {
                 "ok": true,
-                "sessionId": "subagent_session_d064cae0-c58d-4bc2-a272-245bf48beef7",
+                "sessionId": "subagent_session_bafddec1-d1fd-4334-8d75-b1049fbd91b7",
                 "exitCode": 0,
                 "jsonlPath": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/tirion/BUG-101.jsonl",
                 "resultFile": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/tirion/BUG-101.result.json",
@@ -886,17 +910,17 @@
               "branchName": "nightgate/BUG-101"
             },
             "metadata": {
-              "durationMs": 670
+              "durationMs": 741
             }
           },
           "toolResult": {
-            "id": "tool_call_5e99018c-42a0-43ce-9be5-aaeff7b0ae5e",
+            "id": "tool_call_819e6673-c5b4-42fe-afc4-0f5c70a7a0f9",
             "name": "invoke_tirion_mechanic",
             "ok": true,
             "content": {
               "workerResult": {
                 "ok": true,
-                "sessionId": "subagent_session_d064cae0-c58d-4bc2-a272-245bf48beef7",
+                "sessionId": "subagent_session_bafddec1-d1fd-4334-8d75-b1049fbd91b7",
                 "exitCode": 0,
                 "jsonlPath": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/tirion/BUG-101.jsonl",
                 "resultFile": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/tirion/BUG-101.result.json",
@@ -923,7 +947,7 @@
               "branchName": "nightgate/BUG-101"
             },
             "metadata": {
-              "durationMs": 670
+              "durationMs": 741
             }
           }
         },
@@ -932,16 +956,16 @@
           "kind": "tool",
           "status": "succeeded",
           "superstep": 5,
-          "startedAt": "2026-12-17T03:14:40.588Z",
-          "endedAt": "2026-12-17T03:14:41.620Z",
+          "startedAt": "2026-12-17T03:20:29.749Z",
+          "endedAt": "2026-12-17T03:20:30.886Z",
           "input": {
-            "id": "tool_call_5e99018c-42a0-43ce-9be5-aaeff7b0ae5e",
+            "id": "tool_call_819e6673-c5b4-42fe-afc4-0f5c70a7a0f9",
             "name": "invoke_tirion_mechanic",
             "ok": true,
             "content": {
               "workerResult": {
                 "ok": true,
-                "sessionId": "subagent_session_d064cae0-c58d-4bc2-a272-245bf48beef7",
+                "sessionId": "subagent_session_bafddec1-d1fd-4334-8d75-b1049fbd91b7",
                 "exitCode": 0,
                 "jsonlPath": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/tirion/BUG-101.jsonl",
                 "resultFile": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/tirion/BUG-101.result.json",
@@ -968,33 +992,33 @@
               "branchName": "nightgate/BUG-101"
             },
             "metadata": {
-              "durationMs": 670
+              "durationMs": 741
             }
           },
           "output": {
-            "id": "tool_call_5e6a308c-5a65-4f63-a625-e228f9050502",
+            "id": "tool_call_f62d9e13-9717-454f-8402-fba94a8111a2",
             "name": "verify_tests_and_sonar_gate",
             "ok": true,
             "content": {
               "promoted": true,
               "decision": {
                 "protocol": "omega-promotion-decision/v0",
-                "id": "promo_65984cdf-b17c-4e96-ac9b-4531b11a9754",
+                "id": "promo_26668f93-5c8c-4c4f-a060-872764aeeb42",
                 "decision": "promote",
                 "subject": {
                   "kind": "code_patch",
                   "id": "BUG-101",
                   "ref": "nightgate/BUG-101"
                 },
-                "decidedAt": "2026-12-17T03:14:41.467Z",
+                "decidedAt": "2026-12-17T03:20:30.714Z",
                 "decidedBy": "nightgate-gatekeeper",
                 "reason": "omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]",
                 "groundTruthReceipts": [
                   {
                     "protocol": "omega-ground-truth-receipt/v0",
-                    "id": "gtr_2acb45db-6392-46cb-b0ea-4708360bd33f",
+                    "id": "gtr_c44de1d8-5ea3-40f2-982b-2614b361941a",
                     "status": "passed",
-                    "generatedAt": "2026-12-17T03:14:41.464Z",
+                    "generatedAt": "2026-12-17T03:20:30.711Z",
                     "subject": {
                       "kind": "code_patch",
                       "id": "BUG-101",
@@ -1002,7 +1026,7 @@
                     },
                     "contract": {
                       "protocol": "omega-ground-truth-contract/v0",
-                      "id": "gtc_3845456f-520c-4994-a42f-df6e8c21e25b",
+                      "id": "gtc_c5843947-f125-48f0-9c84-80605028dc7e",
                       "subjectKind": "code_patch",
                       "requiredTrustTier": "strong",
                       "allowedOracleKinds": [
@@ -1055,7 +1079,7 @@
                 "metadata": {
                   "issueKey": "BUG-101",
                   "branchName": "nightgate/BUG-101",
-                  "filePath": null,
+                  "filePath": "src/calc.mjs",
                   "touchedFiles": [
                     "src/calc.mjs"
                   ],
@@ -1071,7 +1095,7 @@
                     "protocol": "omega-promotion-policy/v0",
                     "decision": "promote",
                     "requiredTrustTier": "strong",
-                    "evaluatedAt": "2026-12-17T03:14:41.465Z",
+                    "evaluatedAt": "2026-12-17T03:20:30.712Z",
                     "reasonCodes": [],
                     "rules": [
                       {
@@ -1170,22 +1194,22 @@
               },
               "entry": {
                 "protocol": "omega-promotion-decision/v0",
-                "id": "promo_65984cdf-b17c-4e96-ac9b-4531b11a9754",
+                "id": "promo_26668f93-5c8c-4c4f-a060-872764aeeb42",
                 "decision": "promote",
                 "subject": {
                   "kind": "code_patch",
                   "id": "BUG-101",
                   "ref": "nightgate/BUG-101"
                 },
-                "decidedAt": "2026-12-17T03:14:41.467Z",
+                "decidedAt": "2026-12-17T03:20:30.714Z",
                 "decidedBy": "nightgate-gatekeeper",
                 "reason": "omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]",
                 "groundTruthReceipts": [
                   {
                     "protocol": "omega-ground-truth-receipt/v0",
-                    "id": "gtr_2acb45db-6392-46cb-b0ea-4708360bd33f",
+                    "id": "gtr_c44de1d8-5ea3-40f2-982b-2614b361941a",
                     "status": "passed",
-                    "generatedAt": "2026-12-17T03:14:41.464Z",
+                    "generatedAt": "2026-12-17T03:20:30.711Z",
                     "subject": {
                       "kind": "code_patch",
                       "id": "BUG-101",
@@ -1193,7 +1217,7 @@
                     },
                     "contract": {
                       "protocol": "omega-ground-truth-contract/v0",
-                      "id": "gtc_3845456f-520c-4994-a42f-df6e8c21e25b",
+                      "id": "gtc_c5843947-f125-48f0-9c84-80605028dc7e",
                       "subjectKind": "code_patch",
                       "requiredTrustTier": "strong",
                       "allowedOracleKinds": [
@@ -1246,7 +1270,7 @@
                 "metadata": {
                   "issueKey": "BUG-101",
                   "branchName": "nightgate/BUG-101",
-                  "filePath": null,
+                  "filePath": "src/calc.mjs",
                   "touchedFiles": [
                     "src/calc.mjs"
                   ],
@@ -1262,7 +1286,7 @@
                     "protocol": "omega-promotion-policy/v0",
                     "decision": "promote",
                     "requiredTrustTier": "strong",
-                    "evaluatedAt": "2026-12-17T03:14:41.465Z",
+                    "evaluatedAt": "2026-12-17T03:20:30.712Z",
                     "reasonCodes": [],
                     "rules": [
                       {
@@ -1361,9 +1385,9 @@
               },
               "receipt": {
                 "protocol": "omega-ground-truth-receipt/v0",
-                "id": "gtr_2acb45db-6392-46cb-b0ea-4708360bd33f",
+                "id": "gtr_c44de1d8-5ea3-40f2-982b-2614b361941a",
                 "status": "passed",
-                "generatedAt": "2026-12-17T03:14:41.464Z",
+                "generatedAt": "2026-12-17T03:20:30.711Z",
                 "subject": {
                   "kind": "code_patch",
                   "id": "BUG-101",
@@ -1371,7 +1395,7 @@
                 },
                 "contract": {
                   "protocol": "omega-ground-truth-contract/v0",
-                  "id": "gtc_3845456f-520c-4994-a42f-df6e8c21e25b",
+                  "id": "gtc_c5843947-f125-48f0-9c84-80605028dc7e",
                   "subjectKind": "code_patch",
                   "requiredTrustTier": "strong",
                   "allowedOracleKinds": [
@@ -1432,20 +1456,20 @@
                   {
                     "runIndex": 1,
                     "ok": true,
-                    "durationMs": 290,
-                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.894486ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.6474\n"
+                    "durationMs": 298,
+                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.838684ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75.463247\n"
                   },
                   {
                     "runIndex": 2,
                     "ok": true,
-                    "durationMs": 284,
-                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.867765ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.125888\n"
+                    "durationMs": 306,
+                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.918365ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 86.764107\n"
                   },
                   {
                     "runIndex": 3,
                     "ok": true,
-                    "durationMs": 276,
-                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.893366ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.65252\n"
+                    "durationMs": 334,
+                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.894605ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 95.039232\n"
                   }
                 ]
               },
@@ -1468,33 +1492,33 @@
               "prUrl": null
             },
             "metadata": {
-              "durationMs": 1031
+              "durationMs": 1136
             }
           },
           "toolResult": {
-            "id": "tool_call_5e6a308c-5a65-4f63-a625-e228f9050502",
+            "id": "tool_call_f62d9e13-9717-454f-8402-fba94a8111a2",
             "name": "verify_tests_and_sonar_gate",
             "ok": true,
             "content": {
               "promoted": true,
               "decision": {
                 "protocol": "omega-promotion-decision/v0",
-                "id": "promo_65984cdf-b17c-4e96-ac9b-4531b11a9754",
+                "id": "promo_26668f93-5c8c-4c4f-a060-872764aeeb42",
                 "decision": "promote",
                 "subject": {
                   "kind": "code_patch",
                   "id": "BUG-101",
                   "ref": "nightgate/BUG-101"
                 },
-                "decidedAt": "2026-12-17T03:14:41.467Z",
+                "decidedAt": "2026-12-17T03:20:30.714Z",
                 "decidedBy": "nightgate-gatekeeper",
                 "reason": "omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]",
                 "groundTruthReceipts": [
                   {
                     "protocol": "omega-ground-truth-receipt/v0",
-                    "id": "gtr_2acb45db-6392-46cb-b0ea-4708360bd33f",
+                    "id": "gtr_c44de1d8-5ea3-40f2-982b-2614b361941a",
                     "status": "passed",
-                    "generatedAt": "2026-12-17T03:14:41.464Z",
+                    "generatedAt": "2026-12-17T03:20:30.711Z",
                     "subject": {
                       "kind": "code_patch",
                       "id": "BUG-101",
@@ -1502,7 +1526,7 @@
                     },
                     "contract": {
                       "protocol": "omega-ground-truth-contract/v0",
-                      "id": "gtc_3845456f-520c-4994-a42f-df6e8c21e25b",
+                      "id": "gtc_c5843947-f125-48f0-9c84-80605028dc7e",
                       "subjectKind": "code_patch",
                       "requiredTrustTier": "strong",
                       "allowedOracleKinds": [
@@ -1555,7 +1579,7 @@
                 "metadata": {
                   "issueKey": "BUG-101",
                   "branchName": "nightgate/BUG-101",
-                  "filePath": null,
+                  "filePath": "src/calc.mjs",
                   "touchedFiles": [
                     "src/calc.mjs"
                   ],
@@ -1571,7 +1595,7 @@
                     "protocol": "omega-promotion-policy/v0",
                     "decision": "promote",
                     "requiredTrustTier": "strong",
-                    "evaluatedAt": "2026-12-17T03:14:41.465Z",
+                    "evaluatedAt": "2026-12-17T03:20:30.712Z",
                     "reasonCodes": [],
                     "rules": [
                       {
@@ -1670,22 +1694,22 @@
               },
               "entry": {
                 "protocol": "omega-promotion-decision/v0",
-                "id": "promo_65984cdf-b17c-4e96-ac9b-4531b11a9754",
+                "id": "promo_26668f93-5c8c-4c4f-a060-872764aeeb42",
                 "decision": "promote",
                 "subject": {
                   "kind": "code_patch",
                   "id": "BUG-101",
                   "ref": "nightgate/BUG-101"
                 },
-                "decidedAt": "2026-12-17T03:14:41.467Z",
+                "decidedAt": "2026-12-17T03:20:30.714Z",
                 "decidedBy": "nightgate-gatekeeper",
                 "reason": "omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]",
                 "groundTruthReceipts": [
                   {
                     "protocol": "omega-ground-truth-receipt/v0",
-                    "id": "gtr_2acb45db-6392-46cb-b0ea-4708360bd33f",
+                    "id": "gtr_c44de1d8-5ea3-40f2-982b-2614b361941a",
                     "status": "passed",
-                    "generatedAt": "2026-12-17T03:14:41.464Z",
+                    "generatedAt": "2026-12-17T03:20:30.711Z",
                     "subject": {
                       "kind": "code_patch",
                       "id": "BUG-101",
@@ -1693,7 +1717,7 @@
                     },
                     "contract": {
                       "protocol": "omega-ground-truth-contract/v0",
-                      "id": "gtc_3845456f-520c-4994-a42f-df6e8c21e25b",
+                      "id": "gtc_c5843947-f125-48f0-9c84-80605028dc7e",
                       "subjectKind": "code_patch",
                       "requiredTrustTier": "strong",
                       "allowedOracleKinds": [
@@ -1746,7 +1770,7 @@
                 "metadata": {
                   "issueKey": "BUG-101",
                   "branchName": "nightgate/BUG-101",
-                  "filePath": null,
+                  "filePath": "src/calc.mjs",
                   "touchedFiles": [
                     "src/calc.mjs"
                   ],
@@ -1762,7 +1786,7 @@
                     "protocol": "omega-promotion-policy/v0",
                     "decision": "promote",
                     "requiredTrustTier": "strong",
-                    "evaluatedAt": "2026-12-17T03:14:41.465Z",
+                    "evaluatedAt": "2026-12-17T03:20:30.712Z",
                     "reasonCodes": [],
                     "rules": [
                       {
@@ -1861,9 +1885,9 @@
               },
               "receipt": {
                 "protocol": "omega-ground-truth-receipt/v0",
-                "id": "gtr_2acb45db-6392-46cb-b0ea-4708360bd33f",
+                "id": "gtr_c44de1d8-5ea3-40f2-982b-2614b361941a",
                 "status": "passed",
-                "generatedAt": "2026-12-17T03:14:41.464Z",
+                "generatedAt": "2026-12-17T03:20:30.711Z",
                 "subject": {
                   "kind": "code_patch",
                   "id": "BUG-101",
@@ -1871,7 +1895,7 @@
                 },
                 "contract": {
                   "protocol": "omega-ground-truth-contract/v0",
-                  "id": "gtc_3845456f-520c-4994-a42f-df6e8c21e25b",
+                  "id": "gtc_c5843947-f125-48f0-9c84-80605028dc7e",
                   "subjectKind": "code_patch",
                   "requiredTrustTier": "strong",
                   "allowedOracleKinds": [
@@ -1932,20 +1956,20 @@
                   {
                     "runIndex": 1,
                     "ok": true,
-                    "durationMs": 290,
-                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.894486ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.6474\n"
+                    "durationMs": 298,
+                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.838684ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75.463247\n"
                   },
                   {
                     "runIndex": 2,
                     "ok": true,
-                    "durationMs": 284,
-                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.867765ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.125888\n"
+                    "durationMs": 306,
+                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.918365ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 86.764107\n"
                   },
                   {
                     "runIndex": 3,
                     "ok": true,
-                    "durationMs": 276,
-                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.893366ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.65252\n"
+                    "durationMs": 334,
+                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.894605ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 95.039232\n"
                   }
                 ]
               },
@@ -1968,7 +1992,7 @@
               "prUrl": null
             },
             "metadata": {
-              "durationMs": 1031
+              "durationMs": 1136
             }
           }
         },
@@ -1977,32 +2001,32 @@
           "kind": "agent",
           "status": "succeeded",
           "superstep": 6,
-          "startedAt": "2026-12-17T03:14:41.625Z",
-          "endedAt": "2026-12-17T03:14:41.672Z",
+          "startedAt": "2026-12-17T03:20:30.891Z",
+          "endedAt": "2026-12-17T03:20:30.943Z",
           "input": {
-            "id": "tool_call_5e6a308c-5a65-4f63-a625-e228f9050502",
+            "id": "tool_call_f62d9e13-9717-454f-8402-fba94a8111a2",
             "name": "verify_tests_and_sonar_gate",
             "ok": true,
             "content": {
               "promoted": true,
               "decision": {
                 "protocol": "omega-promotion-decision/v0",
-                "id": "promo_65984cdf-b17c-4e96-ac9b-4531b11a9754",
+                "id": "promo_26668f93-5c8c-4c4f-a060-872764aeeb42",
                 "decision": "promote",
                 "subject": {
                   "kind": "code_patch",
                   "id": "BUG-101",
                   "ref": "nightgate/BUG-101"
                 },
-                "decidedAt": "2026-12-17T03:14:41.467Z",
+                "decidedAt": "2026-12-17T03:20:30.714Z",
                 "decidedBy": "nightgate-gatekeeper",
                 "reason": "omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]",
                 "groundTruthReceipts": [
                   {
                     "protocol": "omega-ground-truth-receipt/v0",
-                    "id": "gtr_2acb45db-6392-46cb-b0ea-4708360bd33f",
+                    "id": "gtr_c44de1d8-5ea3-40f2-982b-2614b361941a",
                     "status": "passed",
-                    "generatedAt": "2026-12-17T03:14:41.464Z",
+                    "generatedAt": "2026-12-17T03:20:30.711Z",
                     "subject": {
                       "kind": "code_patch",
                       "id": "BUG-101",
@@ -2010,7 +2034,7 @@
                     },
                     "contract": {
                       "protocol": "omega-ground-truth-contract/v0",
-                      "id": "gtc_3845456f-520c-4994-a42f-df6e8c21e25b",
+                      "id": "gtc_c5843947-f125-48f0-9c84-80605028dc7e",
                       "subjectKind": "code_patch",
                       "requiredTrustTier": "strong",
                       "allowedOracleKinds": [
@@ -2063,7 +2087,7 @@
                 "metadata": {
                   "issueKey": "BUG-101",
                   "branchName": "nightgate/BUG-101",
-                  "filePath": null,
+                  "filePath": "src/calc.mjs",
                   "touchedFiles": [
                     "src/calc.mjs"
                   ],
@@ -2079,7 +2103,7 @@
                     "protocol": "omega-promotion-policy/v0",
                     "decision": "promote",
                     "requiredTrustTier": "strong",
-                    "evaluatedAt": "2026-12-17T03:14:41.465Z",
+                    "evaluatedAt": "2026-12-17T03:20:30.712Z",
                     "reasonCodes": [],
                     "rules": [
                       {
@@ -2178,22 +2202,22 @@
               },
               "entry": {
                 "protocol": "omega-promotion-decision/v0",
-                "id": "promo_65984cdf-b17c-4e96-ac9b-4531b11a9754",
+                "id": "promo_26668f93-5c8c-4c4f-a060-872764aeeb42",
                 "decision": "promote",
                 "subject": {
                   "kind": "code_patch",
                   "id": "BUG-101",
                   "ref": "nightgate/BUG-101"
                 },
-                "decidedAt": "2026-12-17T03:14:41.467Z",
+                "decidedAt": "2026-12-17T03:20:30.714Z",
                 "decidedBy": "nightgate-gatekeeper",
                 "reason": "omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]",
                 "groundTruthReceipts": [
                   {
                     "protocol": "omega-ground-truth-receipt/v0",
-                    "id": "gtr_2acb45db-6392-46cb-b0ea-4708360bd33f",
+                    "id": "gtr_c44de1d8-5ea3-40f2-982b-2614b361941a",
                     "status": "passed",
-                    "generatedAt": "2026-12-17T03:14:41.464Z",
+                    "generatedAt": "2026-12-17T03:20:30.711Z",
                     "subject": {
                       "kind": "code_patch",
                       "id": "BUG-101",
@@ -2201,7 +2225,7 @@
                     },
                     "contract": {
                       "protocol": "omega-ground-truth-contract/v0",
-                      "id": "gtc_3845456f-520c-4994-a42f-df6e8c21e25b",
+                      "id": "gtc_c5843947-f125-48f0-9c84-80605028dc7e",
                       "subjectKind": "code_patch",
                       "requiredTrustTier": "strong",
                       "allowedOracleKinds": [
@@ -2254,7 +2278,7 @@
                 "metadata": {
                   "issueKey": "BUG-101",
                   "branchName": "nightgate/BUG-101",
-                  "filePath": null,
+                  "filePath": "src/calc.mjs",
                   "touchedFiles": [
                     "src/calc.mjs"
                   ],
@@ -2270,7 +2294,7 @@
                     "protocol": "omega-promotion-policy/v0",
                     "decision": "promote",
                     "requiredTrustTier": "strong",
-                    "evaluatedAt": "2026-12-17T03:14:41.465Z",
+                    "evaluatedAt": "2026-12-17T03:20:30.712Z",
                     "reasonCodes": [],
                     "rules": [
                       {
@@ -2369,9 +2393,9 @@
               },
               "receipt": {
                 "protocol": "omega-ground-truth-receipt/v0",
-                "id": "gtr_2acb45db-6392-46cb-b0ea-4708360bd33f",
+                "id": "gtr_c44de1d8-5ea3-40f2-982b-2614b361941a",
                 "status": "passed",
-                "generatedAt": "2026-12-17T03:14:41.464Z",
+                "generatedAt": "2026-12-17T03:20:30.711Z",
                 "subject": {
                   "kind": "code_patch",
                   "id": "BUG-101",
@@ -2379,7 +2403,7 @@
                 },
                 "contract": {
                   "protocol": "omega-ground-truth-contract/v0",
-                  "id": "gtc_3845456f-520c-4994-a42f-df6e8c21e25b",
+                  "id": "gtc_c5843947-f125-48f0-9c84-80605028dc7e",
                   "subjectKind": "code_patch",
                   "requiredTrustTier": "strong",
                   "allowedOracleKinds": [
@@ -2440,20 +2464,20 @@
                   {
                     "runIndex": 1,
                     "ok": true,
-                    "durationMs": 290,
-                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.894486ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.6474\n"
+                    "durationMs": 298,
+                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.838684ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75.463247\n"
                   },
                   {
                     "runIndex": 2,
                     "ok": true,
-                    "durationMs": 284,
-                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.867765ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.125888\n"
+                    "durationMs": 306,
+                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.918365ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 86.764107\n"
                   },
                   {
                     "runIndex": 3,
                     "ok": true,
-                    "durationMs": 276,
-                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.893366ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.65252\n"
+                    "durationMs": 334,
+                    "outputTail": "\n> fixture-repo@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ add adds numbers (0.894605ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 95.039232\n"
                   }
                 ]
               },
@@ -2476,45 +2500,45 @@
               "prUrl": null
             },
             "metadata": {
-              "durationMs": 1031
+              "durationMs": 1136
             }
           },
           "output": {
-            "id": "run_4b9847fe-0d83-41da-a89a-549b57d86880",
+            "id": "run_dbe2b010-b1e7-4b78-8fb9-1c50eef03d64",
             "agentId": "gatekeeper",
-            "sessionId": "session_0ae5af08-4733-4b62-8e92-406df9f07709",
-            "traceId": "trace_72e79bd2-d8f0-4726-9df0-f4fd9934f36d",
-            "content": "Echo: {\"id\":\"tool_call_5e6a308c-5a65-4f63-a625-e228f9050502\",\"name\":\"verify_tests_and_sonar_gate\",\"ok\":true,\"content\":{\"promoted\":true,\"decision\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_65984cdf-b17c-4e96-ac9b-4531b11a9754\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:14:41.467Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":null,\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:14:41.465Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"entry\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_65984cdf-b17c-4e96-ac9b-4531b11a9754\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:14:41.467Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":null,\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:14:41.465Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"receipt\":{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]},\"chain\":{\"valid\":true,\"checkedEntries\":1,\"legacyPrefix\":0},\"soakResult\":{\"ok\":true,\"passed\":3,\"total\":3,\"results\":[{\"runIndex\":1,\"ok\":true,\"durationMs\":290,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.894486ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 74.6474\\n\"},{\"runIndex\":2,\"ok\":true,\"durationMs\":284,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.867765ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 76.125888\\n\"},{\"runIndex\":3,\"ok\":true,\"durationMs\":276,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.893366ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 74.65252\\n\"}]},\"sonarGateResult\":{\"ok\":true,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"ceStatus\":\"SUCCESS\",\"conditions\":[]},\"policyCheck\":{\"ok\":true,\"reason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"touchedFiles\":[\"src/calc.mjs\"],\"violations\":[]},\"prNumber\":null,\"prUrl\":null},\"metadata\":{\"durationMs\":1031}}",
+            "sessionId": "session_9e5ef610-b269-4f69-9ed1-f7c38450a95c",
+            "traceId": "trace_143810b0-7523-4891-ad3b-b0ba946bad93",
+            "content": "Echo: {\"id\":\"tool_call_f62d9e13-9717-454f-8402-fba94a8111a2\",\"name\":\"verify_tests_and_sonar_gate\",\"ok\":true,\"content\":{\"promoted\":true,\"decision\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_26668f93-5c8c-4c4f-a060-872764aeeb42\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:20:30.714Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":\"src/calc.mjs\",\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:20:30.712Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"entry\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_26668f93-5c8c-4c4f-a060-872764aeeb42\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:20:30.714Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":\"src/calc.mjs\",\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:20:30.712Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"receipt\":{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]},\"chain\":{\"valid\":true,\"checkedEntries\":1,\"legacyPrefix\":0},\"soakResult\":{\"ok\":true,\"passed\":3,\"total\":3,\"results\":[{\"runIndex\":1,\"ok\":true,\"durationMs\":298,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.838684ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 75.463247\\n\"},{\"runIndex\":2,\"ok\":true,\"durationMs\":306,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.918365ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 86.764107\\n\"},{\"runIndex\":3,\"ok\":true,\"durationMs\":334,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.894605ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 95.039232\\n\"}]},\"sonarGateResult\":{\"ok\":true,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"ceStatus\":\"SUCCESS\",\"conditions\":[]},\"policyCheck\":{\"ok\":true,\"reason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"touchedFiles\":[\"src/calc.mjs\"],\"violations\":[]},\"prNumber\":null,\"prUrl\":null},\"metadata\":{\"durationMs\":1136}}",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0
           },
-          "runtimeRunId": "run_4b9847fe-0d83-41da-a89a-549b57d86880",
-          "runtimeTraceId": "trace_72e79bd2-d8f0-4726-9df0-f4fd9934f36d"
+          "runtimeRunId": "run_dbe2b010-b1e7-4b78-8fb9-1c50eef03d64",
+          "runtimeTraceId": "trace_143810b0-7523-4891-ad3b-b0ba946bad93"
         },
         {
           "nodeId": "final",
           "kind": "output",
           "status": "succeeded",
           "superstep": 7,
-          "startedAt": "2026-12-17T03:14:41.676Z",
-          "endedAt": "2026-12-17T03:14:41.678Z",
+          "startedAt": "2026-12-17T03:20:30.946Z",
+          "endedAt": "2026-12-17T03:20:30.948Z",
           "input": {
-            "id": "run_4b9847fe-0d83-41da-a89a-549b57d86880",
+            "id": "run_dbe2b010-b1e7-4b78-8fb9-1c50eef03d64",
             "agentId": "gatekeeper",
-            "sessionId": "session_0ae5af08-4733-4b62-8e92-406df9f07709",
-            "traceId": "trace_72e79bd2-d8f0-4726-9df0-f4fd9934f36d",
-            "content": "Echo: {\"id\":\"tool_call_5e6a308c-5a65-4f63-a625-e228f9050502\",\"name\":\"verify_tests_and_sonar_gate\",\"ok\":true,\"content\":{\"promoted\":true,\"decision\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_65984cdf-b17c-4e96-ac9b-4531b11a9754\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:14:41.467Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":null,\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:14:41.465Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"entry\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_65984cdf-b17c-4e96-ac9b-4531b11a9754\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:14:41.467Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":null,\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:14:41.465Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"receipt\":{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]},\"chain\":{\"valid\":true,\"checkedEntries\":1,\"legacyPrefix\":0},\"soakResult\":{\"ok\":true,\"passed\":3,\"total\":3,\"results\":[{\"runIndex\":1,\"ok\":true,\"durationMs\":290,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.894486ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 74.6474\\n\"},{\"runIndex\":2,\"ok\":true,\"durationMs\":284,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.867765ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 76.125888\\n\"},{\"runIndex\":3,\"ok\":true,\"durationMs\":276,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.893366ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 74.65252\\n\"}]},\"sonarGateResult\":{\"ok\":true,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"ceStatus\":\"SUCCESS\",\"conditions\":[]},\"policyCheck\":{\"ok\":true,\"reason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"touchedFiles\":[\"src/calc.mjs\"],\"violations\":[]},\"prNumber\":null,\"prUrl\":null},\"metadata\":{\"durationMs\":1031}}",
+            "sessionId": "session_9e5ef610-b269-4f69-9ed1-f7c38450a95c",
+            "traceId": "trace_143810b0-7523-4891-ad3b-b0ba946bad93",
+            "content": "Echo: {\"id\":\"tool_call_f62d9e13-9717-454f-8402-fba94a8111a2\",\"name\":\"verify_tests_and_sonar_gate\",\"ok\":true,\"content\":{\"promoted\":true,\"decision\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_26668f93-5c8c-4c4f-a060-872764aeeb42\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:20:30.714Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":\"src/calc.mjs\",\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:20:30.712Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"entry\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_26668f93-5c8c-4c4f-a060-872764aeeb42\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:20:30.714Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":\"src/calc.mjs\",\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:20:30.712Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"receipt\":{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]},\"chain\":{\"valid\":true,\"checkedEntries\":1,\"legacyPrefix\":0},\"soakResult\":{\"ok\":true,\"passed\":3,\"total\":3,\"results\":[{\"runIndex\":1,\"ok\":true,\"durationMs\":298,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.838684ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 75.463247\\n\"},{\"runIndex\":2,\"ok\":true,\"durationMs\":306,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.918365ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 86.764107\\n\"},{\"runIndex\":3,\"ok\":true,\"durationMs\":334,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.894605ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 95.039232\\n\"}]},\"sonarGateResult\":{\"ok\":true,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"ceStatus\":\"SUCCESS\",\"conditions\":[]},\"policyCheck\":{\"ok\":true,\"reason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"touchedFiles\":[\"src/calc.mjs\"],\"violations\":[]},\"prNumber\":null,\"prUrl\":null},\"metadata\":{\"durationMs\":1136}}",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0
           },
           "output": {
-            "id": "run_4b9847fe-0d83-41da-a89a-549b57d86880",
+            "id": "run_dbe2b010-b1e7-4b78-8fb9-1c50eef03d64",
             "agentId": "gatekeeper",
-            "sessionId": "session_0ae5af08-4733-4b62-8e92-406df9f07709",
-            "traceId": "trace_72e79bd2-d8f0-4726-9df0-f4fd9934f36d",
-            "content": "Echo: {\"id\":\"tool_call_5e6a308c-5a65-4f63-a625-e228f9050502\",\"name\":\"verify_tests_and_sonar_gate\",\"ok\":true,\"content\":{\"promoted\":true,\"decision\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_65984cdf-b17c-4e96-ac9b-4531b11a9754\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:14:41.467Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":null,\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:14:41.465Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"entry\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_65984cdf-b17c-4e96-ac9b-4531b11a9754\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:14:41.467Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":null,\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:14:41.465Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"receipt\":{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_2acb45db-6392-46cb-b0ea-4708360bd33f\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:14:41.464Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_3845456f-520c-4994-a42f-df6e8c21e25b\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]},\"chain\":{\"valid\":true,\"checkedEntries\":1,\"legacyPrefix\":0},\"soakResult\":{\"ok\":true,\"passed\":3,\"total\":3,\"results\":[{\"runIndex\":1,\"ok\":true,\"durationMs\":290,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.894486ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 74.6474\\n\"},{\"runIndex\":2,\"ok\":true,\"durationMs\":284,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.867765ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 76.125888\\n\"},{\"runIndex\":3,\"ok\":true,\"durationMs\":276,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.893366ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 74.65252\\n\"}]},\"sonarGateResult\":{\"ok\":true,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"ceStatus\":\"SUCCESS\",\"conditions\":[]},\"policyCheck\":{\"ok\":true,\"reason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"touchedFiles\":[\"src/calc.mjs\"],\"violations\":[]},\"prNumber\":null,\"prUrl\":null},\"metadata\":{\"durationMs\":1031}}",
+            "sessionId": "session_9e5ef610-b269-4f69-9ed1-f7c38450a95c",
+            "traceId": "trace_143810b0-7523-4891-ad3b-b0ba946bad93",
+            "content": "Echo: {\"id\":\"tool_call_f62d9e13-9717-454f-8402-fba94a8111a2\",\"name\":\"verify_tests_and_sonar_gate\",\"ok\":true,\"content\":{\"promoted\":true,\"decision\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_26668f93-5c8c-4c4f-a060-872764aeeb42\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:20:30.714Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":\"src/calc.mjs\",\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:20:30.712Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"entry\":{\"protocol\":\"omega-promotion-decision/v0\",\"id\":\"promo_26668f93-5c8c-4c4f-a060-872764aeeb42\",\"decision\":\"promote\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"decidedAt\":\"2026-12-17T03:20:30.714Z\",\"decidedBy\":\"nightgate-gatekeeper\",\"reason\":\"omega-promotion-policy/v0 subject=code_patch:BUG-101 decision=promote codes=[]\",\"groundTruthReceipts\":[{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]}],\"rollbackRef\":\"main\",\"metadata\":{\"issueKey\":\"BUG-101\",\"branchName\":\"nightgate/BUG-101\",\"filePath\":\"src/calc.mjs\",\"touchedFiles\":[\"src/calc.mjs\"],\"prNumber\":null,\"prUrl\":null,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"soakPassed\":3,\"soakTotal\":3,\"policyOk\":true,\"policyReason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"promotionPolicy\":{\"protocol\":\"omega-promotion-policy/v0\",\"decision\":\"promote\",\"requiredTrustTier\":\"strong\",\"evaluatedAt\":\"2026-12-17T03:20:30.712Z\",\"reasonCodes\":[],\"rules\":[{\"ruleId\":\"receipts-present\",\"code\":\"no_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-integrity\",\"code\":\"malformed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-failed-receipt\",\"code\":\"failed_receipt\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-insufficient-oracle\",\"code\":\"oracle_insufficient\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-freshness\",\"code\":\"stale_receipt\",\"status\":\"not_applicable\",\"message\":\"No freshness budget configured.\"},{\"ruleId\":\"subject-contract-kind-match\",\"code\":\"subject_kind_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"receipt-subject-match\",\"code\":\"receipt_subject_mismatch\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"trust-tier-floor\",\"code\":\"weak_only_verification\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"risk-tier-floor\",\"code\":\"risk_tier_floor_unmet\",\"status\":\"not_applicable\",\"message\":\"No risk-tier floor configured for subject kind 'code_patch'.\"},{\"ruleId\":\"quorum-demanded\",\"code\":\"quorum_not_satisfied\",\"status\":\"not_applicable\",\"message\":\"The governing contract does not demand a quorum.\"},{\"ruleId\":\"producer-declared\",\"code\":\"missing_producer_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-identity-present\",\"code\":\"missing_verifier_identity\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"verifier-independent-of-producer\",\"code\":\"self_authored_grader\",\"status\":\"pass\",\"message\":\"ok\"},{\"ruleId\":\"no-benchmark-gold\",\"code\":\"benchmark_gold_used\",\"status\":\"not_applicable\",\"message\":\"No benchmark-gold usage declared.\"},{\"ruleId\":\"no-private-data\",\"code\":\"private_data_used\",\"status\":\"not_applicable\",\"message\":\"No private-data usage declared.\"}]}}},\"receipt\":{\"protocol\":\"omega-ground-truth-receipt/v0\",\"id\":\"gtr_c44de1d8-5ea3-40f2-982b-2614b361941a\",\"status\":\"passed\",\"generatedAt\":\"2026-12-17T03:20:30.711Z\",\"subject\":{\"kind\":\"code_patch\",\"id\":\"BUG-101\",\"ref\":\"nightgate/BUG-101\"},\"contract\":{\"protocol\":\"omega-ground-truth-contract/v0\",\"id\":\"gtc_c5843947-f125-48f0-9c84-80605028dc7e\",\"subjectKind\":\"code_patch\",\"requiredTrustTier\":\"strong\",\"allowedOracleKinds\":[\"execution\"],\"insufficientDisposition\":\"fail_closed\"},\"verifier\":{\"id\":\"nightgate-independent-gatekeeper\",\"kind\":\"execution\",\"trustTier\":\"strong\",\"independent\":true,\"version\":\"nightgate/1.0.0\"},\"checks\":[{\"id\":\"local-test-soak-3x\",\"status\":\"passed\",\"assertions\":[\"soak_runs_complete: 3/3 passed\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Test soak passed 3/3 runs\"},{\"id\":\"sonarqube-cloud-quality-gate\",\"status\":\"passed\",\"assertions\":[\"gate_status_ok: OK\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"SonarQube quality gate status: OK\"},{\"id\":\"policy-boundary-check\",\"status\":\"passed\",\"assertions\":[\"policy_check_ok: true\"],\"oracleKind\":\"execution\",\"trustTier\":\"strong\",\"summary\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\"}]},\"chain\":{\"valid\":true,\"checkedEntries\":1,\"legacyPrefix\":0},\"soakResult\":{\"ok\":true,\"passed\":3,\"total\":3,\"results\":[{\"runIndex\":1,\"ok\":true,\"durationMs\":298,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.838684ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 75.463247\\n\"},{\"runIndex\":2,\"ok\":true,\"durationMs\":306,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.918365ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 86.764107\\n\"},{\"runIndex\":3,\"ok\":true,\"durationMs\":334,\"outputTail\":\"\\n> fixture-repo@1.0.0 test\\n> node --test test/*.test.mjs\\n\\n✔ add adds numbers (0.894605ms)\\nℹ tests 1\\nℹ suites 0\\nℹ pass 1\\nℹ fail 0\\nℹ cancelled 0\\nℹ skipped 0\\nℹ todo 0\\nℹ duration_ms 95.039232\\n\"}]},\"sonarGateResult\":{\"ok\":true,\"gateStatus\":\"OK\",\"ceTaskId\":\"judge-sandbox-ce\",\"ceStatus\":\"SUCCESS\",\"conditions\":[]},\"policyCheck\":{\"ok\":true,\"reason\":\"Patch scope verified (1/3 file(s): src/calc.mjs)\",\"touchedFiles\":[\"src/calc.mjs\"],\"violations\":[]},\"prNumber\":null,\"prUrl\":null},\"metadata\":{\"durationMs\":1136}}",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0

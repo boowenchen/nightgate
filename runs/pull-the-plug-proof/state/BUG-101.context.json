@@ -1,17 +1,21 @@
 {
   "issue": {
-    "issueKey": "BUG-101",
-    "callId": "tool_call_9c55e6fc-46ae-41ba-b604-8019dfbfb452"
+    "key": "BUG-101",
+    "filePath": "src/calc.mjs",
+    "line": 2,
+    "rule": "javascript:S100",
+    "message": "Fix bug in calc.mjs",
+    "type": "CODE_SMELL"
   },
   "risk": {
     "risk": "low",
     "action": "AUTO_FIX",
     "reason": "Safe isolated tech-debt or test repair within policy bounds"
   },
-  "snippet": "",
+  "snippet": "export function add(a, b) {\n  return a + b; // fixable bug fixture\n}\n",
   "branchName": "nightgate/BUG-101",
   "worktreeDir": "/home/ubuntu/dev/contests/nightgate/runs/pull-the-plug-proof/worktrees/BUG-101",
-  "baseCommit": "5167dc53fdef7f11d18777d75b70e34ca3034306",
+  "baseCommit": "5909994fa0f67a29c86d5ec705e5b155e8449b07",
   "committed": true,
   "prNumber": null,
   "prUrl": null,
